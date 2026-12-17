@@ -340,7 +340,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -479,7 +479,7 @@ const STR = {
     techniqueDone: { stir:"Silky and chilled. Perfect stir. 🥄", shake:"Frosty shaker — perfectly shaken! 🧊", muddle:"Mint oils released. Beautiful. 🌿" },
     help: "💡 Help", helpOn:"Help on: the suggested station glows. Ingredients can go in any order.",
     helpOff:"Help off: recipe only, no glowing station. Good luck, bartender!",
-    soundOn:"Sound on 🔊", soundOff:"Sound off 🔇", musicLabel:"🎵 Music", sfxLabel:"🔊 Effects", musicOn:"Speakeasy lounge music on 🎵", musicOff:"Music off", sfxOn:"Sound effects on 🔊", sfxOff:"Sound effects off",
+    soundOn:"Sound on 🔊", soundOff:"Sound off 🔇", musicLabel:"🎵 Music", musicStateOn:"🎵 Music: ON", musicStateOff:"🎵 Music: OFF", sfxLabel:"🔊 Effects", musicOn:"Speakeasy lounge music on 🎵", musicOff:"Music off", sfxOn:"Sound effects on 🔊", sfxOff:"Sound effects off",
     patience:"Patience",
     recipe:"Recipe", showRecipe:"Show recipe", hideRecipe:"Hide recipe",
     table:function(n){ return "Table " + n; },
@@ -723,7 +723,7 @@ const STR = {
     techniqueDone: { stir:"Sedoso e gelado. Mexida perfeita. 🥄", shake:"Shaker gelado — agitado na perfeição! 🧊", muddle:"Óleos da hortelã libertados. Lindo. 🌿" },
     help: "💡 Ajuda", helpOn:"Ajuda ligada: a estação sugerida brilha. Os ingredientes podem entrar em qualquer ordem.",
     helpOff:"Ajuda desligada: só a receita, sem estação a brilhar. Boa sorte, bartender!",
-    soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇", musicLabel:"🎵 Música", sfxLabel:"🔊 Efeitos", musicOn:"Música lounge speakeasy ligada 🎵", musicOff:"Música desligada", sfxOn:"Efeitos sonoros ligados 🔊", sfxOff:"Efeitos sonoros desligados",
+    soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇", musicLabel:"🎵 Música", musicStateOn:"🎵 Música: LIGADA", musicStateOff:"🎵 Música: DESLIGADA", sfxLabel:"🔊 Efeitos", musicOn:"Música lounge speakeasy ligada 🎵", musicOff:"Música desligada", sfxOn:"Efeitos sonoros ligados 🔊", sfxOff:"Efeitos sonoros desligados",
     patience:"Paciência",
     recipe:"Receita", showRecipe:"Mostrar receita", hideRecipe:"Esconder receita",
     table:function(n){ return "Mesa " + n; },
@@ -975,17 +975,26 @@ function ensureAudio(){
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = audioCtx.createDynamicsCompressor();
       comp.threshold.value = -18; comp.ratio.value = 6;
-      masterGain = audioCtx.createGain(); masterGain.gain.value = 0.9;
+      masterGain = audioCtx.createGain(); masterGain.gain.value = 1.0;
       masterGain.connect(comp); comp.connect(audioCtx.destination);
-      musicGain = audioCtx.createGain(); musicGain.gain.value = 0.5;
+      musicGain = audioCtx.createGain(); musicGain.gain.value = 0.95; /* audivel em altifalante de telemovel */
       musicGain.connect(masterGain);
       sfxGain = audioCtx.createGain(); sfxGain.gain.value = 0.9;
       sfxGain.connect(masterGain);
     } catch (e) { audioCtx = null; return; }
   }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  audioStats.started = true;
-  if (musicOn) startMusic();
+  /* Desbloqueio iOS Safari: buffer silencioso dentro do gesto + resume()
+     aguardado antes de agendar; sem isto o contexto pode ficar suspenso. */
+  try {
+    const sb = audioCtx.createBuffer(1, 1, 22050);
+    const ss = audioCtx.createBufferSource(); ss.buffer = sb;
+    ss.connect(audioCtx.destination); ss.start(0);
+  } catch (e) {}
+  const begin = function(){ audioStats.started = true; if (musicOn) startMusic(); };
+  if (audioCtx.state === "suspended" || audioCtx.state === "interrupted"){
+    const pr = audioCtx.resume();
+    if (pr && pr.then) pr.then(begin).catch(begin); else begin();
+  } else begin();
 }
 function tone(freq, dur, type, vol, delay, slideTo, dest){
   if (!audioCtx) return;
@@ -1030,8 +1039,8 @@ function duckMusic(){
   if (!audioCtx || !musicGain || !musicOn) return;
   const now = audioCtx.currentTime;
   musicGain.gain.cancelScheduledValues(now);
-  musicGain.gain.setTargetAtTime(0.27, now, 0.05);
-  musicGain.gain.setTargetAtTime(0.5, now + 0.55, 0.35);
+  musicGain.gain.setTargetAtTime(0.5, now, 0.05);
+  musicGain.gain.setTargetAtTime(0.95, now + 0.55, 0.35);
   audioStats.ducked++;
 }
 /* --- musica lounge --- */
@@ -1072,9 +1081,9 @@ function bassNote(midi, t0, dur){
   const g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
   o.type = "triangle"; o.frequency.value = midiHz(midi);
   o2.type = "sine"; o2.frequency.value = midiHz(midi) / 2;
-  f.type = "lowpass"; f.frequency.value = 520;
+  f.type = "lowpass"; f.frequency.value = 900; /* harmonicos audiveis no altifalante */
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.03);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
   o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
@@ -1096,21 +1105,21 @@ function scheduleBar(bar, t0){
   const beat = 60 / LOUNGE.bpm, barDur = beat * 4;
   const spec = LOUNGE.bars[bar % LOUNGE.bars.length];
   /* Rhodes: acorde no 1, repique suave sincopado no 2.5 */
-  spec.chord.forEach(function(m, i){ rhodes(m, t0 + i * 0.035, barDur * 0.95, 0.045); });
-  spec.chord.slice(1).forEach(function(m, i){ rhodes(m + 12, t0 + beat * 2.5 + i * 0.03, beat * 1.3, 0.02); });
+  spec.chord.forEach(function(m, i){ rhodes(m, t0 + i * 0.035, barDur * 0.95, 0.11); });
+  spec.chord.slice(1).forEach(function(m, i){ rhodes(m + 12, t0 + beat * 2.5 + i * 0.03, beat * 1.3, 0.05); });
   /* baixo walking discreto: raiz-5a-8a-aproximacao cromatica */
   const walk = [0, 7, 12, 11];
   walk.forEach(function(iv, i){ bassNote(spec.bass + iv, t0 + beat * i, beat * 0.92); });
   /* escovas: tempos 2 e 4 + varrimento continuo muito baixo */
-  brush(t0 + beat * 1, 0.028, beat * 0.8);
-  brush(t0 + beat * 3, 0.032, beat * 0.8);
-  brush(t0, 0.008, barDur);
+  brush(t0 + beat * 1, 0.06, beat * 0.8);
+  brush(t0 + beat * 3, 0.07, beat * 0.8);
+  brush(t0, 0.018, barDur);
   /* vibrafone esparso */
   LOUNGE.melody.forEach(function(n){
     if (n[0] === bar % LOUNGE.bars.length){
       const mt = t0 + beat * n[1];
-      tone(midiHz(n[2]), 1.6, "sine", 0.035, mt - audioCtx.currentTime, null, musicGain);
-      tone(midiHz(n[2]) * 4, 0.4, "sine", 0.006, mt - audioCtx.currentTime, null, musicGain);
+      tone(midiHz(n[2]), 1.6, "sine", 0.09, mt - audioCtx.currentTime, null, musicGain);
+      tone(midiHz(n[2]) * 4, 0.4, "sine", 0.015, mt - audioCtx.currentTime, null, musicGain);
       audioStats.notesScheduled++;
     }
   });
@@ -1587,7 +1596,7 @@ function renderCareer(){
       '<button class="chip' + (lang === 'en' ? ' on' : '') + '" id="careerLangEn" type="button">EN</button>' +
       '<button class="chip' + (lang === 'pt' ? ' on' : '') + '" id="careerLangPt" type="button">PT</button>' +
       '<button class="chip' + (state.help ? ' on' : '') + '" id="careerHelpBtn" type="button">' + t().help + '</button>' +
-      '<button class="chip' + (musicOn ? ' on' : '') + '" id="careerMusicBtn" type="button">' + t().musicLabel + '</button>' +
+      '<button class="chip' + (musicOn ? ' on' : '') + '" id="careerMusicBtn" type="button">' + (musicOn ? t().musicStateOn : t().musicStateOff) + '</button>' +
       '<button class="chip' + (sfxOn ? ' on' : '') + '" id="careerSfxBtn" type="button">' + t().sfxLabel + '</button>' +
       '<span class="spacer"></span>' +
       '<button class="chip" id="resetCareerBtn" type="button">⚠️ ' + t().resetCareer + '</button>' +
@@ -4450,13 +4459,13 @@ window.__proto3d = {
   triangles: function(){ return renderer ? renderer.info.render.triangles : 0; }
 };
 
-["pointerdown","keydown","touchstart"].forEach(function(ev){
+["pointerdown","keydown","touchstart","touchend","click"].forEach(function(ev){
   window.addEventListener(ev, function(){ if (musicOn || sfxOn) ensureAudio(); }, { passive:true });
 });
 document.addEventListener("visibilitychange", function(){
   if (!audioCtx) return;
   if (document.hidden) audioCtx.suspend();
-  else if (musicOn || sfxOn) audioCtx.resume();
+  else if (musicOn || sfxOn) ensureAudio();
 });
 refreshUI();
 loadThree(0);
