@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0912">
-<title>The Night Shift — Final Test Build</title>
+<title>The Night Shift — Bartender</title>
+<meta name="description" content="A bartender career simulation: work shifts, master classic and modern cocktails, build your regulars and open your own bar.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-title" content="Night Shift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#0b0710;--panel:#18121f;--panel2:#24192d;--line:#3e2e48;--a:#bd70e8;--a2:#7b4ca1;--gold:#f2ca70;--good:#67d996;--bad:#ef7676;--text:#f8f0e8;--muted:#a99eae;--blue:#6fb6ed}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#050408;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif}
-body{min-height:100vh}button,input,select{font:inherit}button{color:var(--text)}
+html{overscroll-behavior:none}body{min-height:100vh;min-height:100dvh;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}button{min-height:44px}.primary,.secondary{min-height:44px}nav button{min-height:50px}.tabs button{min-height:44px}.modal{padding:calc(15px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left))}main{padding-left:calc(13px + env(safe-area-inset-left));padding-right:calc(13px + env(safe-area-inset-right))}@media (orientation:landscape) and (max-height:500px){.hero{height:150px}.stationStage{height:190px}nav button{min-height:44px}}.muteBtn{border:1px solid #4b3a55;background:#291e30;border-radius:9px;min-width:44px;padding:6px 8px;font-size:16px}.saveBox{width:100%;min-height:64px;background:#1d1524;border:1px solid #46364e;border-radius:9px;color:var(--text);padding:8px;font-size:11px;word-break:break-all}button,input,select{font:inherit}button{color:var(--text)}
 #app{max-width:900px;margin:auto;min-height:100vh;background:radial-gradient(circle at 50% 0,#2a1736 0,#100a14 48%,#0b0710 100%);padding-bottom:102px}
 header{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 14px 9px;background:#100b16eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .title{font-weight:900;font-size:22px;letter-spacing:-.4px}.sub{font-size:11px;color:var(--muted);margin-top:2px}
@@ -75,7 +82,7 @@ radial-gradient(circle at 50% 65%,#3a253f 0,#17101d 42%,#0c0810 100%);border:1px
 </head>
 <body><div id="app"></div>
 <script>
-const GAME_VERSION="8.5.2";
+const GAME_VERSION="8.6.0";
 const DRINKS=[
 {id:1,name:"Old Fashioned",cat:"Classic",tech:"Stir",tool:"barspoon",glass:"Rocks",ice:"Large cube",garnish:"Orange zest",need:["Rocks Glass","Ice","Bourbon","Bitters","Sugar","Orange"],pay:18,xp:14,notes:"IBA: 45 ml bourbon or rye, 1 sugar cube, a few dashes of Angostura bitters, splash of water. Dissolve the sugar with the bitters, add spirit and ice, stir gently; garnish with orange zest.",unlock:1},
 {id:2,name:"Margarita",cat:"Sour",tech:"Shake",tool:"shaker",glass:"Coupe",ice:"Shaken",garnish:"Salt rim + lime wedge",need:["Coupe","Ice","Tequila","Triple Sec","Lime","Salt"],pay:20,xp:16,notes:"IBA: 50 ml tequila (100% agave), 20 ml triple sec, 15 ml fresh lime juice. Shake with ice, strain into a chilled coupe with a salt rim; garnish with a lime wedge.",unlock:1},
@@ -354,13 +361,16 @@ people:{},
 recipes:[1,2],discoveries:[],
 bar:0,up:{ice:false,tools:false,glass:false},
 own:false,ownName:"The Night Shift",staff:[],business:{price:1,quality:1,comfort:1},
-settings:{sound:true,fastMode:false}
+settings:{sound:true,fastMode:false,vibrate:true}
 }}
 let S=(()=>{try{let d=JSON.parse(localStorage.getItem("tns_final_test"));return d&&typeof d==="object"&&!Array.isArray(d)?d:fresh()}catch(e){return fresh()}})();
 let gameStarted=false,lastServeAt=0,custDraft=null,suppressToasts=false,audioCtx=null;
 function esc(v){return String(v===null||v===undefined?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function openModal(cls,html){document.querySelectorAll(".modal."+cls).forEach(m=>m.remove());let x=document.createElement("div");x.className="modal "+cls;x.setAttribute("role","dialog");x.setAttribute("aria-modal","true");x.innerHTML=html;document.body.appendChild(x);return x}
-const save=()=>localStorage.setItem("tns_final_test",JSON.stringify(S));
+let saveWarned=false;
+const save=()=>{try{localStorage.setItem("tns_final_test",JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;try{toast("Could not save progress on this device.")}catch(_){}}}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+window.addEventListener("pagehide",()=>save());
 
 function migrate(){
  let f=fresh();
@@ -422,6 +432,7 @@ function migrate(){
  S.settings=obj(S.settings);
  S.settings.sound=typeof S.settings.sound==="boolean"?S.settings.sound:true;
  S.settings.fastMode=typeof S.settings.fastMode==="boolean"?S.settings.fastMode:false;
+ S.settings.vibrate=typeof S.settings.vibrate==="boolean"?S.settings.vibrate:true;
  S.character=normalizeCharacter(S.character);
  if(S.prep){
   let p=S.prep,o=(p&&typeof p==="object")?S.orders.find(x=>x.id===p.orderId):null;
@@ -444,9 +455,24 @@ const rank=()=>S.lvl<4?"Barback":S.lvl<8?"Junior Bartender":S.lvl<16?"Bartender"
 const currentBar=()=>BARS[S.bar];
 const drinkById=id=>DRINKS.find(d=>d.id===id);
 const personById=id=>PEOPLE.find(p=>p.id===id);
-function sound(freq=440,dur=.06){if(!S.settings.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audioCtx)audioCtx=new C();let c=audioCtx;if(c.state==="suspended"&&c.resume)c.resume();let o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.stop(c.currentTime+dur)}catch(e){}}
+function audioEngine(){try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx){audioCtx=new C();audioCtx._master=audioCtx.createGain();audioCtx._master.gain.value=.6;audioCtx._master.connect(audioCtx.destination)}if(audioCtx.state==="suspended"&&audioCtx.resume)audioCtx.resume();return audioCtx}catch(e){return null}}
+function tone(freq,dur,type,vol,delay){if(!S.settings.sound)return;let c=audioEngine();if(!c)return;try{let t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type=type||"sine";g.gain.setValueAtTime(vol||.04,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c._master||c.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function noiseBurst(dur,vol,delay,filterFreq){if(!S.settings.sound)return;let c=audioEngine();if(!c)return;try{let t=c.currentTime+(delay||0),len=Math.max(1,c.sampleRate*dur),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);let src=c.createBufferSource();src.buffer=buf;let f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=filterFreq||4000;let g=c.createGain();g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(c._master||c.destination);src.start(t)}catch(e){}}
+function sound(freq=440,dur=.06){tone(freq,dur,"sine",.035,0)}
+function buzz(pattern){try{if(S.settings.vibrate&&navigator.vibrate)navigator.vibrate(pattern)}catch(e){}}
+function sfx(name){
+ if(name==="click")tone(660,.04,"triangle",.02,0);
+ else if(name==="serve"){noiseBurst(.12,.05,0,5200);tone(1560,.18,"sine",.035,.02);tone(2340,.12,"sine",.02,.03);buzz(15)}
+ else if(name==="perfect"){tone(880,.14,"sine",.04,0);tone(1174,.16,"sine",.04,.09);tone(1568,.24,"sine",.045,.18);noiseBurst(.2,.03,.05,6500);buzz([25,40,35])}
+ else if(name==="coin"){tone(1975,.09,"square",.018,0);tone(2637,.16,"square",.018,.07)}
+ else if(name==="level"){tone(659,.14,"triangle",.045,0);tone(880,.14,"triangle",.045,.11);tone(1318,.26,"triangle",.05,.22);buzz(50)}
+ else if(name==="error"){tone(196,.18,"sawtooth",.03,0);tone(147,.22,"sawtooth",.03,.08);buzz(80)}
+ else if(name==="pour"){noiseBurst(.35,.035,0,1800)}
+ else if(name==="shake"){noiseBurst(.16,.05,0,6000);noiseBurst(.16,.045,.18,6000)}
+}
+document.addEventListener("pointerdown",e=>{let b=e.target&&e.target.closest?e.target.closest("button"):null;if(b&&!b.disabled)sfx("click")},true);
 function toast(t){if(suppressToasts)return;let stack=document.getElementById("toastStack");if(!stack){stack=document.createElement("div");stack.id="toastStack";stack.setAttribute("aria-live","polite");document.body.appendChild(stack)}let x=document.createElement("div");x.className="toast";x.textContent=t;stack.appendChild(x);setTimeout(()=>x.remove(),2300)}
-function gain(x,m,r){S.xp+=x;S.money+=m;S.rep+=r;while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lvl++;S.points+=3;sound(740,.12);toast("Level up! +3 skill points — "+rank());unlock()}save()}
+function gain(x,m,r){S.xp+=x;S.money+=m;S.rep+=r;while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lvl++;S.points+=3;sfx("level");toast("Level up! +3 skill points — "+rank());unlock()}save()}
 function unlock(){
  BARS.forEach(b=>{if(S.lvl>=b.lvl&&!S.seen.includes("bar"+b.id)){S.seen.push("bar"+b.id);toast("New venue unlocked: "+b.name)}});
  DRINKS.forEach(d=>{if(S.lvl>=d.unlock&&!S.recipes.includes(d.id)&&S.skills.knowledge>=2){S.recipes.push(d.id);toast("Recipe learned: "+d.name)}});
@@ -470,7 +496,7 @@ function hasSavedGame(){try{
  if(Array.isArray(d.staff)&&d.staff.length)return true;
  if(d.business&&(d.business.price!==1&&d.business.price!==undefined||d.business.quality>1||d.business.comfort>1))return true;
  if(d.skills&&typeof d.skills==="object"&&Object.values(d.skills).some(v=>v>1))return true;
- if(d.settings&&(d.settings.sound===false||d.settings.fastMode===true))return true;
+ if(d.settings&&(d.settings.sound===false||d.settings.fastMode===true||d.settings.vibrate===false))return true;
  let c=(d.character&&typeof d.character==="object")?d.character:{},f=fresh().character;
  if(["name","gender","skinTone","hairStyle","hairColor","beard","outfit","outfitColor","skin"].some(k=>c[k]!==undefined&&c[k]!==f[k]))return true;
  if(d.ownName&&d.ownName!=="The Night Shift")return true;
@@ -484,7 +510,7 @@ function render(){
  gameStarted=true;
  if(S.prep){renderPreparation();if(S.event)eventModal();return}
  let pct=Math.min(100,S.xp/xpNeed()*100);
- document.getElementById("app").innerHTML=`<header><div class="title">${drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),26)} The Night Shift</div><div class="sub">${rank()} • ${S.own?esc(S.ownName):currentBar().name}</div><div class="stats"><div class="stat">LEVEL<b>${S.lvl}</b></div><div class="stat">XP<b>${S.xp}/${xpNeed()}</b></div><div class="stat">💰<b>€${S.money}</b></div><div class="stat">⭐<b>${S.rep}</b></div></div><div class="xp"><i style="width:${pct}%"></i></div></header><main>${page()}</main><nav>${[["home","🏠","Home"],["shift",drinkSVG(DRINKS.find(d=>d.name==="Negroni"),22),"Shift"],["career","📈","Career"],["people","👥","People"],["guide","📚","Guide"],["bar","🏪","Venues"],["own","🏗️","My Bar"]].map(x=>`<button class="${S.tab===x[0]?"on":""}" aria-label="${x[2]}"${S.tab===x[0]?' aria-current="page"':""} onclick="nav('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`;
+ document.getElementById("app").innerHTML=`<header><div class="row"><div class="title">${drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),26)} The Night Shift</div><button class="muteBtn" aria-label="Toggle sound" aria-pressed="${S.settings.sound}" onclick="toggleSound(this,true)">${S.settings.sound?"🔊":"🔇"}</button></div><div class="sub">${rank()} • ${S.own?esc(S.ownName):currentBar().name}</div><div class="stats"><div class="stat">LEVEL<b>${S.lvl}</b></div><div class="stat">XP<b>${S.xp}/${xpNeed()}</b></div><div class="stat">💰<b>€${S.money}</b></div><div class="stat">⭐<b>${S.rep}</b></div></div><div class="xp"><i style="width:${pct}%"></i></div></header><main>${page()}</main><nav>${[["home","🏠","Home"],["shift",drinkSVG(DRINKS.find(d=>d.name==="Negroni"),22),"Shift"],["career","📈","Career"],["people","👥","People"],["guide","📚","Guide"],["bar","🏪","Venues"],["own","🏗️","My Bar"]].map(x=>`<button class="${S.tab===x[0]?"on":""}" aria-label="${x[2]}"${S.tab===x[0]?' aria-current="page"':""} onclick="nav('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`;
  if(S.event)eventModal()
 }
 function page(){return({home,shift,career,people,guide,bar:venues,own:mybar}[S.tab]||home)()}
@@ -607,7 +633,7 @@ function prepChooseTechnique(id){
  if(!tech)return;
  p.technique=id;sound(520,.05);save();renderPreparation();
 }
-function prepStartTechnique(){
+function prepStartTechnique(){sfx(S.prep&&S.prep.technique==="Shake"?"shake":"pour");
  let p=S.prep;if(!p)return;
  let o=S.orders[S.active],d=drinkById(p.drink);
  if(!o||p.stage!=="technique")return;
@@ -705,7 +731,7 @@ function renderPreparation(){
  }
  let stageIcon=stage==="ingredients"?drinkSVG(d,124):stage==="tool"?toolIcon:(selectedTech?techSVG(selectedTech.id,118):drinkSVG(d,118));
  let appHtml='<div class="panel prepStation"><div class="prepHeader"><div><h2 style="margin:0">'+drinkSVG(d,34)+' '+d.name+'</h2></div><span class="tag">'+stage.toUpperCase()+'</span></div><div class="stationStage"><div class="barCounter"></div><div id="prepTool" class="tool">'+stageIcon+'</div><div class="bottleAnim">'+iconSVG("Whisky",56)+'</div><div class="iceAnim">'+iconSVG("Ice",38)+'</div><div class="bartenderAnim">'+avatarSVG(S.character,64)+'</div></div><div class="prepHint">'+stageText+'</div>'+content+'<div class="wrap" style="margin-top:10px"><button class="secondary" onclick="cancelPreparation()">Cancel</button></div></div>';
- document.getElementById("app").innerHTML='<header><div class="title">'+drinkSVG(DRINKS.find(x=>x.name==="Dry Martini"),26)+' The Night Shift</div><div class="sub">'+rank()+' • '+(S.own?esc(S.ownName):currentBar().name)+'</div></header><main>'+appHtml+'</main>';
+ document.getElementById("app").innerHTML='<header><div class="row"><div class="title">'+drinkSVG(DRINKS.find(x=>x.name==="Dry Martini"),26)+' The Night Shift</div><button class="muteBtn" aria-label="Toggle sound" aria-pressed="'+S.settings.sound+'" onclick="toggleSound(this,true)">'+(S.settings.sound?'🔊':'🔇')+'</button></div><div class="sub">'+rank()+' • '+(S.own?esc(S.ownName):currentBar().name)+'</div></header><main>'+appHtml+'</main>';
 }
 function serveOrder(){
  let o=S.orders[S.active];if(!o||o.done||!o.prepared)return;
@@ -734,7 +760,7 @@ function serveOrder(){
  if(old.rel>=35&&!old.regular){old.regular=true;toast(p.name+" became a regular! ❤️")}
  if(old.rel>=75&&liked)toast(p.name+" really trusts your taste. ⭐");
  S.people[p.id]=old;o.done=true;o.perfectDrink=perfect;S.served++;if(perfect)S.perfect++;
- gain(xp,tip,rep);sound(perfect?780:520,.09);
+ gain(xp,tip,rep);if(perfect)sfx("perfect");else{sfx("serve");if(tip>=20)sfx("coin")}
  toast(`${perfect?"Perfect":"Served"} ${d.name} • +${xp} XP • €${tip}`);
  let next=S.orders.findIndex(x=>!x.done);if(next>=0){S.active=next;render()}else{shiftSummary()}
 }
@@ -829,12 +855,50 @@ function buyOwn(){if(S.lvl>=30&&S.money>=5000&&S.rep>=100){S.money-=5000;S.own=t
 function ownUpgrade(k,c){if(k==="price"&&S.business.price>=1.8){toast("Prices are already at the maximum (×1.8).");return}if((k==="quality"||k==="comfort")&&S.business[k]>=10){toast("Already at maximum level.");return}if(S.money<c)return;S.money-=c;if(k==="price")S.business.price=Math.min(1.8,Math.round((S.business.price+.2)*10)/10);if(k==="quality")S.business.quality++;if(k==="comfort")S.business.comfort++;save();toast("Business upgraded");render()}
 function hire(){if(S.money>=600){S.money-=600;let names=["Lena","Tom","Jordan","Bea","Sam","Noah"];S.staff.push({name:names[S.staff.length%names.length],role:"Bartender",lv:1});save();toast("New bartender hired");render()}}
 function renameBar(){let n=prompt("Name your bar",S.ownName);if(n){S.ownName=n.trim().slice(0,30)||S.ownName;save();render()}}
-function toggleSound(btn){
+function toggleSound(btn,icon){
  S.settings.sound=!S.settings.sound;
  save();
- btn.textContent=S.settings.sound?"ON":"OFF";
- btn.setAttribute("aria-pressed",String(S.settings.sound));
+ if(btn){btn.textContent=icon?(S.settings.sound?"🔊":"🔇"):(S.settings.sound?"ON":"OFF");btn.setAttribute("aria-pressed",String(S.settings.sound))}
  if(S.settings.sound){sound(660,.08);toast("Sound ON")}else{toast("Sound OFF")}
+}
+function toggleVibrate(btn){
+ S.settings.vibrate=!S.settings.vibrate;
+ save();
+ btn.textContent=S.settings.vibrate?"ON":"OFF";
+ btn.setAttribute("aria-pressed",String(S.settings.vibrate));
+ if(S.settings.vibrate)buzz(30);
+ toast(S.settings.vibrate?"Vibration ON":"Vibration OFF");
+}
+function exportSaveCode(){try{return "TNS1."+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return ""}}
+function exportSave(){
+ const code=exportSaveCode();if(!code){toast("Could not export save.");return}
+ const box=document.getElementById("saveCodeBox");if(box){box.value=code;box.select()}
+ try{
+  const blob=new Blob([code],{type:"text/plain"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="the-night-shift-save.txt";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ }catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).catch(()=>{});
+ toast("Save exported — file downloaded and code copied.");
+}
+function importSaveData(text){
+ try{
+  let raw=String(text||"").trim();
+  if(raw.startsWith("TNS1."))raw=decodeURIComponent(escape(atob(raw.slice(5))));
+  let d=JSON.parse(raw);
+  if(!d||typeof d!=="object"||Array.isArray(d))throw new Error("bad");
+  if(!confirm("Import this save? It replaces the progress on this device."))return false;
+  S=d;migrate();save();gameStarted=false;
+  document.querySelectorAll(".modal").forEach(m=>m.remove());
+  titleScreen();toast("Save imported. Welcome back, "+S.character.name+".");
+  return true;
+ }catch(e){toast("That save code could not be read.");sfx("error");return false}
+}
+function importSaveFromBox(){const box=document.getElementById("saveCodeBox");importSaveData(box?box.value:"")}
+function importSaveFile(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>importSaveData(r.result);r.onerror=()=>toast("Could not read that file.");r.readAsText(f);
+ input.value="";
 }
 function toggleFastMode(btn){
  S.settings.fastMode=!S.settings.fastMode;
@@ -845,7 +909,7 @@ function toggleFastMode(btn){
 }
 function closeSettingsModal(){closeTopModal()}
 function settings(){
- openModal("settingsModal",`<div class="panel"><h2>⚙️ Settings & Test Tools</h2><div class="card"><div class="row"><b>Sound</b><button id="soundToggle" class="secondary" aria-pressed="${S.settings.sound}" onclick="toggleSound(this)">${S.settings.sound?"ON":"OFF"}</button></div></div><div class="card"><div class="row"><b>Fast mode</b><button id="fastToggle" class="secondary" aria-pressed="${S.settings.fastMode}" onclick="toggleFastMode(this)">${S.settings.fastMode?"ON":"OFF"}</button></div><div class="tiny muted">One ticket per shift instead of the full rush.</div></div><div class="card"><b>Build</b><div class="tiny muted">${GAME_VERSION}</div><div class="tiny good">Diagnostics run real behaviour checks and restore your save afterwards.</div><div id="diagResults"></div></div><button class="secondary" onclick="runDiagnostics()">Run diagnostics</button><button class="secondary" onclick="resetSave()">Reset all progress</button><button class="secondary" onclick="this.closest('.modal').remove()">Close</button></div>`)
+ openModal("settingsModal",`<div class="panel"><h2>⚙️ Settings & Test Tools</h2><div class="card"><div class="row"><b>Sound</b><button id="soundToggle" class="secondary" aria-pressed="${S.settings.sound}" onclick="toggleSound(this)">${S.settings.sound?"ON":"OFF"}</button></div></div><div class="card"><div class="row"><b>Vibration</b><button id="vibrateToggle" class="secondary" aria-pressed="${S.settings.vibrate}" onclick="toggleVibrate(this)">${S.settings.vibrate?"ON":"OFF"}</button></div><div class="tiny muted">Short buzz on perfect drinks, level ups and guests leaving.</div></div><div class="card"><b>Save transfer</b><div class="tiny muted">Export your progress to a file/code, or import it on a new phone. Keep the code private — it is your whole career.</div><textarea id="saveCodeBox" class="saveBox" placeholder="Paste a save code here to import it" aria-label="Save code"></textarea><div class="wrap" style="margin-top:7px"><button class="secondary" onclick="exportSave()">⬇ Export save</button><button class="secondary" onclick="importSaveFromBox()">⬆ Import code</button><label class="secondary" style="display:inline-grid;place-items:center;cursor:pointer">📂 Import file<input type="file" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="importSaveFile(this)"></label></div></div><div class="card"><div class="row"><b>Fast mode</b><button id="fastToggle" class="secondary" aria-pressed="${S.settings.fastMode}" onclick="toggleFastMode(this)">${S.settings.fastMode?"ON":"OFF"}</button></div><div class="tiny muted">One ticket per shift instead of the full rush.</div></div><div class="card"><b>Build</b><div class="tiny muted">${GAME_VERSION}</div><div class="tiny good">Diagnostics run real behaviour checks and restore your save afterwards.</div><div id="diagResults"></div></div><button class="secondary" onclick="runDiagnostics()">Run diagnostics</button><button class="secondary" onclick="resetSave()">Reset all progress</button><button class="secondary" onclick="this.closest('.modal').remove()">Close</button></div>`)
 }
 function runDiagnostics(){
  const checks=[];
@@ -866,6 +930,8 @@ function runDiagnostics(){
   t("Locked recipes hide their spec",()=>{const old=S.recipes;try{S.recipes=[1,2];const html=recipes();const locked=DRINKS.find(d=>d.id===19);return html.includes(locked.name)&&!html.includes(locked.notes)&&!html.includes("Orgeat")}finally{S.recipes=old}});
   t("Audio context is reused",()=>{const old=S.settings.sound;try{S.settings.sound=true;sound(440,.01);const first=audioCtx;sound(440,.01);return !!first&&audioCtx===first}finally{S.settings.sound=old}});
   t("Modals do not stack duplicates",()=>{openModal("diagModal",'<div class="panel">x</div>');openModal("diagModal",'<div class="panel">y</div>');const n=document.querySelectorAll(".diagModal").length;document.querySelectorAll(".diagModal").forEach(m=>m.remove());return n===1});
+  t("Save export/import round-trips",()=>{const code=exportSaveCode();const raw=decodeURIComponent(escape(atob(code.slice(5))));const d=JSON.parse(raw);return code.startsWith("TNS1.")&&d.lvl===S.lvl&&d.character.name===S.character.name});
+  t("Sound and vibration helpers",()=>typeof sfx==="function"&&typeof buzz==="function"&&typeof toggleVibrate==="function"&&typeof S.settings.vibrate==="boolean");
   t("Save round-trips",()=>{save();const d=JSON.parse(localStorage.getItem("tns_final_test"));return d&&d.lvl===S.lvl&&d.version===GAME_VERSION});
  }finally{
   S=origS;suppressToasts=false;
@@ -896,7 +962,7 @@ function expireOrder(o){
  if(S.prep&&S.prep.orderId===o.id)S.prep=null;
  save();
  toast(p.name+" left without being served • reputation -2");
- sound(220,.15);
+ sfx("error");
  let next=S.orders.findIndex(x=>!x.done);
  if(next<0){if(!S.prep)shiftSummary()}
  else if(S.orders[S.active]&&S.orders[S.active].done){S.active=next;if(!S.prep)render()}
@@ -946,6 +1012,7 @@ window.addEventListener("error",function(ev){
   app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">A JavaScript error stopped the game from loading.</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+esc(ev.message||"Unknown error")+'</div><p style="color:#aaa;font-size:12px">Take a screenshot of this message and send it to the developer.</p></div>';
  }
 });
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 try{unlock();titleScreen()}catch(err){
  const app=document.getElementById("app");
  if(app)app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">Startup error:</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+esc(err&&err.message||err)+'</div></div>';
