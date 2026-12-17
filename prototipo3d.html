@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Night Shift — 3D Prototype</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="Experimental 3D prototype of The Night Shift: walk the bar and build a Negroni.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #scene{position:fixed;inset:0}
+  canvas{display:block}
+  .hud{position:fixed;z-index:10}
+  #objective{top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    width:min(92vw,560px);background:rgba(24,14,34,.88);border:1px solid #6b4a7a;border-radius:16px;
+    padding:10px 14px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  #objective .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e8b4d8;font-weight:700}
+  #objective .text{font-size:clamp(17px,4.6vw,22px);font-weight:800;line-height:1.25;margin-top:2px}
+  #objective .sub{font-size:13px;color:#cdb9d9;margin-top:3px;line-height:1.35}
+  #steps{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+  #steps span{width:26px;height:8px;border-radius:99px;background:#463155}
+  #steps span.done{background:#7fd08a}
+  #steps span.now{background:#ffb347;box-shadow:0 0 8px #ffb347}
+  #topbar{top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:8px}
+  #langbar{top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:6px}
+  .chip{background:rgba(24,14,34,.88);border:1px solid #6b4a7a;color:#f5ead9;border-radius:99px;
+    padding:9px 13px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+  .chip.on{outline:2px solid #ffb347;background:#3a2145}
+  #toast{left:50%;bottom:calc(238px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(90vw,480px);text-align:center;background:rgba(58,33,69,.95);border:1px solid #ffb347;
+    border-radius:14px;padding:11px 14px;font-size:16px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+  #toast.show{opacity:1}
+  #joy{left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));
+    width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.07);
+    border:2px solid rgba(245,234,217,.35)}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+    background:rgba(255,179,71,.85);transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  #actionBtn{right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));
+    width:118px;height:118px;border-radius:50%;border:3px solid #ffd9a0;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#ffcf87,#e07b2a);color:#2b1408;
+    font-size:16px;font-weight:900;line-height:1.15;padding:10px;display:none;
+    box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  #actionBtn:active{transform:scale(.96)}
+  #actionBtn.wrong{background:radial-gradient(circle at 35% 30%,#b9a8c9,#6b4a7a);color:#f5ead9;border-color:#cdb9d9}
+  #stirWrap{left:50%;bottom:calc(168px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(70vw,340px);display:none;text-align:center}
+  #stirBar{height:18px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid #ffb347;overflow:hidden}
+  #stirFill{height:100%;width:0%;background:linear-gradient(90deg,#e07b2a,#ffb347)}
+  #stirWrap .lbl{font-size:14px;font-weight:800;margin-bottom:5px;text-shadow:0 2px 6px #000}
+  #panel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.55);z-index:20}
+  #panel .card{background:#241433;border:1px solid #6b4a7a;border-radius:20px;padding:24px 22px;
+    width:min(90vw,420px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #panel h1{margin:0 0 6px;font-size:26px}
+  #panel .big{font-size:44px;font-weight:900;color:#ffb347;margin:8px 0}
+  #panel p{margin:6px 0;font-size:16px;color:#e6d7f2;line-height:1.45}
+  #panel button,#panel a{display:block;width:100%;margin-top:12px;padding:15px;border-radius:14px;border:0;
+    font-size:17px;font-weight:900;cursor:pointer;text-decoration:none}
+  #restartBtn{background:#ffb347;color:#2b1408}
+  #backLink{background:#3a2145;color:#f5ead9;border:1px solid #6b4a7a!important}
+  #loadError{inset:0;display:none;align-items:center;justify-content:center;background:#17101f;z-index:30;padding:24px;text-align:center}
+  #loadError .card{max-width:440px}
+  #loadError h1{font-size:22px}
+  #loadError p{color:#cdb9d9;line-height:1.5;font-size:16px}
+  #loadError a{color:#ffb347;font-weight:800}
+  @media (max-height:500px){
+    #objective{padding:7px 12px;top:calc(8px + env(safe-area-inset-top));width:min(58vw,560px)}
+    #objective .text{font-size:19px}
+    #objective .sub{display:none}
+    #joy{width:104px;height:104px}
+    #actionBtn{width:96px;height:96px;font-size:14px}
+    #toast{bottom:calc(196px + env(safe-area-inset-bottom))}
+    #stirWrap{bottom:calc(128px + env(safe-area-inset-bottom))}
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div class="hud" id="topbar"><a class="chip" href="./index.html" id="backChip">← 2D</a></div>
+<div class="hud" id="langbar" role="group" aria-label="Language / Idioma">
+  <button class="chip" id="langEn" type="button">EN</button>
+  <button class="chip" id="langPt" type="button">PT</button>
+</div>
+
+<div class="hud" id="objective" aria-live="polite">
+  <div class="kicker" id="objKicker">3D Prototype</div>
+  <div class="text" id="objText">…</div>
+  <div class="sub" id="objSub"></div>
+  <div id="steps"></div>
+</div>
+
+<div class="hud" id="toast" aria-live="polite"></div>
+
+<div class="hud" id="stirWrap">
+  <div class="lbl" id="stirLbl"></div>
+  <div id="stirBar"><div id="stirFill"></div></div>
+</div>
+
+<div class="hud" id="joy" aria-label="Joystick"><div id="joyKnob"></div></div>
+<button class="hud" id="actionBtn" type="button"></button>
+
+<div class="hud" id="panel">
+  <div class="card">
+    <h1 id="panelTitle"></h1>
+    <div class="big" id="panelScore"></div>
+    <p id="panelBody"></p>
+    <button id="restartBtn" type="button"></button>
+    <a id="backLink" href="./index.html"></a>
+  </div>
+</div>
+
+<div class="hud" id="loadError">
+  <div class="card">
+    <h1>🍸 The Night Shift — 3D</h1>
+    <p id="loadErrorText"></p>
+    <p><a href="./index.html" id="loadErrorBack"></a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* The Night Shift — protótipo 3D mínimo (Three.js, cena 100% por código).
+   Página separada: não altera o jogo 2D. Um cliente, um Negroni, estações guiadas. */
+
+/* ---------- i18n ---------- */
+const STR = {
+  en: {
+    kicker: "3D Prototype · Negroni",
+    hint: "Move with the joystick (or WASD / arrow keys). Follow the glowing station.",
+    order: "A Negroni, please!",
+    steps: [
+      { id:"glass",    obj:"Pick up a rocks glass",            act:"Take glass",    done:"Rocks glass in hand. 🥃" },
+      { id:"ice",      obj:"Add ice to the glass",             act:"Add ice",       done:"Ice in. Nice and cold." },
+      { id:"gin",      obj:"Pour 30 ml of gin",                act:"Pour gin",      done:"Gin poured — 30 ml." },
+      { id:"campari",  obj:"Pour 30 ml of Campari",            act:"Pour Campari",  done:"Campari in. That red! ❤️" },
+      { id:"vermouth", obj:"Pour 30 ml of sweet vermouth",     act:"Pour vermouth", done:"Sweet vermouth in. Equal parts, as it should be." },
+      { id:"stir",     obj:"Stir with the bar spoon",          act:"Hold to stir",  done:"Silky and chilled. Perfect stir." },
+      { id:"serve",    obj:"Serve the Negroni to the guest",   act:"Serve",         done:"Served!" }
+    ],
+    labels: { glass:"Glasses", ice:"Ice", gin:"Gin", campari:"Campari", vermouth:"Sweet vermouth", stir:"Stir here", serve:"Guest" },
+    notYet: function(next){ return "Not yet — first: " + next.toLowerCase() + "."; },
+    stirLbl: "Keep holding… stir, stir, stir 🥄",
+    panelTitle: "Negroni served! 🍸",
+    score: function(s){ return s + " / 100"; },
+    panelBody: function(tip, secs, mistakes){
+      return "The guest smiles: “Perfect balance.”<br>Tip: <b>€" + tip.toFixed(2) + "</b> · Time: " + secs + "s" +
+        (mistakes ? "<br>Gentle detours: " + mistakes : "<br>Flawless service!");
+    },
+    restart: "Restart shift ↻",
+    back: "Back to the 2D game",
+    loadError: "The 3D library (Three.js) could not be loaded. Check your internet connection and reload the page — the 2D game works offline as usual.",
+    loadBack: "← Back to the 2D game"
+  },
+  pt: {
+    kicker: "Protótipo 3D · Negroni",
+    hint: "Move-te com o joystick (ou WASD / setas). Segue a estação a brilhar.",
+    order: "Um Negroni, por favor!",
+    steps: [
+      { id:"glass",    obj:"Pega num copo rocks",              act:"Pegar copo",      done:"Copo rocks na mão. 🥃" },
+      { id:"ice",      obj:"Põe gelo no copo",                 act:"Pôr gelo",        done:"Gelo posto. Bem frio." },
+      { id:"gin",      obj:"Verte 30 ml de gin",               act:"Verter gin",      done:"Gin vertido — 30 ml." },
+      { id:"campari",  obj:"Verte 30 ml de Campari",           act:"Verter Campari",  done:"Campari posto. Que vermelho! ❤️" },
+      { id:"vermouth", obj:"Verte 30 ml de vermute doce",      act:"Verter vermute",  done:"Vermute doce posto. Partes iguais, como deve ser." },
+      { id:"stir",     obj:"Mexe com a colher de bar",         act:"Manter p/ mexer", done:"Sedoso e gelado. Mexida perfeita." },
+      { id:"serve",    obj:"Serve o Negroni ao cliente",       act:"Servir",          done:"Servido!" }
+    ],
+    labels: { glass:"Copos", ice:"Gelo", gin:"Gin", campari:"Campari", vermouth:"Vermute doce", stir:"Mexer aqui", serve:"Cliente" },
+    notYet: function(next){ return "Ainda não — primeiro: " + next.toLowerCase() + "."; },
+    stirLbl: "Mantém premido… mexe, mexe, mexe 🥄",
+    panelTitle: "Negroni servido! 🍸",
+    score: function(s){ return s + " / 100"; },
+    panelBody: function(tip, secs, mistakes){
+      return "O cliente sorri: «Equilíbrio perfeito.»<br>Gorjeta: <b>€" + tip.toFixed(2).replace(".", ",") + "</b> · Tempo: " + secs + "s" +
+        (mistakes ? "<br>Desvios gentis: " + mistakes : "<br>Serviço impecável!");
+    },
+    restart: "Reiniciar turno ↻",
+    back: "Voltar ao jogo 2D",
+    loadError: "Não foi possível carregar a biblioteca 3D (Three.js). Verifica a ligação à internet e recarrega a página — o jogo 2D continua a funcionar offline como sempre.",
+    loadBack: "← Voltar ao jogo 2D"
+  }
+};
+function detectLang(){
+  try {
+    const saved = localStorage.getItem("tns_proto3d_lang");
+    if (saved === "pt" || saved === "en") return saved;
+    const save = JSON.parse(localStorage.getItem("tns_final_test") || "null");
+    if (save && (save.lang === "pt" || save.lang === "en")) return save.lang;
+  } catch (e) {}
+  return /^pt\b/i.test(navigator.language || "") ? "pt" : "en";
+}
+let lang = detectLang();
+const t = function(){ return STR[lang]; };
+
+/* ---------- estado do turno ---------- */
+const state = {
+  step: 0, mistakes: 0, stir: 0, stirring: false, finished: false,
+  startedAt: null, score: null, tip: null, nearStation: null, ready: false
+};
+const STATION_POS = {
+  glass:    { x:-2.7, z:-3.15 },
+  ice:      { x:-1.8, z:-3.15 },
+  gin:      { x:-0.9, z:-3.15 },
+  campari:  { x: 0.0, z:-3.15 },
+  vermouth: { x: 0.9, z:-3.15 },
+  stir:     { x: 2.4, z:-2.05 },
+  serve:    { x: 1.2, z:-2.05 }
+};
+const STEP_IDS = ["glass","ice","gin","campari","vermouth","stir","serve"];
+
+/* ---------- UI ---------- */
+const $ = function(id){ return document.getElementById(id); };
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function refreshUI(){
+  document.documentElement.lang = lang === "pt" ? "pt-PT" : "en";
+  $("langEn").classList.toggle("on", lang === "en");
+  $("langPt").classList.toggle("on", lang === "pt");
+  $("objKicker").textContent = t().kicker;
+  $("objSub").textContent = t().hint;
+  $("stirLbl").textContent = t().stirLbl;
+  $("restartBtn").textContent = t().restart;
+  $("backLink").textContent = t().back;
+  if (state.finished) {
+    $("objText").textContent = t().panelTitle;
+  } else {
+    $("objText").textContent = (state.step + 1) + ". " + t().steps[state.step].obj;
+  }
+  $("steps").innerHTML = STEP_IDS.map(function(_, i){
+    return '<span class="' + (i < state.step || state.finished ? "done" : i === state.step ? "now" : "") + '"></span>';
+  }).join("");
+  refreshLabels();
+}
+function setLang(l){
+  if (l !== "en" && l !== "pt") return;
+  lang = l;
+  try { localStorage.setItem("tns_proto3d_lang", l); } catch (e) {}
+  refreshUI();
+}
+$("langEn").addEventListener("click", function(){ setLang("en"); });
+$("langPt").addEventListener("click", function(){ setLang("pt"); });
+
+/* ---------- carregamento do Three.js (CDN fixa + fallbacks) ---------- */
+const THREE_CDNS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js",
+  "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js",
+  "https://unpkg.com/three@0.158.0/build/three.min.js"
+];
+function loadThree(i){
+  if (window.THREE) { init(); return; }
+  if (i >= THREE_CDNS.length) {
+    $("loadErrorText").textContent = t().loadError;
+    $("loadErrorBack").textContent = t().loadBack;
+    $("loadError").style.display = "flex";
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = THREE_CDNS[i];
+  s.onload = function(){ if (window.THREE) init(); else loadThree(i + 1); };
+  s.onerror = function(){ loadThree(i + 1); };
+  document.head.appendChild(s);
+}
+
+/* ---------- cena ---------- */
+let renderer, scene, camera, clock;
+let player, playerParts = {}, drink, drinkParts = {}, spoon, guest, guestParts = {};
+let stationRings = {}, stationLabels = {}, orderLabel = null, arrow;
+const colliders = [];   // {minX,maxX,minZ,maxZ}
+const keys = {};
+const joyVec = { x: 0, y: 0 };
+let camTarget = null;
+
+function mat(color, opts){ return new THREE.MeshLambertMaterial(Object.assign({ color: color }, opts || {})); }
+function box(w, h, d, color, x, y, z, parent){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z); (parent || scene).add(m); return m;
+}
+function cyl(rt, rb, h, color, x, y, z, parent, seg){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 18), mat(color));
+  m.position.set(x, y, z); (parent || scene).add(m); return m;
+}
+function ball(r, color, x, y, z, parent){
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat(color));
+  m.position.set(x, y, z); (parent || scene).add(m); return m;
+}
+function addCollider(x, z, w, d){
+  colliders.push({ minX: x - w/2, maxX: x + w/2, minZ: z - d/2, maxZ: z + d/2 });
+}
+function makeLabel(text, scale){
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+  const tex = new THREE.CanvasTexture(c);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  spr.scale.set(1.5 * (scale || 1), 0.375 * (scale || 1), 1);
+  spr.renderOrder = 10;
+  spr.userData.draw = function(txt){
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 128);
+    let fs = 52;
+    g.font = "800 " + fs + "px -apple-system, 'Segoe UI', Roboto, sans-serif";
+    while (g.measureText(txt).width > 440 && fs > 26){
+      fs -= 4;
+      g.font = "800 " + fs + "px -apple-system, 'Segoe UI', Roboto, sans-serif";
+    }
+    const w = Math.min(500, g.measureText(txt).width + 44);
+    g.fillStyle = "rgba(24,14,34,0.82)";
+    const x = (512 - w) / 2;
+    if (g.roundRect) { g.beginPath(); g.roundRect(x, 22, w, 84, 42); g.fill(); }
+    else g.fillRect(x, 22, w, 84);
+    g.fillStyle = "#f5ead9"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(txt, 256, 66);
+    tex.needsUpdate = true;
+  };
+  spr.userData.draw(text);
+  return spr;
+}
+function refreshLabels(){
+  if (!window.THREE || !scene) return;
+  STEP_IDS.forEach(function(id){
+    if (stationLabels[id]) stationLabels[id].userData.draw(t().labels[id]);
+  });
+  if (orderLabel) orderLabel.userData.draw("🍸 " + t().order);
+}
+
+function bottle(x, y, z, color, h, parent){
+  const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g);
+  cyl(0.09, 0.1, h || 0.42, color, 0, (h || 0.42) / 2, 0, g, 14);
+  cyl(0.03, 0.055, 0.16, color, 0, (h || 0.42) + 0.07, 0, g, 10);
+  cyl(0.035, 0.035, 0.05, 0xd9b36a, 0, (h || 0.42) + 0.17, 0, g, 10);
+  box(0.13, 0.16, 0.02, 0xf5ead9, 0, 0.2, 0.095, g);
+  return g;
+}
+
+function buildBar(){
+  /* chão e paredes */
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 9.4), mat(0x4a3226));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  for (let i = -5; i <= 5; i++) box(0.06, 0.012, 9.4, 0x3c281d, i * 1.15, 0.006, 0); /* tábuas */
+  box(12.4, 3.6, 0.2, 0x2e1f3d, 0, 1.8, -4.6);                 /* parede fundo */
+  box(0.2, 3.6, 9.4, 0x352447, -6.2, 1.8, 0);
+  box(0.2, 3.6, 9.4, 0x352447, 6.2, 1.8, 0);
+  box(12.4, 0.5, 0.22, 0x1f1429, 0, 3.35, -4.58);
+  /* janela noturna à esquerda */
+  box(0.06, 1.5, 2.2, 0x14263f, -6.08, 2.0, 1.6);
+  ball(0.16, 0xf7ead0, -6.02, 2.45, 1.05);
+  /* letreiro neon */
+  const neon = makeLabel("THE NIGHT SHIFT", 1.7);
+  neon.position.set(0, 3.15, -4.42); scene.add(neon);
+
+  /* prateleiras com garrafas coloridas */
+  const shelfColors = [0x7fb069,0xc0392b,0xe67e22,0x2980b9,0x8e44ad,0xd4ac0d,0x16a085,0xb03a2e,0x2e86c1,0xca6f1e,0x229954,0x884ea0];
+  [1.85, 2.45].forEach(function(y, row){
+    box(7.6, 0.08, 0.42, 0x5d4030, 0, y, -4.28);
+    for (let i = 0; i < 12; i++){
+      const x = -3.45 + i * 0.63 + (row ? 0.18 : 0);
+      bottle(x, y + 0.04, -4.28, shelfColors[(i + row * 5) % shelfColors.length], 0.36 + ((i * 7 + row * 3) % 3) * 0.06);
+    }
+  });
+
+  /* bancada de trás (back bar) */
+  box(7.6, 0.95, 0.65, 0x3a2745, 0, 0.475, -4.05);
+  box(7.8, 0.09, 0.8, 0x6e4a2f, 0, 0.99, -4.05);
+  addCollider(0, -4.05, 7.8, 0.85);
+
+  /* balcão principal */
+  box(7.2, 1.05, 0.85, 0x4a2f52, 0, 0.525, -1.2);
+  box(7.5, 0.1, 1.05, 0x7a5233, 0, 1.1, -1.2);
+  box(7.5, 0.06, 0.08, 0xd9b36a, 0, 0.98, -0.72);           /* filete dourado */
+  addCollider(0, -1.2, 7.5, 1.1);
+
+  /* bancos do balcão */
+  [-2.4, -1.2, 0, 1.2, 2.4].forEach(function(x){
+    cyl(0.3, 0.3, 0.09, 0x8e3b46, x, 0.78, -0.15);
+    cyl(0.05, 0.05, 0.74, 0x2b2b33, x, 0.37, -0.15);
+    cyl(0.24, 0.26, 0.05, 0x2b2b33, x, 0.03, -0.15);
+  });
+
+  /* mesas e cadeiras do salão */
+  [[-3.9, 2.2], [0.2, 2.9], [4.0, 2.1]].forEach(function(p){
+    const x = p[0], z = p[1];
+    cyl(0.62, 0.62, 0.07, 0x6e4a2f, x, 0.76, z, scene, 22);
+    cyl(0.06, 0.06, 0.73, 0x2b2b33, x, 0.37, z);
+    cyl(0.34, 0.38, 0.05, 0x2b2b33, x, 0.03, z);
+    addCollider(x, z, 1.25, 1.25);
+    [[-0.95, 0], [0.95, 0], [0, 0.95]].forEach(function(o){
+      const cx = x + o[0], cz = z + o[1];
+      box(0.46, 0.07, 0.46, 0x54406b, cx, 0.47, cz);
+      box(0.46, 0.55, 0.07, 0x54406b, cx + (o[0] ? Math.sign(o[0]) * 0.2 : 0), 0.78, cz + (o[1] ? 0.2 : 0));
+      box(0.4, 0.45, 0.4, 0x3a2c4a, cx, 0.22, cz);
+      addCollider(cx, cz, 0.5, 0.5);
+    });
+    /* vela na mesa */
+    cyl(0.045, 0.055, 0.12, 0xf5ead9, x, 0.86, z);
+    ball(0.035, 0xffc46b, x, 0.96, z);
+  });
+
+  /* candeeiros pendentes quentes */
+  [-2.4, 0, 2.4].forEach(function(x){
+    cyl(0.02, 0.02, 0.55, 0x1c1426, x, 3.32, -1.2);
+    cyl(0.07, 0.22, 0.22, 0xb87333, x, 3.0, -1.2, scene, 18);
+    ball(0.07, 0xffd9a0, x, 2.9, -1.2);
+    const pl = new THREE.PointLight(0xffb36b, 0.85, 7.5);
+    pl.position.set(x, 2.75, -1.2); scene.add(pl);
+  });
+  const salon = new THREE.PointLight(0xff9e5e, 0.55, 10);
+  salon.position.set(0, 2.8, 2.6); scene.add(salon);
+}
+
+function buildStations(){
+  const topY = 1.04; /* topo da bancada de trás */
+  /* copos rocks empilhados */
+  [[-2.85, -4.15], [-2.6, -4.0], [-2.72, -4.22]].forEach(function(p){
+    const g = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.16, 16, 1, true),
+      new THREE.MeshLambertMaterial({ color: 0xcfe8ef, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+    g.position.set(p[0], topY + 0.08, p[1]); scene.add(g);
+  });
+  /* balde de gelo */
+  cyl(0.24, 0.19, 0.3, 0x9fb4c0, -1.8, topY + 0.15, -4.05, scene, 18);
+  ball(0.17, 0xeaf6fb, -1.8, topY + 0.3, -4.05).scale.y = 0.55;
+  /* garrafas das estações */
+  bottle(-0.9, topY, -4.05, 0x9fd8c9, 0.46);
+  bottle( 0.0, topY, -4.05, 0xd42a20, 0.46);
+  bottle( 0.9, topY, -4.05, 0x6e1423, 0.46);
+  /* tábua de mexer no balcão + colher de bar pousada */
+  box(0.7, 0.04, 0.5, 0x2b2b33, 2.4, 1.17, -1.25);
+  /* laranja decorativa junto ao cliente */
+  ball(0.11, 0xf39c12, 1.75, 1.26, -1.05);
+
+  STEP_IDS.forEach(function(id){
+    const p = STATION_POS[id];
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.46, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(p.x, 0.03, p.z);
+    scene.add(ring);
+    stationRings[id] = ring;
+    const lbl = makeLabel(t().labels[id], 0.82);
+    lbl.position.set(p.x, id === "serve" ? 2.35 : 1.78, id === "serve" ? -0.15 : -4.0);
+    if (id === "stir") lbl.position.set(2.4, 1.85, -1.25);
+    scene.add(lbl);
+    stationLabels[id] = lbl;
+  });
+  /* seta guia */
+  arrow = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 14), mat(0xffb347));
+  arrow.rotation.x = Math.PI;
+  scene.add(arrow);
+}
+
+function buildPerson(opts){
+  const g = new THREE.Group();
+  const skin = opts.skin, shirt = opts.shirt, pants = opts.pants, hair = opts.hair;
+  const legL = box(0.17, 0.62, 0.2, pants, -0.13, 0.31, 0, g);
+  const legR = box(0.17, 0.62, 0.2, pants, 0.13, 0.31, 0, g);
+  box(0.19, 0.09, 0.3, 0x241a2e, -0.13, 0.045, 0.04, g);
+  box(0.19, 0.09, 0.3, 0x241a2e, 0.13, 0.045, 0.04, g);
+  const torso = box(0.52, 0.66, 0.3, shirt, 0, 0.95, 0, g);
+  if (opts.apron) box(0.46, 0.62, 0.05, 0x2e2a33, 0, 0.88, 0.16, g);
+  if (opts.bowtie) box(0.16, 0.08, 0.05, 0xc0392b, 0, 1.24, 0.16, g);
+  const armL = new THREE.Group(); armL.position.set(-0.33, 1.22, 0); g.add(armL);
+  box(0.14, 0.56, 0.16, shirt, 0, -0.24, 0, armL);
+  ball(0.085, skin, 0, -0.56, 0, armL);
+  const armR = new THREE.Group(); armR.position.set(0.33, 1.22, 0); g.add(armR);
+  box(0.14, 0.56, 0.16, shirt, 0, -0.24, 0, armR);
+  ball(0.085, skin, 0, -0.56, 0, armR);
+  ball(0.24, skin, 0, 1.56, 0, g);
+  const hairMesh = ball(0.25, hair, 0, 1.64, -0.03, g);
+  hairMesh.scale.set(1, 0.82, 1);
+  ball(0.035, 0x241a2e, -0.09, 1.58, 0.215, g);
+  ball(0.035, 0x241a2e, 0.09, 1.58, 0.215, g);
+  return { group: g, armL: armL, armR: armR, legL: legL, legR: legR, torso: torso };
+}
+
+function buildDrink(){
+  drink = new THREE.Group();
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.105, 0.2, 18, 1, true),
+    new THREE.MeshLambertMaterial({ color: 0xd6eef5, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
+  glass.position.y = 0.1; drink.add(glass);
+  cyl(0.105, 0.105, 0.025, 0xd6eef5, 0, 0.013, 0, drink, 18);
+  drinkParts.ice = new THREE.Group(); drink.add(drinkParts.ice);
+  [[-0.045, 0.07, 0.02], [0.05, 0.1, -0.03], [0, 0.14, 0.045]].forEach(function(p){
+    const cube = box(0.085, 0.085, 0.085, 0xeaf6fb, p[0], p[1], p[2], drinkParts.ice);
+    cube.rotation.set(0.4, 0.6, 0.2);
+    cube.material = new THREE.MeshLambertMaterial({ color: 0xeaf6fb, transparent: true, opacity: 0.85 });
+  });
+  drinkParts.liquid = cyl(0.115, 0.1, 1, 0xf3e5c0, 0, 0, 0, drink, 18);
+  drinkParts.liquid.material = new THREE.MeshLambertMaterial({ color: 0xf3e5c0, transparent: true, opacity: 0.9 });
+  drinkParts.orange = cyl(0.09, 0.09, 0.025, 0xf39c12, 0.1, 0.2, 0, drink, 18);
+  drinkParts.orange.rotation.z = 0.5;
+  spoon = new THREE.Group();
+  cyl(0.012, 0.012, 0.42, 0xc0c8ce, 0, 0.21, 0, spoon, 8);
+  ball(0.035, 0xc0c8ce, 0, 0.44, 0, spoon);
+  spoon.position.set(0.05, 0.05, 0); spoon.rotation.z = -0.35;
+  drink.add(spoon);
+  drink.visible = false;
+  scene.add(drink);
+  resetDrinkVisual();
+}
+function resetDrinkVisual(){
+  drinkParts.ice.visible = false;
+  drinkParts.liquid.visible = false;
+  drinkParts.liquid.scale.y = 0.001;
+  drinkParts.orange.visible = false;
+  spoon.visible = false;
+}
+function setLiquid(level, color){
+  const h = 0.045 + level * 0.045; /* cada parte sobe o nível */
+  drinkParts.liquid.visible = true;
+  drinkParts.liquid.scale.y = h;
+  drinkParts.liquid.position.y = 0.03 + h / 2;
+  drinkParts.liquid.material.color.setHex(color);
+}
+
+/* ---------- fluxo do Negroni ---------- */
+function currentStepId(){ return STEP_IDS[state.step]; }
+function doAction(){
+  if (state.finished || !state.ready) return;
+  if (!state.startedAt) state.startedAt = performance.now();
+  const near = state.nearStation;
+  if (!near) return;
+  if (near !== currentStepId()){
+    state.mistakes++;
+    toast(t().notYet(t().steps[state.step].obj));
+    if (navigator.vibrate) navigator.vibrate(40);
+    return;
+  }
+  completeStep();
+}
+function completeStep(){
+  const id = currentStepId();
+  if (id === "glass"){ drink.visible = true; }
+  if (id === "ice"){ drinkParts.ice.visible = true; }
+  if (id === "gin"){ setLiquid(1, 0xf3e5c0); }
+  if (id === "campari"){ setLiquid(2, 0xd94f30); }
+  if (id === "vermouth"){ setLiquid(3, 0xa8232a); }
+  if (id === "stir"){ spoon.visible = false; drinkParts.orange.visible = true; }
+  toast(t().steps[state.step].done);
+  if (navigator.vibrate) navigator.vibrate(25);
+  state.step++;
+  if (id === "serve") finishShift();
+  refreshUI();
+}
+function finishShift(){
+  state.finished = true;
+  const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
+  let score = 100 - state.mistakes * 5;
+  if (secs > 90) score -= 5;
+  if (secs > 150) score -= 5;
+  score = Math.max(40, Math.min(100, score));
+  state.score = score;
+  state.tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : 1.5;
+  /* copo pousado no balcão, à frente do cliente */
+  drink.position.set(1.2, 1.15, -0.95);
+  drink.rotation.set(0, 0, 0);
+  $("panelTitle").textContent = t().panelTitle;
+  $("panelScore").textContent = t().score(score);
+  $("panelBody").innerHTML = t().panelBody(state.tip, secs, state.mistakes);
+  setTimeout(function(){ $("panel").style.display = "flex"; }, 650);
+}
+function restart(){
+  state.step = 0; state.mistakes = 0; state.stir = 0; state.stirring = false;
+  state.finished = false; state.startedAt = null; state.score = null; state.tip = null;
+  drink.visible = false; resetDrinkVisual();
+  player.position.set(0, 0, -2.2); player.rotation.y = Math.PI;
+  $("panel").style.display = "none";
+  $("stirFill").style.width = "0%";
+  refreshUI();
+}
+$("restartBtn").addEventListener("click", restart);
+
+/* ---------- controlos ---------- */
+window.addEventListener("keydown", function(e){
+  keys[e.key.toLowerCase()] = true;
+  if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
+  if ((e.key === " " || e.key.toLowerCase() === "e") && !e.repeat){
+    if (currentStepId() === "stir" && state.nearStation === "stir") state.stirring = true;
+    else doAction();
+  }
+});
+window.addEventListener("keyup", function(e){
+  keys[e.key.toLowerCase()] = false;
+  if (e.key === " " || e.key.toLowerCase() === "e") state.stirring = false;
+});
+(function joystick(){
+  const joy = $("joy"), knob = $("joyKnob");
+  let pid = null;
+  function setKnob(dx, dy){ knob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))"; }
+  joy.addEventListener("pointerdown", function(e){ pid = e.pointerId; try { joy.setPointerCapture(pid); } catch (err) {} move(e); });
+  joy.addEventListener("pointermove", function(e){ if (e.pointerId === pid) move(e); });
+  function end(e){ if (e.pointerId === pid){ pid = null; joyVec.x = 0; joyVec.y = 0; setKnob(0, 0); } }
+  joy.addEventListener("pointerup", end);
+  joy.addEventListener("pointercancel", end);
+  function move(e){
+    const r = joy.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const max = r.width / 2 - 8, len = Math.hypot(dx, dy);
+    if (len > max){ dx = dx / len * max; dy = dy / len * max; }
+    setKnob(dx, dy);
+    joyVec.x = dx / max; joyVec.y = dy / max;
+  }
+})();
+(function actionButton(){
+  const btn = $("actionBtn");
+  btn.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    if (currentStepId() === "stir" && state.nearStation === "stir"){
+      if (!state.startedAt) state.startedAt = performance.now();
+      state.stirring = true;
+    } else doAction();
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){
+    btn.addEventListener(ev, function(){ state.stirring = false; });
+  });
+})();
+
+/* ---------- movimento + colisão ---------- */
+function collides(x, z){
+  const r = 0.34;
+  if (x < -5.75 + r || x > 5.75 - r || z < -4.35 + r || z > 4.35 - r) return true;
+  for (let i = 0; i < colliders.length; i++){
+    const c = colliders[i];
+    if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) return true;
+  }
+  return false;
+}
+let walkPhase = 0;
+function updatePlayer(dt){
+  let mx = joyVec.x, mz = joyVec.y;
+  if (keys["a"] || keys["arrowleft"]) mx -= 1;
+  if (keys["d"] || keys["arrowright"]) mx += 1;
+  if (keys["w"] || keys["arrowup"]) mz -= 1;
+  if (keys["s"] || keys["arrowdown"]) mz += 1;
+  const len = Math.hypot(mx, mz);
+  const moving = len > 0.12;
+  if (moving){
+    mx /= Math.max(1, len); mz /= Math.max(1, len);
+    const speed = 3.1;
+    const nx = player.position.x + mx * speed * dt;
+    const nz = player.position.z + mz * speed * dt;
+    if (!collides(nx, player.position.z)) player.position.x = nx;
+    if (!collides(player.position.x, nz)) player.position.z = nz;
+    const targetRot = Math.atan2(mx, mz);
+    let diff = targetRot - player.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    player.rotation.y += diff * Math.min(1, dt * 12);
+    walkPhase += dt * 10;
+  }
+  const swing = moving ? Math.sin(walkPhase) * 0.55 : 0;
+  playerParts.armL.rotation.x += ((moving ? swing : 0) - playerParts.armL.rotation.x) * Math.min(1, dt * 14);
+  const carry = drink.visible && !state.finished;
+  const armRTarget = carry ? -1.05 : (moving ? -swing : 0);
+  playerParts.armR.rotation.x += (armRTarget - playerParts.armR.rotation.x) * Math.min(1, dt * 14);
+  playerParts.legL.rotation.x = moving ? Math.sin(walkPhase) * 0.5 : 0;
+  playerParts.legR.rotation.x = moving ? -Math.sin(walkPhase) * 0.5 : 0;
+  player.position.y = moving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0;
+  /* copo na mão direita */
+  if (carry){
+    const fwd = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+    const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+    drink.position.copy(player.position)
+      .add(fwd.multiplyScalar(0.42)).add(side.multiplyScalar(-0.3));
+    drink.position.y = 0.92 + player.position.y;
+  }
+  return moving;
+}
+
+function updateStations(time){
+  const cur = state.finished ? null : currentStepId();
+  let nearest = null, best = 0.92;
+  STEP_IDS.forEach(function(id){
+    const p = STATION_POS[id];
+    const d = Math.hypot(player.position.x - p.x, player.position.z - p.z);
+    if (d < best){ best = d; nearest = id; }
+    const ring = stationRings[id];
+    if (id === cur){
+      ring.visible = true;
+      const s = 1 + Math.sin(time * 5) * 0.16;
+      ring.scale.set(s, s, 1);
+      ring.material.color.setHex(0xffb347);
+      ring.material.opacity = 0.95;
+    } else if (id === nearest && !state.finished){
+      ring.visible = true;
+      ring.scale.set(0.8, 0.8, 1);
+      ring.material.color.setHex(0x9a7ab5);
+      ring.material.opacity = 0.65;
+    } else ring.visible = false;
+  });
+  state.nearStation = state.finished ? null : nearest;
+  if (cur){
+    const p = STATION_POS[cur];
+    arrow.visible = true;
+    arrow.position.set(p.x, 2.72 + Math.sin(time * 4) * 0.14, p.z);
+    if (cur === "serve") arrow.position.z = -0.15;
+    if (cur === "stir") arrow.position.set(2.4, 2.72 + Math.sin(time * 4) * 0.14, -1.25);
+  } else arrow.visible = false;
+
+  /* botão de ação contextual */
+  const btn = $("actionBtn");
+  if (state.nearStation && !state.finished){
+    const idx = STEP_IDS.indexOf(state.nearStation);
+    btn.style.display = "block";
+    btn.textContent = t().steps[idx].act;
+    btn.classList.toggle("wrong", state.nearStation !== cur);
+  } else btn.style.display = "none";
+
+  /* mini-interação de mexer */
+  const showStir = cur === "stir" && state.nearStation === "stir";
+  $("stirWrap").style.display = showStir ? "block" : "none";
+  if (showStir) spoon.visible = true;
+}
+
+function updateStir(dt){
+  if (currentStepId() !== "stir" || state.finished) return;
+  if (state.stirring && state.nearStation === "stir"){
+    state.stir = Math.min(1, state.stir + dt / 2.6);
+    spoon.rotation.y += dt * 9;
+    drink.rotation.y += dt * 2.2;
+    if (navigator.vibrate && Math.random() < 0.06) navigator.vibrate(8);
+    if (state.stir >= 1){ state.stirring = false; completeStep(); }
+  }
+  $("stirFill").style.width = Math.round(state.stir * 100) + "%";
+}
+
+function updateCamera(dt){
+  const aspect = window.innerWidth / window.innerHeight;
+  const portrait = aspect < 1;
+  const off = portrait ? { y: 6.6, z: 7.4 } : { y: 5.4, z: 6.2 };
+  const tx = Math.max(-3.6, Math.min(3.6, player.position.x * 0.72));
+  const tz = Math.min(6.9, player.position.z + off.z);
+  camTarget.x += (tx - camTarget.x) * Math.min(1, dt * 4);
+  camTarget.y += (off.y - camTarget.y) * Math.min(1, dt * 4);
+  camTarget.z += (tz - camTarget.z) * Math.min(1, dt * 4);
+  camera.position.copy(camTarget);
+  camera.lookAt(player.position.x * 0.85, 0.7, player.position.z - 1.15);
+}
+
+function onResize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.fov = w / h < 1 ? 60 : 50;
+  camera.updateProjectionMatrix();
+}
+
+/* ---------- arranque ---------- */
+function init(){
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  $("scene").appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x17101f);
+  scene.fog = new THREE.Fog(0x17101f, 14, 26);
+  camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
+  camTarget = new THREE.Vector3(0, 6.6, 5.2);
+  clock = new THREE.Clock();
+
+  scene.add(new THREE.AmbientLight(0xffe2c4, 0.62));
+  const key = new THREE.DirectionalLight(0xffd9a8, 0.55);
+  key.position.set(3, 7, 4); scene.add(key);
+
+  buildBar();
+  buildStations();
+
+  const bartender = buildPerson({ skin: 0xe8b48c, shirt: 0xf5ead9, pants: 0x2e2a33, hair: 0x3a2418, apron: true, bowtie: true });
+  player = bartender.group; playerParts = bartender;
+  player.position.set(0, 0, -2.2); player.rotation.y = Math.PI;
+  scene.add(player);
+
+  const guestP = buildPerson({ skin: 0xc98a5e, shirt: 0x7a3b4f, pants: 0x333a4a, hair: 0x17120e });
+  guest = guestP.group; guestParts = guestP;
+  guest.position.set(1.2, 0.32, -0.15); guest.rotation.y = Math.PI;
+  guestParts.legL.rotation.x = -1.25; guestParts.legR.rotation.x = -1.25;
+  guestParts.armL.rotation.x = -0.7; guestParts.armR.rotation.x = -0.7;
+  scene.add(guest);
+  orderLabel = makeLabel("🍸 " + t().order, 0.92);
+  orderLabel.position.set(1.2, 2.85, -0.15);
+  scene.add(orderLabel);
+
+  buildDrink();
+  onResize();
+  window.addEventListener("resize", onResize);
+  refreshUI();
+  state.ready = true;
+
+  let elapsed = 0;
+  renderer.setAnimationLoop(function(){
+    const dt = Math.min(clock.getDelta(), 0.1);
+    elapsed += dt;
+    updatePlayer(dt);
+    updateStations(elapsed);
+    updateStir(dt);
+    /* cliente respira / balança ligeiramente */
+    guest.position.y = 0.32 + Math.sin(elapsed * 1.6) * 0.015;
+    guestParts.armR.rotation.x = state.finished ? -2.4 + Math.sin(elapsed * 6) * 0.3 : -0.7;
+    updateCamera(dt);
+    renderer.render(scene, camera);
+  });
+}
+
+/* hooks de teste discretos (também úteis para depurar no telemóvel) */
+window.__proto3d = {
+  state: state,
+  stepId: function(){ return state.finished ? "done" : currentStepId(); },
+  playerPos: function(){ return player ? { x: player.position.x, z: player.position.z } : null; },
+  teleport: function(x, z){ if (player){ player.position.x = x; player.position.z = z; } },
+  goToStation: function(id){ const p = STATION_POS[id]; if (p && player){ player.position.x = p.x; player.position.z = p.z; } },
+  action: doAction,
+  setStirring: function(v){ state.stirring = !!v; },
+  restart: restart,
+  setLang: setLang,
+  lang: function(){ return lang; }
+};
+
+refreshUI();
+loadThree(0);
+</script>
+</body>
+</html>
