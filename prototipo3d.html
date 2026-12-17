@@ -340,7 +340,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -479,7 +479,7 @@ const STR = {
     techniqueDone: { stir:"Silky and chilled. Perfect stir. 🥄", shake:"Frosty shaker — perfectly shaken! 🧊", muddle:"Mint oils released. Beautiful. 🌿" },
     help: "💡 Help", helpOn:"Help on: the suggested station glows. Ingredients can go in any order.",
     helpOff:"Help off: recipe only, no glowing station. Good luck, bartender!",
-    soundOn:"Sound on 🔊", soundOff:"Sound off 🔇",
+    soundOn:"Sound on 🔊", soundOff:"Sound off 🔇", musicLabel:"🎵 Music", sfxLabel:"🔊 Effects", musicOn:"Speakeasy lounge music on 🎵", musicOff:"Music off", sfxOn:"Sound effects on 🔊", sfxOff:"Sound effects off",
     patience:"Patience",
     recipe:"Recipe", showRecipe:"Show recipe", hideRecipe:"Hide recipe",
     table:function(n){ return "Table " + n; },
@@ -723,7 +723,7 @@ const STR = {
     techniqueDone: { stir:"Sedoso e gelado. Mexida perfeita. 🥄", shake:"Shaker gelado — agitado na perfeição! 🧊", muddle:"Óleos da hortelã libertados. Lindo. 🌿" },
     help: "💡 Ajuda", helpOn:"Ajuda ligada: a estação sugerida brilha. Os ingredientes podem entrar em qualquer ordem.",
     helpOff:"Ajuda desligada: só a receita, sem estação a brilhar. Boa sorte, bartender!",
-    soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇",
+    soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇", musicLabel:"🎵 Música", sfxLabel:"🔊 Efeitos", musicOn:"Música lounge speakeasy ligada 🎵", musicOff:"Música desligada", sfxOn:"Efeitos sonoros ligados 🔊", sfxOff:"Efeitos sonoros desligados",
     patience:"Paciência",
     recipe:"Receita", showRecipe:"Mostrar receita", hideRecipe:"Esconder receita",
     table:function(n){ return "Mesa " + n; },
@@ -952,60 +952,249 @@ function checklistLabel(recipeId, id){
   return itemLabel(id) + (amt ? " " + amt : "");
 }
 
-/* ---------- sons (WebAudio, gerados por código) ---------- */
-let audioCtx = null, muted = false;
-try { muted = localStorage.getItem("tns_proto3d_muted") === "1"; } catch (e) {}
+/* ---------- audio (WebAudio, 100% gerado por codigo, sem ficheiros) ----------
+   Musica ambiente speakeasy/lounge: progressao jazzy de 8 compassos em loop
+   (Cm9-F13-Bbmaj9-Ebmaj9-Am7b5-D7-Gm9-C13), Rhodes sintetizado, baixo
+   walking discreto, escovas suaves e vibrafone esparso. Volume baixo de
+   fundo, ducking leve quando ha sons de tecnica. Comeca apos a primeira
+   interacao (politica autoplay). Musica e efeitos separaveis e persistentes. */
+let audioCtx = null, masterGain = null, musicGain = null, sfxGain = null;
+let musicOn = true, sfxOn = true;
+try {
+  const legacyMuted = localStorage.getItem("tns_proto3d_muted") === "1";
+  const m = localStorage.getItem("tns_proto3d_music");
+  const f = localStorage.getItem("tns_proto3d_sfx");
+  musicOn = m === null ? !legacyMuted : m === "1";
+  sfxOn = f === null ? !legacyMuted : f === "1";
+} catch (e) {}
+let muted = !musicOn && !sfxOn; /* compat: icone principal */
+const audioStats = { started:false, barsScheduled:0, notesScheduled:0, sfxPlayed:{}, ducked:0 };
 function ensureAudio(){
-  if (audioCtx || muted) return;
-  try {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  } catch (e) { audioCtx = null; }
+  if (!audioCtx){
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      masterGain = audioCtx.createGain(); masterGain.gain.value = 0.9;
+      masterGain.connect(comp); comp.connect(audioCtx.destination);
+      musicGain = audioCtx.createGain(); musicGain.gain.value = 0.5;
+      musicGain.connect(masterGain);
+      sfxGain = audioCtx.createGain(); sfxGain.gain.value = 0.9;
+      sfxGain.connect(masterGain);
+    } catch (e) { audioCtx = null; return; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  audioStats.started = true;
+  if (musicOn) startMusic();
 }
-function tone(freq, dur, type, vol, delay, slideTo){
-  if (!audioCtx || muted) return;
+function tone(freq, dur, type, vol, delay, slideTo, dest){
+  if (!audioCtx) return;
   const t0 = audioCtx.currentTime + (delay || 0);
   const o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-  g.gain.setValueAtTime(vol || 0.12, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.12), t0 + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(audioCtx.destination);
-  o.start(t0); o.stop(t0 + dur + 0.02);
+  o.connect(g); g.connect(dest || sfxGain || audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
 }
 let noiseBuf = null;
-function noise(dur, filterType, freq, vol, delay){
-  if (!audioCtx || muted) return;
+function noise(dur, filterType, freq, vol, delay, dest, sweepTo, q){
+  if (!audioCtx) return;
   if (!noiseBuf){
-    noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+    noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
     const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    let last = 0;
+    for (let i = 0; i < d.length; i++){ const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = w * 0.75 + last * 2.2; }
   }
   const t0 = audioCtx.currentTime + (delay || 0);
   const src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const f = audioCtx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq;
+  src.playbackRate.value = 0.9 + Math.random() * 0.2;
+  const f = audioCtx.createBiquadFilter(); f.type = filterType; f.frequency.setValueAtTime(freq, t0);
+  if (q) f.Q.value = q;
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
   const g = audioCtx.createGain();
-  g.gain.setValueAtTime(vol || 0.1, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.1), t0 + Math.min(0.05, dur * 0.3));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-  src.start(t0); src.stop(t0 + dur + 0.02);
+  src.connect(f); f.connect(g); g.connect(dest || sfxGain || audioCtx.destination);
+  src.start(t0); src.stop(t0 + dur + 0.05);
+}
+function clink(freq, vol, delay){ /* vidro/gelo/moeda: parciais inarmonicos curtos */
+  tone(freq, 0.16, "sine", vol, delay);
+  tone(freq * 1.51, 0.1, "sine", vol * 0.55, delay);
+  tone(freq * 2.32, 0.06, "sine", vol * 0.3, delay);
+}
+function duckMusic(){
+  if (!audioCtx || !musicGain || !musicOn) return;
+  const now = audioCtx.currentTime;
+  musicGain.gain.cancelScheduledValues(now);
+  musicGain.gain.setTargetAtTime(0.27, now, 0.05);
+  musicGain.gain.setTargetAtTime(0.5, now + 0.55, 0.35);
+  audioStats.ducked++;
+}
+/* --- musica lounge --- */
+const LOUNGE = {
+  bpm: 72,
+  /* acordes (midi) Rhodes + raiz do baixo; 8 compassos, loop continuo */
+  bars: [
+    { chord:[55,58,62,67], bass:36 }, /* Cm9 */
+    { chord:[57,60,64,69], bass:41 }, /* F13 */
+    { chord:[53,57,60,65], bass:46 }, /* Bbmaj9 */
+    { chord:[55,58,62,67], bass:39 }, /* Ebmaj9 */
+    { chord:[55,60,63,67], bass:45 }, /* Am7b5 */
+    { chord:[54,57,60,66], bass:38 }, /* D7 */
+    { chord:[53,58,62,65], bass:43 }, /* Gm9 */
+    { chord:[52,55,58,64], bass:36 }  /* C13 -> volta ao Cm9 */
+  ],
+  /* vibrafone esparso: [compasso, tempo(0-3.5), midi] */
+  melody: [[0,0,74],[0,2.5,70],[1,1.5,72],[2,0,69],[2,3,74],[3,2,75],
+           [4,0.5,72],[5,2,71],[6,0,74],[6,2.5,70],[7,1.5,67]]
+};
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+let musicTimer = null, nextBarTime = 0, barIndex = 0;
+function rhodes(midi, t0, dur, vol){
+  const f = midiHz(midi);
+  [[1, vol, dur], [2, vol * 0.32, dur * 0.55], [3.01, vol * 0.1, dur * 0.3]].forEach(function(part){
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = f * part[0];
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(part[1], t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + part[2]);
+    o.connect(g); g.connect(musicGain);
+    o.start(t0); o.stop(t0 + part[2] + 0.05);
+  });
+  audioStats.notesScheduled++;
+}
+function bassNote(midi, t0, dur){
+  const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+  const g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+  o.type = "triangle"; o.frequency.value = midiHz(midi);
+  o2.type = "sine"; o2.frequency.value = midiHz(midi) / 2;
+  f.type = "lowpass"; f.frequency.value = 520;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
+  audioStats.notesScheduled++;
+}
+function brush(t0, vol, dur){
+  const src = audioCtx.createBufferSource();
+  if (!noiseBuf){ noise(0.01, "lowpass", 400, 0.0001, 0, musicGain); }
+  src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.8;
+  const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 5200; f.Q.value = 0.6;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + dur * 0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(musicGain);
+  src.start(t0); src.stop(t0 + dur + 0.05);
+}
+function scheduleBar(bar, t0){
+  const beat = 60 / LOUNGE.bpm, barDur = beat * 4;
+  const spec = LOUNGE.bars[bar % LOUNGE.bars.length];
+  /* Rhodes: acorde no 1, repique suave sincopado no 2.5 */
+  spec.chord.forEach(function(m, i){ rhodes(m, t0 + i * 0.035, barDur * 0.95, 0.045); });
+  spec.chord.slice(1).forEach(function(m, i){ rhodes(m + 12, t0 + beat * 2.5 + i * 0.03, beat * 1.3, 0.02); });
+  /* baixo walking discreto: raiz-5a-8a-aproximacao cromatica */
+  const walk = [0, 7, 12, 11];
+  walk.forEach(function(iv, i){ bassNote(spec.bass + iv, t0 + beat * i, beat * 0.92); });
+  /* escovas: tempos 2 e 4 + varrimento continuo muito baixo */
+  brush(t0 + beat * 1, 0.028, beat * 0.8);
+  brush(t0 + beat * 3, 0.032, beat * 0.8);
+  brush(t0, 0.008, barDur);
+  /* vibrafone esparso */
+  LOUNGE.melody.forEach(function(n){
+    if (n[0] === bar % LOUNGE.bars.length){
+      const mt = t0 + beat * n[1];
+      tone(midiHz(n[2]), 1.6, "sine", 0.035, mt - audioCtx.currentTime, null, musicGain);
+      tone(midiHz(n[2]) * 4, 0.4, "sine", 0.006, mt - audioCtx.currentTime, null, musicGain);
+      audioStats.notesScheduled++;
+    }
+  });
+  audioStats.barsScheduled++;
+  return barDur;
+}
+function startMusic(){
+  if (!audioCtx || !musicOn || musicTimer) return;
+  nextBarTime = Math.max(nextBarTime, audioCtx.currentTime + 0.08);
+  const tick = function(){
+    if (!audioCtx || !musicOn) return;
+    while (nextBarTime < audioCtx.currentTime + 0.9){
+      nextBarTime += scheduleBar(barIndex, nextBarTime);
+      barIndex++;
+    }
+  };
+  tick();
+  musicTimer = setInterval(tick, 250);
+}
+function stopMusic(){
+  if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+  nextBarTime = 0;
 }
 function playSound(name){
-  if (muted) return;
+  if (!sfxOn) return;
   ensureAudio();
   if (!audioCtx) return;
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  if (name === "click") tone(660, 0.06, "square", 0.05);
-  else if (name === "pour"){ noise(0.38, "bandpass", 900, 0.10); tone(320, 0.3, "sine", 0.03, 0, 210); }
-  else if (name === "ice"){ noise(0.07, "highpass", 4200, 0.14); noise(0.07, "highpass", 5200, 0.12, 0.09); noise(0.09, "highpass", 3800, 0.13, 0.19); }
-  else if (name === "add") tone(540, 0.09, "sine", 0.09);
-  else if (name === "error") tone(185, 0.18, "sine", 0.09, 0, 150);
-  else if (name === "shake") noise(0.08, "highpass", 3000, 0.13);
-  else if (name === "stir") noise(0.22, "lowpass", 1400, 0.06);
-  else if (name === "muddle") tone(95, 0.14, "sine", 0.16, 0, 60);
-  else if (name === "ding"){ tone(1175, 0.35, "sine", 0.10); tone(1760, 0.25, "sine", 0.05, 0.02); }
-  else if (name === "bell"){ tone(880, 0.3, "sine", 0.08); tone(1318, 0.35, "sine", 0.06, 0.12); }
-  else if (name === "success"){ tone(523, 0.16, "triangle", 0.11); tone(659, 0.16, "triangle", 0.11, 0.11); tone(784, 0.3, "triangle", 0.12, 0.22); }
-  else if (name === "fanfare"){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.34, "triangle", 0.13, i * 0.14); }); tone(1319, 0.55, "triangle", 0.12, 0.58); }
+  audioStats.sfxPlayed[name] = (audioStats.sfxPlayed[name] || 0) + 1;
+  if (["shake","stir","muddle","build","strain","pour","ice"].indexOf(name) >= 0) duckMusic();
+  if (name === "click") tone(660, 0.06, "triangle", 0.05);
+  else if (name === "bottle"){ /* rolha/tampa + primeiro glug */
+    noise(0.09, "bandpass", 700, 0.16, 0, null, 1800, 2);
+    tone(210, 0.14, "sine", 0.07, 0.02, 420);
+  }
+  else if (name === "pour"){ /* garrafa: glugs + fio de liquido */
+    noise(0.55, "bandpass", 750, 0.075, 0, null, 1150, 1.2);
+    [0, 0.16, 0.32].forEach(function(d, i){ tone(300 - i * 35, 0.13, "sine", 0.035, d, 190 - i * 20); });
+  }
+  else if (name === "ice"){ /* cubos a cair e assentar no copo */
+    [0, 0.09, 0.19, 0.3].forEach(function(d, i){
+      noise(0.05, "highpass", 4600, 0.1, d);
+      clink(3400 + i * 420, 0.035, d + 0.01);
+    });
+  }
+  else if (name === "add") clink(2100, 0.04, 0);
+  else if (name === "error") tone(185, 0.18, "sine", 0.08, 0, 150);
+  else if (name === "shake"){ /* gelo contra o metal, ritmo de vai-e-vem */
+    [0, 0.11, 0.22].forEach(function(d){
+      noise(0.09, "bandpass", 2900, 0.13, d, null, 1900, 0.9);
+      clink(3900, 0.025, d + 0.02); clink(4700, 0.02, d + 0.06);
+    });
+    noise(0.3, "lowpass", 900, 0.045, 0, null, 600);
+  }
+  else if (name === "stir"){ /* colher a rodar no copo misturador: remoinho + toque no vidro */
+    noise(0.5, "bandpass", 620, 0.05, 0, null, 980, 2.5);
+    clink(3150, 0.03, 0.14); clink(3450, 0.025, 0.38);
+  }
+  else if (name === "build"){ /* montar no copo: gelo, verter e efervescencia */
+    playSound("ice");
+    noise(0.6, "bandpass", 850, 0.07, 0.12, null, 1250, 1.1);
+    noise(0.8, "highpass", 6500, 0.028, 0.3);
+  }
+  else if (name === "muddle"){ /* pilao: baque macio + esmagar humido */
+    tone(92, 0.16, "sine", 0.17, 0, 55);
+    noise(0.16, "bandpass", 480, 0.09, 0, null, 240, 1.4);
+    noise(0.1, "highpass", 3800, 0.02, 0.03);
+  }
+  else if (name === "strain"){ /* coar: fio fino, gotas finais, shaker a pousar */
+    noise(0.65, "bandpass", 1250, 0.055, 0, null, 900, 1.6);
+    [0.55, 0.72].forEach(function(d){ tone(880, 0.09, "sine", 0.03, d, 620); });
+    clink(2600, 0.035, 0.85);
+  }
+  else if (name === "glassPlace"){ /* copo pousado no balcao de madeira */
+    tone(150, 0.12, "sine", 0.13, 0, 85);
+    noise(0.06, "lowpass", 700, 0.08, 0);
+    clink(2750, 0.04, 0.015);
+  }
+  else if (name === "tip"){ /* moedas na bandeja/balcao */
+    [0, 0.09, 0.2].forEach(function(d, i){ clink(5200 + i * 650, 0.045, d); });
+  }
+  else if (name === "ding"){ clink(1568, 0.07, 0); }
+  else if (name === "bell"){ clink(1318, 0.06, 0); clink(1760, 0.045, 0.13); }
+  else if (name === "success"){ [523, 659, 784].forEach(function(f, i){ tone(f, 0.32, "triangle", 0.09, i * 0.11); }); }
+  else if (name === "fanfare"){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.4, "triangle", 0.11, i * 0.14); }); tone(1319, 0.7, "triangle", 0.1, 0.58); clink(2093, 0.04, 0.58); }
 }
 function vibrate(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
@@ -1398,7 +1587,8 @@ function renderCareer(){
       '<button class="chip' + (lang === 'en' ? ' on' : '') + '" id="careerLangEn" type="button">EN</button>' +
       '<button class="chip' + (lang === 'pt' ? ' on' : '') + '" id="careerLangPt" type="button">PT</button>' +
       '<button class="chip' + (state.help ? ' on' : '') + '" id="careerHelpBtn" type="button">' + t().help + '</button>' +
-      '<button class="chip" id="careerSoundBtn" type="button">' + (muted ? '🔇' : '🔊') + '</button>' +
+      '<button class="chip' + (musicOn ? ' on' : '') + '" id="careerMusicBtn" type="button">' + t().musicLabel + '</button>' +
+      '<button class="chip' + (sfxOn ? ' on' : '') + '" id="careerSfxBtn" type="button">' + t().sfxLabel + '</button>' +
       '<span class="spacer"></span>' +
       '<button class="chip" id="resetCareerBtn" type="button">⚠️ ' + t().resetCareer + '</button>' +
     '</div>' +
@@ -1431,10 +1621,16 @@ function renderCareer(){
       ? (state.help ? t().bbHelpOn : t().bbHelpOff)
       : (state.help ? t().helpOn : t().helpOff));
   });
-  $("careerSoundBtn").addEventListener("click", function(){
-    setMuted(!muted);
-    if (!muted) playSound("click");
-    toast(muted ? t().soundOff : t().soundOn);
+  $("careerMusicBtn").addEventListener("click", function(){
+    setMusicOn(!musicOn);
+    toast(musicOn ? t().musicOn : t().musicOff);
+    renderCareer();
+  });
+  $("careerSfxBtn").addEventListener("click", function(){
+    setSfxOn(!sfxOn);
+    if (sfxOn) playSound("click");
+    toast(sfxOn ? t().sfxOn : t().sfxOff);
+    renderCareer();
   });
   $("resetCareerBtn").addEventListener("click", function(){
     playSound("click");
@@ -1780,10 +1976,28 @@ function setLang(l){
 }
 $("langEn").addEventListener("click", function(){ setLang("en"); });
 $("langPt").addEventListener("click", function(){ setLang("pt"); });
-function setMuted(v){
-  muted = !!v;
-  try { localStorage.setItem("tns_proto3d_muted", muted ? "1" : "0"); } catch (e) {}
-  if (muted && audioCtx){ try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+function persistAudioPrefs(){
+  muted = !musicOn && !sfxOn;
+  try {
+    localStorage.setItem("tns_proto3d_music", musicOn ? "1" : "0");
+    localStorage.setItem("tns_proto3d_sfx", sfxOn ? "1" : "0");
+    localStorage.setItem("tns_proto3d_muted", muted ? "1" : "0");
+  } catch (e) {}
+}
+function setMusicOn(v){
+  musicOn = !!v; persistAudioPrefs();
+  if (musicOn){ ensureAudio(); startMusic(); }
+  else stopMusic();
+  refreshUI();
+}
+function setSfxOn(v){
+  sfxOn = !!v; persistAudioPrefs();
+  if (sfxOn) ensureAudio();
+  refreshUI();
+}
+function setMuted(v){ /* botao principal: liga/desliga tudo */
+  musicOn = !v; sfxOn = !v; persistAudioPrefs();
+  if (v) stopMusic(); else { ensureAudio(); startMusic(); }
   refreshUI();
 }
 $("soundBtn").addEventListener("click", function(){
@@ -2657,7 +2871,9 @@ function finishTableServe(c){
   c.orderState = "served";
   c.leaveTimer = 3.2;
   c.label.visible = false;
-  playSound("success"); vibrate([30, 40, 30]);
+  playSound("glassPlace"); playSound("success");
+  if ((c.pendingTip || 0) > 0) setTimeout(function(){ playSound("tip"); }, 320);
+  vibrate([30, 40, 30]);
   toast(t().servedTable(c.table + 1, c.name, c.pendingTip || 0));
   if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
   maybeSpawnSpill();
@@ -3051,7 +3267,7 @@ function npcFinishStep(){
     npc.drink.techniqueDone = true;
     npc.drink.visual.spoon.visible = false;
     npc.drink.visual.muddler.visible = false;
-    playSound("ding");
+    if (step.id === "shake") playSound("strain"); else playSound("ding");
     updateDrinkVisualFor(npc.drink);
   } else if (step.type === "serve"){
     npcServe(client);
@@ -3081,7 +3297,7 @@ function npcServe(client){
     }
     client.orderState = "ready";
     if (waiter) waiter.pickupDelay = Math.max(waiter.pickupDelay, 0.45);
-    playSound("ding");
+    playSound("glassPlace"); playSound("ding");
     toast(t().npcPlaced(RECIPES[client.recipeId].name, client.table + 1) + bonusTxt);
   } else {
     client.score = st.score; client.tip = st.tip;
@@ -3094,7 +3310,8 @@ function npcServe(client){
     client.state = "served";
     client.leaveTimer = 2.4;
     client.label.visible = false;
-    playSound("success");
+    playSound("glassPlace"); playSound("success");
+    if (st.tip > 0) setTimeout(function(){ playSound("tip"); }, 320);
     toast(t().npcServed(client.name, st.tip) + bonusTxt);
     if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
     maybeSpawnSpill();
@@ -3407,7 +3624,7 @@ function doAction(){
     state.drink = { clientId: c.id, recipeId: c.recipeId, added: { glass: true },
       techniqueDone: false, mistakes: 0, visual: buildDrinkVisual(c.recipeId) };
     state.techProgress = 0;
-    playSound("click"); vibrate(20);
+    playSound("glassPlace"); vibrate(20);
     toast(t().glassInHand(glassLabel(r)));
     updateDrinkVisual(); refreshUI();
     return;
@@ -3428,7 +3645,8 @@ function doAction(){
   vibrate(18);
   updateDrinkVisual();
   if (drinkReady()){
-    toast(c.kind === "table" ? t().readyPass(c.recipeId, c.table + 1) : t().ready(c.recipeId, c.name)); playSound("ding");
+    toast(c.kind === "table" ? t().readyPass(c.recipeId, c.table + 1) : t().ready(c.recipeId, c.name));
+    playSound(r.technique ? "ding" : "build");
   } else {
     toast(t().added(itemLabel(near)));
   }
@@ -3473,7 +3691,8 @@ function advanceTechnique(amount){
     state.drink.techniqueDone = true;
     state.techHolding = false;
     updateDrinkVisual();
-    playSound("ding"); vibrate(35);
+    if (tech === "shake") playSound("strain"); else playSound("ding");
+    vibrate(35);
     if (drinkReady()) toast(c.kind === "table" ? t().readyPass(c.recipeId, c.table + 1) : t().ready(c.recipeId, c.name));
     else toast(t().techniqueDone[tech]);
     refreshUI();
@@ -3519,7 +3738,7 @@ function placeAtPass(){
   state.techProgress = 0;
   c.orderState = "ready";
   if (waiter) waiter.pickupDelay = Math.max(waiter.pickupDelay, 0.45);
-  playSound("ding"); vibrate(25);
+  playSound("glassPlace"); playSound("ding"); vibrate(25);
   toast(t().placedPass(c.recipeId, c.table + 1));
   state.currentId = null;
   pickNextCurrent();
@@ -3562,7 +3781,8 @@ function serveAt(seat){
   c.state = "served";
   c.leaveTimer = 2.4;
   c.label.visible = false;
-  playSound("success"); vibrate([30, 40, 30]);
+  playSound("glassPlace"); playSound("success"); if (tip > 0) setTimeout(function(){ playSound("tip"); }, 320);
+  vibrate([30, 40, 30]);
   toast(t().served(c.name, tip) + " · +" + xpGot + " XP ✨");
   state.currentId = null;
   pickNextCurrent();
@@ -4144,6 +4364,11 @@ window.__proto3d = {
   lang: function(){ return lang; },
   setMuted: setMuted,
   muted: function(){ return muted; },
+  audio: function(){ return { ctxState: audioCtx ? audioCtx.state : null, musicOn: musicOn, sfxOn: sfxOn,
+    musicPlaying: !!musicTimer, barsScheduled: audioStats.barsScheduled,
+    notesScheduled: audioStats.notesScheduled, sfxPlayed: Object.assign({}, audioStats.sfxPlayed),
+    ducked: audioStats.ducked, musicGain: musicGain ? Math.round(musicGain.gain.value * 100) / 100 : null }; },
+  setMusicOn: setMusicOn, setSfxOn: setSfxOn, playSound: playSound, ensureAudio: ensureAudio,
   setHelp: setHelp,
   help: function(){ return state.help; },
   suggested: suggestedStation,
@@ -4225,6 +4450,14 @@ window.__proto3d = {
   triangles: function(){ return renderer ? renderer.info.render.triangles : 0; }
 };
 
+["pointerdown","keydown","touchstart"].forEach(function(ev){
+  window.addEventListener(ev, function(){ if (musicOn || sfxOn) ensureAudio(); }, { passive:true });
+});
+document.addEventListener("visibilitychange", function(){
+  if (!audioCtx) return;
+  if (document.hidden) audioCtx.suspend();
+  else if (musicOn || sfxOn) audioCtx.resume();
+});
 refreshUI();
 loadThree(0);
 </script>
