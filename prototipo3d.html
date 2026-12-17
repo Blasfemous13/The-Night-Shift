@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>The Night Shift — 3D Prototype</title>
+<title>The Night Shift — 3D</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift with a persistent career: start as barback (keep the NPC bartender stocked), earn Junior then Main Bartender (levels to maximum), save €20,000 towards opening your own bar. Ads and optional purchases are simulated in the browser build and disabled in the store build. Negroni, Margarita, Mojito and Aperol Spritz. The 2D game stays untouched.">
+<meta name="description" content="The Night Shift is now a 3D bartender career game: start as barback (keep the NPC bartender stocked), earn Junior then Main Bartender (levels to maximum), earn XP and spend it on skills (speed, patience, technique, tips), save €20,000 towards opening your own bar. Ads and optional purchases are simulated in the browser build and disabled in the store build. The old 2D version is archived as legacy.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -169,6 +169,16 @@
   .shopBtn .rt{font-size:16.5px;font-weight:900;display:block}
   .shopBtn .rd{font-size:13px;color:#e6d7f2;line-height:1.4;display:block;margin-top:2px}
   .shopBtn[disabled]{opacity:.55;cursor:default}
+  .skillRow{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.06);border:1px solid #54406b;border-radius:13px;padding:9px 10px;margin-top:7px;text-align:left}
+  .skillRow .si{font-size:22px;flex:none}
+  .skillRow .sm{flex:1;min-width:0}
+  .skillRow .sn{font-size:15px;font-weight:900}
+  .skillRow .sp{color:#ffb347;font-size:12px;letter-spacing:2px;margin-left:5px;white-space:nowrap}
+  .skillRow .sf{font-size:12.5px;color:#cdb9d9;font-weight:700;line-height:1.35;margin-top:1px}
+  .skillBuy{flex:none;min-width:86px;padding:11px 8px;border-radius:12px;border:0;cursor:pointer;background:#ffb347;color:#2b1408;font-size:14px;font-weight:900;font-family:inherit}
+  .skillBuy[disabled]{background:#3a2145;color:#a793bd;cursor:default}
+  .xpHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .xpBal{background:rgba(255,179,71,.16);border:1px solid #ffb347;color:#ffd9a0;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:900;white-space:nowrap}
   .simTag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:#ffb347;color:#2b1408;border-radius:99px;padding:2px 8px;margin-bottom:6px}
   #adPanel .adBox{background:linear-gradient(135deg,#3a2145,#173a35);border:2px dashed #ffb347;border-radius:16px;padding:26px 16px;margin:10px 0;font-size:20px;font-weight:900;line-height:1.4}
   .promoBanner{background:rgba(255,179,71,.16);border:1px solid #ffb347;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:900;font-size:16px;line-height:1.45}
@@ -203,7 +213,7 @@
 <div id="scene"></div>
 
 <div class="hud" id="topbar">
-  <a class="chip" href="./index.html" id="backChip">← 2D</a>
+  <a class="chip" href="./legado2d.html" id="backChip">← 2D</a>
   <button class="chip" id="soundBtn" type="button" aria-label="Sound / Som">🔊</button>
   <button class="chip" id="helpBtn" type="button">💡</button>
   <button class="chip" id="roleBtn" type="button" aria-label="Shift / Posto">🍸</button>
@@ -240,7 +250,7 @@
     <p id="panelBody"></p>
     <button id="restartBtn" type="button"></button>
     <button id="roleAgainBtn" type="button"></button>
-    <a id="backLink" href="./index.html"></a>
+    <a id="backLink" href="./legado2d.html"></a>
   </div>
 </div>
 
@@ -290,7 +300,7 @@
   <div class="card">
     <h1>🍸 The Night Shift — 3D</h1>
     <p id="loadErrorText"></p>
-    <p><a href="./index.html" id="loadErrorBack"></a></p>
+    <p><a href="./legado2d.html" id="loadErrorBack"></a></p>
   </div>
 </div>
 
@@ -329,7 +339,11 @@
    opcionais: remover anuncios EUR4,99, saltar barback EUR2,99, pack de
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
-   punir (bartender antigo entra como Main). */
+   punir (bartender antigo entra como Main).
+   v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
+   build da loja) e index.html encaminha para aqui. XP/competencias do 2D
+   trazidos para o 3D (ver SKILL_ORDER). */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -497,9 +511,9 @@ const STR = {
         "<br>Tips: <b>€" + tips.toFixed(2) + "</b> · Time: " + Math.floor(secs/60) + "m " + (secs%60) + "s" +
         (mistakes ? "<br>Gentle detours: " + mistakes : "<br>Flawless service!");
     },
-    restart:"Restart shift ↻", back:"Back to the 2D game",
-    loadError:"The 3D library (Three.js) could not be loaded. Check your internet connection and reload the page — the 2D game works offline as usual.",
-    loadBack:"← Back to the 2D game",
+    restart:"Restart shift ↻", back:"Legacy 2D version (archived)",
+    loadError:"A biblioteca 3D (Three.js) não carregou. Verifica a ligação e recarrega a página.",
+    loadBack:"← Versão 2D antiga (arquivada)",
     roleTitle:"Choose your shift 🌙",
     roleSub:"Same bar, two jobs. The career starts as barback — promotion is earned.",
     roleBartender:"🍸 Bartender",
@@ -632,7 +646,7 @@ const STR = {
     optionsH:"Options",
     resetCareer:"Reset career",
     resetTitle:"Reset career? ⚠️",
-    resetBody:"Role goes back to barback, savings to €0 and recipes lock again. Language, sound and help preferences are kept. This can't be undone.",
+    resetBody:"Role goes back to barback, savings to €0, XP and skills reset and recipes lock again. Language, sound and help preferences are kept. This can't be undone.",
     resetConfirm:"Yes, reset everything",
     cancel:"Cancel",
     resetDone:"Career reset — back to barback, €0 saved. Fresh start! 🧹",
@@ -655,7 +669,24 @@ const STR = {
     careerBtn:"🌙 Career",
     nextShiftBtn:function(role){ return "Next shift · " + role + " ▶"; },
     trainingToast:"Barback training — your role and savings stay safe. 🧹",
-    moneyChipTitle:"Career — role and savings" 
+    moneyChipTitle:"Career — role, savings and skills",
+    skillsH:"Skills — spend your XP",
+    xpNote:"Earn XP every shift: drinks well served, barback tasks done and finishing the shift. Spend it here — skills are permanent.",
+    xpBalance:function(n){ return "✨ " + n + " XP"; },
+    skillMax:"MAX",
+    skillBuy:function(cost){ return "✨ " + cost + " XP"; },
+    skillNames:{ speed:"Speed", charm:"Charm", mixology:"Mixology", perception:"Perception", knowledge:"Knowledge", management:"Management" },
+    skillFx:{
+      speed:function(l){ return "Move +" + (l * 6) + "% faster"; },
+      charm:function(l){ return "Guest patience drains " + (l * 8) + "% slower"; },
+      mixology:function(l){ return "Techniques " + (l * 8) + "% faster · +" + (l * 2) + " drink score"; },
+      perception:function(l){ return "Tips +" + (l * 8) + "%"; },
+      knowledge:function(l){ return "XP earned +" + (l * 10) + "%"; },
+      management:function(l){ return "Waiter +" + (l * 4) + "% faster · stock capacity +" + stockBonusFor(l); }
+    },
+    skillBought:function(name, lvl){ return "✨ " + name + " level " + lvl + "!"; },
+    xpEarnedLbl:"Experience earned",
+    xpSpendBanner:function(n){ return "✨ You have " + n + " XP — spend it on skills in your career screen!"; }
   },
   pt: {
     kicker: function(done, total, score, tips){ return "Turno " + done + "/" + total + " · ⭐ " + score + " · Gorjetas €" + tips.toFixed(2).replace(".", ","); },
@@ -724,7 +755,7 @@ const STR = {
         "<br>Gorjetas: <b>€" + tips.toFixed(2).replace(".", ",") + "</b> · Tempo: " + Math.floor(secs/60) + "m " + (secs%60) + "s" +
         (mistakes ? "<br>Desvios gentis: " + mistakes : "<br>Serviço impecável!");
     },
-    restart:"Reiniciar turno ↻", back:"Voltar ao jogo 2D",
+    restart:"Reiniciar turno ↻", back:"Versão 2D antiga (arquivada)",
     loadError:"Não foi possível carregar a biblioteca 3D (Three.js). Verifica a ligação à internet e recarrega a página — o jogo 2D continua a funcionar offline como sempre.",
     loadBack:"← Voltar ao jogo 2D",
     roleTitle:"Escolhe o teu posto 🌙",
@@ -859,7 +890,7 @@ const STR = {
     optionsH:"Opções",
     resetCareer:"Repor carreira",
     resetTitle:"Repor a carreira? ⚠️",
-    resetBody:"O posto volta a barback, a poupança a €0 e as receitas bloqueiam outra vez. As preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
+    resetBody:"O posto volta a barback, a poupança a €0, o XP e as competências a zero e as receitas bloqueiam outra vez. As preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
     resetConfirm:"Sim, repor tudo",
     cancel:"Cancelar",
     resetDone:"Carreira reposta — outra vez barback, €0 poupados. Recomeço! 🧹",
@@ -882,7 +913,24 @@ const STR = {
     careerBtn:"🌙 Carreira",
     nextShiftBtn:function(role){ return "Próximo turno · " + role + " ▶"; },
     trainingToast:"Treino de barback — o teu posto e a poupança ficam a salvo. 🧹",
-    moneyChipTitle:"Carreira — posto e poupança" 
+    moneyChipTitle:"Carreira — posto, poupança e competências",
+    skillsH:"Competências — gasta o teu XP",
+    xpNote:"Ganhas XP em cada turno: bebidas bem servidas, tarefas de barback cumpridas e terminar o turno. Gasta aqui — as competências são permanentes.",
+    xpBalance:function(n){ return "✨ " + n + " XP"; },
+    skillMax:"MÁX",
+    skillBuy:function(cost){ return "✨ " + cost + " XP"; },
+    skillNames:{ speed:"Rapidez", charm:"Carisma", mixology:"Mixologia", perception:"Perceção", knowledge:"Conhecimento", management:"Gestão" },
+    skillFx:{
+      speed:function(l){ return "Andas +" + (l * 6) + "% mais rápido"; },
+      charm:function(l){ return "A paciência dos clientes desce " + (l * 8) + "% mais devagar"; },
+      mixology:function(l){ return "Técnicas " + (l * 8) + "% mais rápidas · +" + (l * 2) + " pontos por bebida"; },
+      perception:function(l){ return "Gorjetas +" + (l * 8) + "%"; },
+      knowledge:function(l){ return "XP ganho +" + (l * 10) + "%"; },
+      management:function(l){ return "Empregado +" + (l * 4) + "% mais rápido · capacidade de stock +" + stockBonusFor(l); }
+    },
+    skillBought:function(name, lvl){ return "✨ " + name + " nível " + lvl + "!"; },
+    xpEarnedLbl:"Experiência ganha",
+    xpSpendBanner:function(n){ return "✨ Tens " + n + " XP — gasta nas competências no ecrã de carreira!"; }
   }
 };
 function detectLang(){
@@ -974,7 +1022,7 @@ const state = {
   mode:null, choosing:true,
   stocks:{}, carry:null, dirty:[], spill:null, cleanProgress:0,
   tasksDone:0, dirtyCollected:0, blocks:0, blockedSecs:0, focusTask:null,
-  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false
+  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false, xpEarned:0
 };
 state.checklistOpen = false;
 try {
@@ -1012,13 +1060,59 @@ const STORE_BUILD = (function(){
 })();
 const AD_EVERY_SHIFTS = 2;                /* anuncio simulado a cada 2 turnos, so entre turnos */
 const PRICES = { removeAds: 4.99, skipBarback: 2.99, secretPack: 3.99 };  /* precos de referencia */
+/* XP e competencias (decisao do Rafa, 17 dez 2026 20:06: abandonar o 2D e
+   trazer para o 3D o gasto de pontos de experiencia do 2D — ser mais rapido,
+   paciencia descer mais devagar, etc.). As 6 competencias sao as do 2D
+   (speed/mixology/knowledge/charm/perception/management), niveis 0..5,
+   custos crescentes em XP. XP ganha-se a jogar: bebida bem servida
+   12 + bonus de pontuacao (ate +8; secreta +4), tarefas de barback
+   (reposicao 6/+4 se a tempo, copo sujo 3, lavar 2/copo, derrame 8,
+   bebida do NPC 3/+4 sem paragens) e bonus de fim de turno
+   (25 + 2/servido - 5/perdido, minimo 10). Conhecimento multiplica o XP. */
+const SKILL_ORDER = ["speed", "charm", "mixology", "perception", "knowledge", "management"];
+const SKILL_ICONS = { speed:"⚡", charm:"😊", mixology:"🍸", perception:"👀", knowledge:"📚", management:"🧑‍🤝‍🧑" };
+const SKILL_MAX = 5;
+const SKILL_COSTS = [50, 110, 200, 330, 500];  /* custo do nivel 1..5, por competencia */
+function stockBonusFor(lvl){ return lvl >= 4 ? 2 : lvl >= 2 ? 1 : 0; }
+function skillLvl(id){ return (career.skills && career.skills[id]) || 0; }
+function skillCost(id){ const l = skillLvl(id); return l >= SKILL_MAX ? null : SKILL_COSTS[l]; }
+function moveSpeed(){ return 3.2 * (1 + 0.06 * skillLvl("speed")); }
+function patienceFactor(){ return 1 - 0.08 * skillLvl("charm"); }
+function techFactor(){ return 1 - 0.08 * skillLvl("mixology"); }
+function tipFactor(){ return 1 + 0.08 * skillLvl("perception"); }
+function xpFactor(){ return 1 + 0.10 * skillLvl("knowledge"); }
+function waiterSpeed(){ return 2.35 * (1 + 0.04 * skillLvl("management")); }
+function stockMax(id){ return STOCKS[id].max + stockBonusFor(skillLvl("management")); }
+function gainXp(raw){
+  const amt = Math.max(raw, Math.round(raw * xpFactor()));
+  career.xp += amt; career.xpTotal += amt;
+  state.xpEarned = (state.xpEarned || 0) + amt;
+  saveCareer();
+  return amt;
+}
+function canAffordAnySkill(){
+  return SKILL_ORDER.some(function(id){ const c = skillCost(id); return c !== null && career.xp >= c; });
+}
+function buySkill(id){
+  const cost = skillCost(id);
+  if (cost === null || career.xp < cost) return false;
+  career.xp -= cost;
+  career.skills[id] = skillLvl(id) + 1;
+  saveCareer();
+  playSound("success"); vibrate(30);
+  toast(t().skillBought(t().skillNames[id], career.skills[id]));
+  renderCareer(); refreshUI();
+  return true;
+}
 const RECIPE_UNLOCK = { aperol:"junior", negroni:"junior", margarita:"main", mojito:2,
                         midnight:"secret", golden:"secret" };
 const RECIPE_ORDER = ["aperol", "negroni", "margarita", "mojito", "midnight", "golden"];
 const BASE_RECIPES = ["aperol", "negroni", "margarita", "mojito"];
 function freshCareer(){
-  return { v:2, role:"barback", level:0, shifts:{ barback:0, junior:0, main:0 },
+  return { v:3, role:"barback", level:0, shifts:{ barback:0, junior:0, main:0 },
     barbackTasks:0, juniorServed:0, mainServed:0, money:0, totalEarned:0, reputation:50,
+    xp:0, xpTotal:0,
+    skills:{ speed:0, charm:0, mixology:0, perception:0, knowledge:0, management:0 },
     recipesUnlocked:[], recipesServed:{}, goalReached:false,
     adsRemoved:false, skippedBarback:false, secretPack:false, shiftsSinceAd:0 };
 }
@@ -1071,6 +1165,21 @@ function loadCareer(){
     ? Math.max(1, Math.min(MAX_LEVEL, Math.floor(saneNum(raw.level, 1, MAX_LEVEL,
         levelForMain(c.shifts.main, c.mainServed, c.reputation)))))
     : 0;
+  /* XP/competencias: save antigo (sem xp) recebe XP de arranque proporcional
+     ao progresso ja feito — ninguem recomeca do zero por a mecanica ser nova. */
+  if (raw.skills && typeof raw.skills === "object")
+    SKILL_ORDER.forEach(function(id){
+      c.skills[id] = Math.floor(saneNum(raw.skills[id], 0, SKILL_MAX, 0));
+    });
+  if (typeof raw.xp === "number" && isFinite(raw.xp)){
+    c.xp = Math.floor(saneNum(raw.xp, 0, 100000000, 0));
+    c.xpTotal = Math.max(c.xp, Math.floor(saneNum(raw.xpTotal, 0, 100000000, c.xp)));
+  } else {
+    const totalShifts = c.shifts.barback + c.shifts.junior + c.shifts.main;
+    c.xp = totalShifts * 35 + (c.role === "junior" ? 100
+      : c.role === "main" ? 250 + c.level * 50 : 0);
+    c.xpTotal = c.xp;
+  }
   repairUnlocks(c);
   c.goalReached = c.money >= CAREER_GOAL && c.role === "main" && c.level >= MAX_LEVEL;
   return c;
@@ -1148,6 +1257,7 @@ function bankShift(secs){
     if (nl > career.level){ career.level = nl; promotion = "level"; }
   }
   repairUnlocks(career);
+  const xpBonus = gainXp(Math.max(10, 25 + state.served * 2 - state.missed * 5));
   const newRecipes = career.recipesUnlocked.filter(function(id){ return before.indexOf(id) < 0; });
   let goalNow = false;
   if (!career.goalReached && canOpenBar()){ career.goalReached = true; goalNow = true; }
@@ -1159,7 +1269,8 @@ function bankShift(secs){
     tasksDone: state.tasksDone, dirtyCollected: state.dirtyCollected,
     blocks: state.blocks, blockedSecs: Math.round(state.blockedSecs),
     salary: salary, tips: tips, shiftTotal: total, money: career.money,
-    repDelta: repDelta, promoted: promotion, newRecipes: newRecipes, goalNow: goalNow
+    repDelta: repDelta, promoted: promotion, newRecipes: newRecipes, goalNow: goalNow,
+    xpEarned: state.xpEarned || 0, xpBonus: xpBonus, xpBalance: career.xp
   };
   return state.lastSummary;
 }
@@ -1244,6 +1355,22 @@ function renderCareer(){
     '</div>' +
     '<div class="careerH">' + t().recipesH + '</div>' +
     '<div class="recipeChips">' + recipesHtml + '</div>' +
+    '<div class="careerH xpHead"><span>' + t().skillsH + '</span>' +
+      '<span class="xpBal">' + t().xpBalance(career.xp) + '</span></div>' +
+    '<p style="margin:2px 0 4px;font-size:13px">' + t().xpNote + '</p>' +
+    SKILL_ORDER.map(function(id){
+      const lvl = skillLvl(id), cost = skillCost(id);
+      const pips = "●".repeat(lvl) + "○".repeat(SKILL_MAX - lvl);
+      const fx = t().skillFx[id](lvl) +
+        (cost !== null ? ' <span style="opacity:.75">→ ' + t().skillFx[id](lvl + 1) + '</span>' : '');
+      return '<div class="skillRow"><span class="si">' + SKILL_ICONS[id] + '</span>' +
+        '<span class="sm"><span class="sn">' + t().skillNames[id] + '</span>' +
+        '<span class="sp">' + pips + '</span>' +
+        '<span class="sf" style="display:block">' + fx + '</span></span>' +
+        '<button class="skillBuy" type="button" data-skill="' + id + '"' +
+        (cost === null || career.xp < cost ? " disabled" : "") + '>' +
+        (cost === null ? t().skillMax : t().skillBuy(cost)) + '</button></div>';
+    }).join("") +
     '<div class="careerH">' + t().nextObjectiveH + '</div>' +
     '<div class="objectiveBox" style="margin-top:0">' + nextObjectiveText() + '</div>' +
     (state.careerNotice ? '<div class="noticeBox">' + state.careerNotice + '</div>' : '') +
@@ -1275,7 +1402,10 @@ function renderCareer(){
       '<span class="spacer"></span>' +
       '<button class="chip" id="resetCareerBtn" type="button">⚠️ ' + t().resetCareer + '</button>' +
     '</div>' +
-    '<a class="careerBack" href="./index.html">' + t().back + '</a>';
+    (STORE_BUILD ? '' : '<a class="careerBack" href="./legado2d.html">' + t().back + '</a>');
+  card.querySelectorAll(".skillBuy").forEach(function(btn){
+    btn.addEventListener("click", function(){ buySkill(btn.getAttribute("data-skill")); });
+  });
   $("careerStartBtn").addEventListener("click", function(){
     playSound("click");
     if (shiftInProgress()){
@@ -1404,7 +1534,7 @@ function abandonShift(){
   state.queue = []; state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
-  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false;
+  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.xpEarned = 0;
   state.finished = false; state.mode = null; state.currentId = null;
   $("panel").style.display = "none";
 }
@@ -1509,6 +1639,8 @@ function refreshUI(){
   $("restartBtn").textContent = state.lastSummary
     ? t().nextShiftBtn(roleLabel()) : t().restart;
   $("backLink").textContent = t().back;
+  $("backLink").style.display = STORE_BUILD ? "none" : "";
+  $("backChip").style.display = STORE_BUILD ? "none" : "";
   $("roleAgainBtn").textContent = t().careerBtn;
   $("roleBtn").textContent = roleIcon(career.role) + " " + fmtMoney(career.money);
   $("roleBtn").title = t().moneyChipTitle;
@@ -2317,7 +2449,7 @@ function updateClients(dt, time){
         c.person.armR.rotation.x = -2.4 + Math.sin(time * 6) * 0.3;
         if (c.leaveTimer <= 0) clientLeaves(c, true);
       } else if (!state.finished && !(c.kind === "table" && (c.orderState === "ready" || c.orderState === "serving"))){
-        c.patience -= dt;
+        c.patience -= dt * patienceFactor();
         if (c.patience <= 0){
           c.patience = 0;
           state.missed++; state.resolved++;
@@ -2422,7 +2554,7 @@ function updateWaiter(dt, time){
   if (!waiter) return;
   const g = waiter.person.group;
   const target = state.clients.find(function(c){ return c.id === waiter.targetId; });
-  const speed = 2.35;
+  const speed = waiterSpeed();
   /* alvo desapareceu (paciência) a meio do ciclo: abortar com calma */
   if ((waiter.state === "toTable" || waiter.state === "taking" || waiter.state === "toPass") &&
       (!target || target.state === "leaving" || target.state === "done")){
@@ -2716,6 +2848,7 @@ function advanceClean(amount){
     clearSpill();
     state.tasksDone++;
     state.totalScore += 15;
+    gainXp(8);
     playSound("ding"); vibrate(30);
     toast(t().spillCleaned(15));
     refreshUI();
@@ -2803,7 +2936,7 @@ function refreshBarbackHUD(){
   $("checklistBtn").hidden = true;
   $("clients").innerHTML = "";
   $("stocks").innerHTML = Object.keys(STOCKS).map(function(id){
-    const n = state.stocks[id], max = STOCKS[id].max;
+    const n = state.stocks[id], max = stockMax(id);
     const cls = n === 0 ? "empty" : n <= 1 ? "low" : "";
     return '<div class="stockChip ' + cls + '" title="' + stockName(id) + " " + n + "/" + max + '">' +
       STOCKS[id].icon + " " + n +
@@ -2932,6 +3065,7 @@ function npcServe(client){
   const st = scoreDrink(client, 0);
   const bonus = npc.hadBlock ? 0 : 15;
   if (bonus) state.totalScore += bonus;
+  gainXp(3 + (bonus ? 4 : 0));
   const bonusTxt = bonus ? " " + t().noBlockBonus(bonus) : "";
   client.servedDrink = npc.drink ? npc.drink.visual : null;
   npc.drink = null;
@@ -3076,7 +3210,7 @@ function barbackAction(){
     return;
   }
   if (kind === "crate"){
-    if (state.stocks[arg] >= STOCKS[arg].max){
+    if (state.stocks[arg] >= stockMax(arg)){
       toast(t().fullStock(stockName(arg))); playSound("click");
       return;
     }
@@ -3094,15 +3228,16 @@ function barbackAction(){
     const taskAge = taskSince[arg] !== undefined ? (state.elapsed || 0) - taskSince[arg] : Infinity;
     const fast = (wasBlocked && blockDur < 20) || (before === 0 && taskAge < 20);
     const pts = 20 + (fast ? 10 : 0);
-    state.stocks[arg] = STOCKS[arg].max;
+    state.stocks[arg] = stockMax(arg);
     delete taskSince[arg];
     setCarry(null);
     state.tasksDone++;
     state.totalScore += pts;
+    const xpGot = gainXp(fast ? 10 : 6);
     if (state.focusTask === "stock:" + arg || state.focusTask === "deposit:" + arg) state.focusTask = null;
     playSound(arg === "ice" ? "ice" : "add"); vibrate(25);
     toast((fast ? t().refilledFast(stockName(arg), pts) : t().refilled(stockName(arg), pts)) +
-      (wasBlocked ? " " + t().bartenderThanks : ""));
+      " · +" + xpGot + " XP ✨" + (wasBlocked ? " " + t().bartenderThanks : ""));
   } else if (kind === "dirty"){
     const idx = state.dirty.findIndex(function(d){ return d.id === parseInt(arg, 10); });
     if (idx < 0) return;
@@ -3114,16 +3249,18 @@ function barbackAction(){
     state.dirtyCollected++;
     state.tasksDone++;
     state.totalScore += 10;
+    gainXp(3);
     playSound("ice"); vibrate(20);
     toast(t().collected(state.carry.count, 10));
   } else if (kind === "sink"){
     const count = state.carry && state.carry.type === "dirty" ? state.carry.count : 0;
     if (!count) return;
-    state.stocks.glasses = Math.min(STOCKS.glasses.max, state.stocks.glasses + count);
+    state.stocks.glasses = Math.min(stockMax("glasses"), state.stocks.glasses + count);
     if (state.stocks.glasses > 1) delete taskSince.glasses;
     setCarry(null);
     state.tasksDone++;
     state.totalScore += count * 5;
+    gainXp(2 * count);
     if (state.focusTask === "sink" || state.focusTask === "dirty") state.focusTask = null;
     playSound("pour"); vibrate(25);
     toast(t().washed(count, count * 5));
@@ -3345,11 +3482,13 @@ function advanceTechnique(amount){
 function scoreDrink(c, mistakes){
   const patienceFrac = Math.max(0, c.patience / c.maxPatience);
   let score = 100 - (mistakes === undefined ? state.drink.mistakes : mistakes) * 4;
+  if (state.mode === "bartender") score += 2 * skillLvl("mixology");
   if (patienceFrac < 0.25) score -= 5;
   score = Math.max(40, Math.min(100, score));
   let tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : score >= 55 ? 2 : 1;
   tip += Math.round(patienceFrac * 2) / 2;
   if (RECIPES[c.recipeId] && RECIPES[c.recipeId].secret) tip = Math.round(tip * 1.8 * 100) / 100;
+  tip = Math.round(tip * tipFactor() * 100) / 100;
   return { score: score, tip: tip };
 }
 function placeAtPass(){
@@ -3368,6 +3507,8 @@ function placeAtPass(){
     return;
   }
   const st = scoreDrink(c);
+  gainXp(12 + (st.score >= 95 ? 8 : st.score >= 85 ? 5 : st.score >= 70 ? 3 : 1) +
+    (RECIPES[c.recipeId].secret ? 4 : 0));
   c.pendingScore = st.score; c.pendingTip = st.tip;
   if (c.passSlot < 0) c.passSlot = freePassSlot();
   const slot = passSlotPos(c.passSlot);
@@ -3405,6 +3546,8 @@ function serveAt(seat){
   }
   const st = scoreDrink(c);
   const score = st.score, tip = st.tip;
+  const xpGot = gainXp(12 + (score >= 95 ? 8 : score >= 85 ? 5 : score >= 70 ? 3 : 1) +
+    (RECIPES[c.recipeId].secret ? 4 : 0));
   c.score = score; c.tip = tip;
   state.totalScore += score;
   state.totalTips += tip;
@@ -3420,7 +3563,7 @@ function serveAt(seat){
   c.leaveTimer = 2.4;
   c.label.visible = false;
   playSound("success"); vibrate([30, 40, 30]);
-  toast(t().served(c.name, tip));
+  toast(t().served(c.name, tip) + " · +" + xpGot + " XP ✨");
   state.currentId = null;
   pickNextCurrent();
   if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
@@ -3437,14 +3580,17 @@ function renderSummaryPanel(){
     : t().panelBody(sm.served, sm.total, sm.tips, sm.secs, sm.missed, sm.mistakes, sm.servedBar, sm.servedTable);
   const pct = Math.min(100, Math.round(sm.money / CAREER_GOAL * 100));
   html += '<div class="earnBox">' +
-    '<div class="row"><span>' + t().salaryLbl + ' (' + t().salaryLbl + ' (' + t().roleNames[sm.shiftRole] + ')' + ')</span><b>' + fmtMoney(sm.salary) + '</b></div>' +
+    '<div class="row"><span>' + t().salaryLbl + ' (' + t().roleNames[sm.shiftRole] + ')</span><b>' + fmtMoney(sm.salary) + '</b></div>' +
     '<div class="row"><span>' + (sm.mode === "barback" ? t().sharedTipsLbl : t().tipsLbl) + '</span><b>' + fmtMoney(sm.tips) + '</b></div>' +
     '<div class="row total"><span>' + t().shiftTotalLbl + '</span><span>+' + fmtMoney(sm.shiftTotal) + '</span></div>' +
     '<div class="row"><span>' + t().savingsNow(fmtMoney(sm.money), fmtMoney(CAREER_GOAL), pct) + '</span><span>⭐ ' + t().repChange(sm.repDelta) + '</span></div>' +
-    '<div class="moneyBar"><i style="width:' + pct + '%"></i></div></div>';
+    '<div class="moneyBar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="row" style="margin-top:6px"><span>✨ ' + t().xpEarnedLbl + '</span><b>+' +
+      (sm.xpEarned || 0) + ' XP</b></div></div>';
   if (sm.promoted) html += '<div class="promoBanner">' + (t().promoBanners[sm.promoted] || t().promoBanner) + '</div>';
   sm.newRecipes.forEach(function(id){ html += '<div class="promoBanner">' + t().newRecipe(RECIPES[id].name) + '</div>'; });
   if (sm.goalNow) html += '<div class="promoBanner">' + t().goalBanner(fmtMoney(CAREER_GOAL)) + '</div>';
+  if (canAffordAnySkill()) html += '<div class="promoBanner">' + t().xpSpendBanner(career.xp) + '</div>';
   $("panelBody").innerHTML = html;
 }
 function checkShiftEnd(){
@@ -3494,7 +3640,7 @@ function restart(orders){
   state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
-  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.shiftBanked = false;
+  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.shiftBanked = false; state.xpEarned = 0;
   if (waiter){
     waiter.state = "idle"; waiter.targetId = null; waiter.waypoints = [];
     waiter.carryingId = null; waiter.ticketHand.visible = false; waiter.pickupDelay = 0;
@@ -3645,7 +3791,7 @@ function updatePlayer(dt, time){
   const moving = len > 0.12;
   if (moving){
     mx /= Math.max(1, len); mz /= Math.max(1, len);
-    const speed = 3.2;
+    const speed = moveSpeed();
     const steps = Math.max(1, Math.ceil(dt / 0.04));
     for (let i = 0; i < steps; i++){
       const nx = player.position.x + mx * speed * dt / steps;
@@ -3816,7 +3962,7 @@ let techSoundTimer = 0;
 function updateTechnique(dt, time){
   if (state.mode === "barback"){
     if (state.techHolding && state.nearStation === "spill" && state.spill && !state.carry)
-      advanceClean(dt / 1.6);
+      advanceClean(dt / (1.6 * techFactor()));
     return;
   }
   const c = currentClient();
@@ -3825,7 +3971,7 @@ function updateTechnique(dt, time){
   if (!tech) return;
   const techStation = tech === "shake" ? "shaker" : tech;
   if (state.techHolding && state.nearStation === techStation && techniquePrereqMet(tech)){
-    state.techProgress = Math.min(1, state.techProgress + dt / TECHNIQUES[tech].secs);
+    state.techProgress = Math.min(1, state.techProgress + dt / (TECHNIQUES[tech].secs * techFactor()));
     const v = state.drink.visual;
     if (tech === "stir" && v){ v.spoon.rotation.y += dt * 9; v.group.rotation.y += dt * 1.6; }
     if (tech === "muddle" && v){ v.muddler.position.y = v.liquidBase + 0.02 + Math.abs(Math.sin(time * 7)) * 0.07; }
@@ -4047,6 +4193,12 @@ window.__proto3d = {
   careerGoal: CAREER_GOAL, maxLevel: MAX_LEVEL, prices: PRICES,
   promoJunior: PROMO_JUNIOR, promoMain: PROMO_MAIN, levelReq: LEVEL_REQ,
   maybeShowAd: maybeShowAd, STORE_BUILD: STORE_BUILD, closeAd: closeAd, openBuy: openBuy, confirmBuy: confirmBuy,
+  skills: function(){ return JSON.parse(JSON.stringify(career.skills)); },
+  skillOrder: SKILL_ORDER, skillCosts: SKILL_COSTS, skillCost: skillCost, buySkill: buySkill,
+  gainXp: gainXp, stockMax: stockMax,
+  effects: function(){ return { moveSpeed: moveSpeed(), patienceFactor: patienceFactor(),
+    techFactor: techFactor(), tipFactor: tipFactor(), xpFactor: xpFactor(),
+    waiterSpeed: waiterSpeed(), stockBonus: stockBonusFor(skillLvl("management")) }; },
   stocks: function(){ return Object.assign({}, state.stocks); },
   setStock: function(id, n){ state.stocks[id] = n; refreshUI(); },
   tasks: function(){

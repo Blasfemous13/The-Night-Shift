@@ -1,10 +1,14 @@
 /* The Night Shift — offline cache for the installed PWA.
    Bump CACHE when shipping a new build so players get the update. */
-const CACHE = "tns-v8.7.9";
-const ASSETS = ["./", "./index.html", "./prototipo3d.html", "./vendor/three.min.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+const CACHE = "tns-v8.8.0";
+const ASSETS = ["./", "./index.html", "./prototipo3d.html", "./legado2d.html", "./vendor/three.min.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  /* Tolerante a assets ausentes: na build da loja o legado 2D nao vai no
+     pacote, e isso nao pode impedir a cache do jogo 3D. */
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => Promise.allSettled(ASSETS.map((a) => c.add(a))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -25,6 +29,6 @@ self.addEventListener("fetch", (e) => {
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(e.request).then((hit) => hit || caches.match("./index.html")))
+      .catch(() => caches.match(e.request).then((hit) => hit || caches.match("./prototipo3d.html")))
   );
 });

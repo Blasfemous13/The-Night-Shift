@@ -3,7 +3,9 @@
  * sync-www.mjs — copy the web game into www/ for Capacitor.
  *
  * The repository root stays the single source of truth (GitHub Pages serves
- * index.html from there for testers). www/ is a generated copy: it is
+ * index.html from there, which opens the 3D game directly). The store build
+ * ships the 3D game only: the archived 2D version (legado2d.html) stays on
+ * the web and is deliberately NOT copied into www/. www/ is a generated copy: it is
  * git-ignored, wiped and rebuilt on every run, and must never be edited
  * by hand. Edit the root files, then re-run `npm run sync:www`.
  */
