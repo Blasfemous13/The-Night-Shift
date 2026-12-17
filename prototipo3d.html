@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Night Shift — 3D Prototype</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift: walk the bar and build a Negroni.">
+<meta name="description" content="Experimental 3D prototype of The Night Shift: walk the bar, serve several guests, build Negroni, Margarita, Mojito and Aperol Spritz.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -14,24 +14,35 @@
   #scene{position:fixed;inset:0}
   canvas{display:block}
   .hud{position:fixed;z-index:10}
-  #objective{top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
-    width:min(92vw,560px);background:rgba(24,14,34,.88);border:1px solid #6b4a7a;border-radius:16px;
-    padding:10px 14px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
-  #objective .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e8b4d8;font-weight:700}
-  #objective .text{font-size:clamp(17px,4.6vw,22px);font-weight:800;line-height:1.25;margin-top:2px}
-  #objective .sub{font-size:13px;color:#cdb9d9;margin-top:3px;line-height:1.35}
-  #steps{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
-  #steps span{width:26px;height:8px;border-radius:99px;background:#463155}
-  #steps span.done{background:#7fd08a}
-  #steps span.now{background:#ffb347;box-shadow:0 0 8px #ffb347}
-  #topbar{top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:8px}
+  #objective{top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    width:min(94vw,600px);background:rgba(24,14,34,.9);border:1px solid #6b4a7a;border-radius:16px;
+    padding:8px 11px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  #objective .kicker{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#e8b4d8;font-weight:700}
+  #objective .text{font-size:clamp(15.5px,4.2vw,20px);font-weight:800;line-height:1.22;margin-top:2px}
+  #objective .sub{font-size:12.5px;color:#cdb9d9;margin-top:2px;line-height:1.3}
+  #checklist{display:flex;gap:4px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+  #checklist span{font-size:11px;font-weight:700;background:#3a2145;border:1px solid #6b4a7a;
+    border-radius:99px;padding:2px 7px;color:#e6d7f2}
+  #checklist span.done{background:#274d2e;border-color:#7fd08a;color:#c9f2cf}
+  #checklist span.next{border-color:#ffb347;color:#ffd9a0}
+  #clients{display:flex;gap:6px;justify-content:center;margin-top:7px}
+  .clientCard{flex:1;max-width:190px;background:rgba(255,255,255,.06);border:1px solid #54406b;
+    border-radius:12px;padding:4px 8px 6px;cursor:pointer;text-align:left;color:#f5ead9;font-family:inherit}
+  .clientCard.sel{border-color:#ffb347;background:rgba(255,179,71,.14)}
+  .clientCard .nm{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clientCard .dr{font-size:11.5px;color:#cdb9d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .patience{height:6px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}
+  .patience i{display:block;height:100%;background:#7fd08a;border-radius:99px}
+  .patience i.low{background:#e05555}
+  .patience i.mid{background:#ffb347}
+  #topbar{top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:6px}
   #langbar{top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:6px}
   .chip{background:rgba(24,14,34,.88);border:1px solid #6b4a7a;color:#f5ead9;border-radius:99px;
-    padding:9px 13px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+    padding:8px 11px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit}
   .chip.on{outline:2px solid #ffb347;background:#3a2145}
-  #toast{left:50%;bottom:calc(238px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  #toast{left:50%;bottom:calc(232px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:min(90vw,480px);text-align:center;background:rgba(58,33,69,.95);border:1px solid #ffb347;
-    border-radius:14px;padding:11px 14px;font-size:16px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+    border-radius:14px;padding:11px 14px;font-size:15.5px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:15}
   #toast.show{opacity:1}
   #joy{left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));
     width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.07);
@@ -41,21 +52,21 @@
   #actionBtn{right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));
     width:118px;height:118px;border-radius:50%;border:3px solid #ffd9a0;cursor:pointer;
     background:radial-gradient(circle at 35% 30%,#ffcf87,#e07b2a);color:#2b1408;
-    font-size:16px;font-weight:900;line-height:1.15;padding:10px;display:none;
-    box-shadow:0 8px 26px rgba(0,0,0,.5)}
+    font-size:15px;font-weight:900;line-height:1.15;padding:10px;display:none;
+    box-shadow:0 8px 26px rgba(0,0,0,.5);font-family:inherit}
   #actionBtn:active{transform:scale(.96)}
   #actionBtn.wrong{background:radial-gradient(circle at 35% 30%,#b9a8c9,#6b4a7a);color:#f5ead9;border-color:#cdb9d9}
-  #stirWrap{left:50%;bottom:calc(168px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  #techWrap{left:50%;bottom:calc(166px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:min(70vw,340px);display:none;text-align:center}
-  #stirBar{height:18px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid #ffb347;overflow:hidden}
-  #stirFill{height:100%;width:0%;background:linear-gradient(90deg,#e07b2a,#ffb347)}
-  #stirWrap .lbl{font-size:14px;font-weight:800;margin-bottom:5px;text-shadow:0 2px 6px #000}
+  #techBar{height:18px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid #ffb347;overflow:hidden}
+  #techFill{height:100%;width:0%;background:linear-gradient(90deg,#e07b2a,#ffb347)}
+  #techWrap .lbl{font-size:14px;font-weight:800;margin-bottom:5px;text-shadow:0 2px 6px #000}
   #panel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.55);z-index:20}
   #panel .card{background:#241433;border:1px solid #6b4a7a;border-radius:20px;padding:24px 22px;
-    width:min(90vw,420px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
-  #panel h1{margin:0 0 6px;font-size:26px}
-  #panel .big{font-size:44px;font-weight:900;color:#ffb347;margin:8px 0}
-  #panel p{margin:6px 0;font-size:16px;color:#e6d7f2;line-height:1.45}
+    width:min(90vw,430px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #panel h1{margin:0 0 6px;font-size:25px}
+  #panel .big{font-size:40px;font-weight:900;color:#ffb347;margin:8px 0}
+  #panel p{margin:6px 0;font-size:15.5px;color:#e6d7f2;line-height:1.55}
   #panel button,#panel a{display:block;width:100%;margin-top:12px;padding:15px;border-radius:14px;border:0;
     font-size:17px;font-weight:900;cursor:pointer;text-decoration:none}
   #restartBtn{background:#ffb347;color:#2b1408}
@@ -66,20 +77,26 @@
   #loadError p{color:#cdb9d9;line-height:1.5;font-size:16px}
   #loadError a{color:#ffb347;font-weight:800}
   @media (max-height:500px){
-    #objective{padding:7px 12px;top:calc(8px + env(safe-area-inset-top));width:min(58vw,560px)}
-    #objective .text{font-size:19px}
+    #objective{padding:6px 10px;top:calc(50px + env(safe-area-inset-top));width:min(64vw,600px)}
+    #objective .text{font-size:17px}
     #objective .sub{display:none}
-    #joy{width:104px;height:104px}
-    #actionBtn{width:96px;height:96px;font-size:14px}
-    #toast{bottom:calc(196px + env(safe-area-inset-bottom))}
-    #stirWrap{bottom:calc(128px + env(safe-area-inset-bottom))}
+    #checklist span{font-size:10.5px;padding:2px 6px}
+    .clientCard .dr{display:none}
+    #joy{width:100px;height:100px}
+    #actionBtn{width:94px;height:94px;font-size:13px}
+    #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+    #techWrap{bottom:calc(112px + env(safe-area-inset-bottom))}
   }
 </style>
 </head>
 <body>
 <div id="scene"></div>
 
-<div class="hud" id="topbar"><a class="chip" href="./index.html" id="backChip">← 2D</a></div>
+<div class="hud" id="topbar">
+  <a class="chip" href="./index.html" id="backChip">← 2D</a>
+  <button class="chip" id="soundBtn" type="button" aria-label="Sound / Som">🔊</button>
+  <button class="chip" id="helpBtn" type="button">💡</button>
+</div>
 <div class="hud" id="langbar" role="group" aria-label="Language / Idioma">
   <button class="chip" id="langEn" type="button">EN</button>
   <button class="chip" id="langPt" type="button">PT</button>
@@ -89,14 +106,15 @@
   <div class="kicker" id="objKicker">3D Prototype</div>
   <div class="text" id="objText">…</div>
   <div class="sub" id="objSub"></div>
-  <div id="steps"></div>
+  <div id="checklist"></div>
+  <div id="clients"></div>
 </div>
 
 <div class="hud" id="toast" aria-live="polite"></div>
 
-<div class="hud" id="stirWrap">
-  <div class="lbl" id="stirLbl"></div>
-  <div id="stirBar"><div id="stirFill"></div></div>
+<div class="hud" id="techWrap">
+  <div class="lbl" id="techLbl"></div>
+  <div id="techBar"><div id="techFill"></div></div>
 </div>
 
 <div class="hud" id="joy" aria-label="Joystick"><div id="joyKnob"></div></div>
@@ -122,64 +140,176 @@
 
 <script>
 "use strict";
-/* The Night Shift — protótipo 3D mínimo (Three.js, cena 100% por código).
-   Página separada: não altera o jogo 2D. Um cliente, um Negroni, estações guiadas. */
+/* The Night Shift — protótipo 3D expandido (Three.js, cena 100% por código).
+   Página separada: não altera o jogo 2D. 4 cocktails (mexido, agitado, macerado,
+   montado), vários clientes com paciência, turno de 6 pedidos, guia flexível
+   com ajuda opcional, sons WebAudio. Receitas/especificações do jogo 2D (IBA). */
+
+/* ---------- dados: receitas (fiéis ao 2D) ---------- */
+const RECIPES = {
+  negroni:  { name:"Negroni", artPt:"um", artEn:"a", femPt:false, glass:"rocks", color:0xa8232a, garnish:"orange", technique:"stir",
+              items:["glass","ice","gin","campari","vermouth"] },
+  margarita:{ name:"Margarita", artPt:"uma", artEn:"a", femPt:true, glass:"coupe", color:0xd9e6a3, garnish:"lime", technique:"shake",
+              items:["glass","salt","tequila","triplesec","lime","ice"] },
+  mojito:   { name:"Mojito", artPt:"um", artEn:"a", femPt:false, glass:"highball", color:0xbfe3b0, garnish:"mint", technique:"muddle",
+              items:["glass","mint","lime","sugar","rum","ice","soda"] },
+  aperol:   { name:"Aperol Spritz", artPt:"um", artEn:"an", femPt:false, glass:"wine", color:0xf07d28, garnish:"orange", technique:null,
+              items:["glass","ice","prosecco","aperol","soda"] }
+};
+/* quantidades por receita+ingrediente (especificação visível no guia) */
+const AMOUNTS = {
+  negroni:  { gin:"30 ml", campari:"30 ml", vermouth:"30 ml" },
+  margarita:{ tequila:"50 ml", triplesec:"20 ml", lime:"15 ml" },
+  mojito:   { rum:"45 ml", lime:"20 ml", mint:"6", sugar:"2 tsp" },
+  aperol:   { prosecco:"90 ml", aperol:"60 ml", soda:"30 ml" }
+};
+const GLASS_NAMES = {
+  rocks:{ en:"rocks glass", pt:"copo rocks" },
+  coupe:{ en:"coupe", pt:"coupe" },
+  highball:{ en:"highball", pt:"highball" },
+  wine:{ en:"wine glass", pt:"copo de vinho" }
+};
+const ITEMS = {
+  glass:{ en:"Glass", pt:"Copo" },
+  ice:{ en:"Ice", pt:"Gelo" },
+  gin:{ en:"Gin", pt:"Gin" },
+  campari:{ en:"Campari", pt:"Campari" },
+  vermouth:{ en:"Sweet vermouth", pt:"Vermute doce" },
+  tequila:{ en:"Tequila", pt:"Tequila" },
+  triplesec:{ en:"Triple sec", pt:"Triple sec" },
+  rum:{ en:"White rum", pt:"Rum branco" },
+  prosecco:{ en:"Prosecco", pt:"Prosecco" },
+  aperol:{ en:"Aperol", pt:"Aperol" },
+  soda:{ en:"Soda", pt:"Soda" },
+  lime:{ en:"Lime", pt:"Lima" },
+  mint:{ en:"Mint", pt:"Hortelã" },
+  sugar:{ en:"Sugar", pt:"Açúcar" },
+  salt:{ en:"Salt rim", pt:"Bordo de sal" },
+  stir:{ en:"Stir · bar spoon", pt:"Mexer · colher de bar" },
+  shaker:{ en:"Shaker", pt:"Shaker" },
+  muddle:{ en:"Muddle · muddler", pt:"Macerar · pilão" }
+};
+const TECHNIQUES = {
+  stir:{ en:"Stir", pt:"Mexer", holdEn:"Hold to stir", holdPt:"Manter p/ mexer",
+         doingEn:"Keep holding… stir, stir, stir 🥄", doingPt:"Mantém premido… mexe, mexe, mexe 🥄", secs:2.2 },
+  shake:{ en:"Shake", pt:"Agitar", holdEn:"Hold to shake", holdPt:"Manter p/ agitar",
+          doingEn:"Keep holding… shake it! 🧊", doingPt:"Mantém premido… agita! 🧊", secs:2.6 },
+  muddle:{ en:"Muddle", pt:"Macerar", holdEn:"Hold to muddle", holdPt:"Manter p/ macerar",
+           doingEn:"Keep holding… gentle muddle 🌿", doingPt:"Mantém premido… macera com calma 🌿", secs:1.8 }
+};
+const STATION_POS = {
+  glass:{x:-3.4,z:-3.15}, ice:{x:-2.72,z:-3.15}, gin:{x:-2.04,z:-3.15}, campari:{x:-1.36,z:-3.15},
+  vermouth:{x:-0.68,z:-3.15}, tequila:{x:0,z:-3.15}, triplesec:{x:0.68,z:-3.15}, rum:{x:1.36,z:-3.15},
+  prosecco:{x:2.04,z:-3.15}, aperol:{x:2.72,z:-3.15}, soda:{x:3.4,z:-3.15},
+  lime:{x:-3.2,z:-2.15}, mint:{x:-2.4,z:-2.15}, sugar:{x:-1.6,z:-2.15}, salt:{x:-0.8,z:-2.15},
+  stir:{x:1.6,z:-2.15}, shaker:{x:2.4,z:-2.15}, muddle:{x:3.2,z:-2.15}
+};
+const SEAT_X = [-1.8, 0, 1.8];
+const GUEST_NAMES = ["Inês","Marco","Sofia","Tomás","Rita","João","Lena","Diogo"];
+const GUEST_LOOKS = [
+  { skin:0xc98a5e, shirt:0x7a3b4f, pants:0x333a4a, hair:0x17120e, scale:1.0 },
+  { skin:0xe8b48c, shirt:0x2e6f6a, pants:0x2b2b33, hair:0x6b4423, scale:1.06 },
+  { skin:0x8a5a3b, shirt:0xd9a441, pants:0x4a2f52, hair:0x0f0c0a, scale:0.94 },
+  { skin:0xf0c8a0, shirt:0x3b5b8e, pants:0x333a4a, hair:0xb03a2e, scale:1.1 },
+  { skin:0xd9a06b, shirt:0x5b8e3b, pants:0x2e2a33, hair:0x3a2418, scale:0.97 },
+  { skin:0xb57a4e, shirt:0x884ea0, pants:0x241a2e, hair:0xd9d9d9, scale:1.03 }
+];
 
 /* ---------- i18n ---------- */
 const STR = {
   en: {
-    kicker: "3D Prototype · Negroni",
-    hint: "Move with the joystick (or WASD / arrow keys). Follow the glowing station.",
-    order: "A Negroni, please!",
-    steps: [
-      { id:"glass",    obj:"Pick up a rocks glass",            act:"Take glass",    done:"Rocks glass in hand. 🥃" },
-      { id:"ice",      obj:"Add ice to the glass",             act:"Add ice",       done:"Ice in. Nice and cold." },
-      { id:"gin",      obj:"Pour 30 ml of gin",                act:"Pour gin",      done:"Gin poured — 30 ml." },
-      { id:"campari",  obj:"Pour 30 ml of Campari",            act:"Pour Campari",  done:"Campari in. That red! ❤️" },
-      { id:"vermouth", obj:"Pour 30 ml of sweet vermouth",     act:"Pour vermouth", done:"Sweet vermouth in. Equal parts, as it should be." },
-      { id:"stir",     obj:"Stir with the bar spoon",          act:"Hold to stir",  done:"Silky and chilled. Perfect stir." },
-      { id:"serve",    obj:"Serve the Negroni to the guest",   act:"Serve",         done:"Served!" }
-    ],
-    labels: { glass:"Glasses", ice:"Ice", gin:"Gin", campari:"Campari", vermouth:"Sweet vermouth", stir:"Stir here", serve:"Guest" },
-    notYet: function(next){ return "Not yet — first: " + next.toLowerCase() + "."; },
-    stirLbl: "Keep holding… stir, stir, stir 🥄",
-    panelTitle: "Negroni served! 🍸",
-    score: function(s){ return s + " / 100"; },
-    panelBody: function(tip, secs, mistakes){
-      return "The guest smiles: “Perfect balance.”<br>Tip: <b>€" + tip.toFixed(2) + "</b> · Time: " + secs + "s" +
+    kicker: function(done, total, score, tips){ return "Shift " + done + "/" + total + " · ⭐ " + score + " · Tips €" + tips.toFixed(2); },
+    hint: "Joystick or WASD to move. Ingredients in any order — technique last (Mojito: muddle the mint first).",
+    order: function(name, recipeId){ const r = RECIPES[recipeId]; return name + ": “" + r.artEn[0].toUpperCase() + r.artEn.slice(1) + " " + r.name + ", please!”"; },
+    waiting: "Waiting for the next guest…",
+    spec: {
+      negroni:"IBA · 30 ml gin · 30 ml Campari · 30 ml sweet vermouth · stir, rocks glass, orange",
+      margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lime · salt rim, shake, coupe",
+      mojito:"IBA · 45 ml white rum · 20 ml lime · 6 mint sprigs · 2 tsp sugar · muddle, soda, highball",
+      aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · build in a wine glass, orange"
+    },
+    takeGlass: function(g){ return "Take " + g; },
+    add: function(item){ return "Add " + item.toLowerCase(); },
+    serveAct: function(name){ return "Serve " + name; },
+    added: function(item){ return item + " in. ✓"; },
+    glassInHand: function(g){ return g[0].toUpperCase() + g.slice(1) + " in hand. 🍸"; },
+    glassFirst: "Glass first — pick up the glass. (−3)",
+    wrongItem: function(item, recipeId){ const r = RECIPES[recipeId]; return item + " doesn't go in " + r.artEn + " " + r.name + ". (−3)"; },
+    duplicate: function(item){ return item + " is already in. (−2)"; },
+    wrongTechnique: function(wrong, right){ return "Not " + wrong.toLowerCase() + " — this one is " + right.toLowerCase() + ". (−5)"; },
+    noTechnique: "This one is built in the glass — no stirring or shaking. (−5)",
+    techTooSoon: "Add all the ingredients first, then the technique. (−2)",
+    muddleTooSoon: "Muddle needs the mint, lime and sugar in the glass first. (−2)",
+    ready: function(recipeId, name){ return RECIPES[recipeId].name + " ready — serve " + name + "! 🍸"; },
+    notReady: function(missing){ return "Not ready yet — missing: " + missing + "."; },
+    wrongGuest: function(name){ return "This drink is for " + name + ". (−2)"; },
+    served: function(name, tip){ return name + " smiles: “Perfect!” Tip €" + tip.toFixed(2) + " 💶"; },
+    leftAngry: function(name){ return name + " ran out of patience and left. 😞"; },
+    arrived: function(name, recipeId){ const r = RECIPES[recipeId]; return name + " sat down: " + r.artEn + " " + r.name + ", please!"; },
+    locked: "Finish this drink first, then pick the next guest.",
+    techniqueDone: { stir:"Silky and chilled. Perfect stir. 🥄", shake:"Frosty shaker — perfectly shaken! 🧊", muddle:"Mint oils released. Beautiful. 🌿" },
+    help: "💡 Help", helpOn:"Help on: the suggested station glows. Ingredients can go in any order.",
+    helpOff:"Help off: recipe only, no glowing station. Good luck, bartender!",
+    soundOn:"Sound on 🔊", soundOff:"Sound off 🔇",
+    patience:"Patience",
+    panelTitle:"Shift over! 🌙",
+    score: function(s){ return "⭐ " + s; },
+    panelBody: function(served, total, tips, secs, missed, mistakes){
+      return "Cocktails served: <b>" + served + "/" + total + "</b>" +
+        (missed ? " · Guests lost: " + missed : " · Nobody left thirsty!") +
+        "<br>Tips: <b>€" + tips.toFixed(2) + "</b> · Time: " + Math.floor(secs/60) + "m " + (secs%60) + "s" +
         (mistakes ? "<br>Gentle detours: " + mistakes : "<br>Flawless service!");
     },
-    restart: "Restart shift ↻",
-    back: "Back to the 2D game",
-    loadError: "The 3D library (Three.js) could not be loaded. Check your internet connection and reload the page — the 2D game works offline as usual.",
-    loadBack: "← Back to the 2D game"
+    restart:"Restart shift ↻", back:"Back to the 2D game",
+    loadError:"The 3D library (Three.js) could not be loaded. Check your internet connection and reload the page — the 2D game works offline as usual.",
+    loadBack:"← Back to the 2D game"
   },
   pt: {
-    kicker: "Protótipo 3D · Negroni",
-    hint: "Move-te com o joystick (ou WASD / setas). Segue a estação a brilhar.",
-    order: "Um Negroni, por favor!",
-    steps: [
-      { id:"glass",    obj:"Pega num copo rocks",              act:"Pegar copo",      done:"Copo rocks na mão. 🥃" },
-      { id:"ice",      obj:"Põe gelo no copo",                 act:"Pôr gelo",        done:"Gelo posto. Bem frio." },
-      { id:"gin",      obj:"Verte 30 ml de gin",               act:"Verter gin",      done:"Gin vertido — 30 ml." },
-      { id:"campari",  obj:"Verte 30 ml de Campari",           act:"Verter Campari",  done:"Campari posto. Que vermelho! ❤️" },
-      { id:"vermouth", obj:"Verte 30 ml de vermute doce",      act:"Verter vermute",  done:"Vermute doce posto. Partes iguais, como deve ser." },
-      { id:"stir",     obj:"Mexe com a colher de bar",         act:"Manter p/ mexer", done:"Sedoso e gelado. Mexida perfeita." },
-      { id:"serve",    obj:"Serve o Negroni ao cliente",       act:"Servir",          done:"Servido!" }
-    ],
-    labels: { glass:"Copos", ice:"Gelo", gin:"Gin", campari:"Campari", vermouth:"Vermute doce", stir:"Mexer aqui", serve:"Cliente" },
-    notYet: function(next){ return "Ainda não — primeiro: " + next.toLowerCase() + "."; },
-    stirLbl: "Mantém premido… mexe, mexe, mexe 🥄",
-    panelTitle: "Negroni servido! 🍸",
-    score: function(s){ return s + " / 100"; },
-    panelBody: function(tip, secs, mistakes){
-      return "O cliente sorri: «Equilíbrio perfeito.»<br>Gorjeta: <b>€" + tip.toFixed(2).replace(".", ",") + "</b> · Tempo: " + secs + "s" +
+    kicker: function(done, total, score, tips){ return "Turno " + done + "/" + total + " · ⭐ " + score + " · Gorjetas €" + tips.toFixed(2).replace(".", ","); },
+    hint: "Joystick ou WASD para andar. Ingredientes em qualquer ordem — técnica no fim (Mojito: macera a hortelã primeiro).",
+    order: function(name, recipeId){ const r = RECIPES[recipeId]; return name + ": «" + r.artPt[0].toUpperCase() + r.artPt.slice(1) + " " + r.name + ", por favor!»"; },
+    waiting: "À espera do próximo cliente…",
+    spec: {
+      negroni:"IBA · 30 ml gin · 30 ml Campari · 30 ml vermute doce · mexer, copo rocks, laranja",
+      margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lima · bordo de sal, agitar, coupe",
+      mojito:"IBA · 45 ml rum branco · 20 ml lima · 6 hortelã · 2 c. chá açúcar · macerar, soda, highball",
+      aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · montar no copo de vinho, laranja"
+    },
+    takeGlass: function(g){ return "Pegar " + g; },
+    add: function(item){ return "Pôr " + item.toLowerCase(); },
+    serveAct: function(name){ return "Servir " + name; },
+    added: function(item){ return item + " posto. ✓"; },
+    glassInHand: function(g){ return g[0].toUpperCase() + g.slice(1) + " na mão. 🍸"; },
+    glassFirst: "Primeiro o copo — pega no copo. (−3)",
+    wrongItem: function(item, recipeId){ const r = RECIPES[recipeId]; return item + " não entra " + (r.femPt ? "numa " : "num ") + r.name + ". (−3)"; },
+    duplicate: function(item){ return item + " já está posto. (−2)"; },
+    wrongTechnique: function(wrong, right){ return "Não é para " + wrong.toLowerCase() + " — este é para " + right.toLowerCase() + ". (−5)"; },
+    noTechnique: "Este monta-se no copo — sem mexer nem agitar. (−5)",
+    techTooSoon: "Põe primeiro todos os ingredientes, depois a técnica. (−2)",
+    muddleTooSoon: "Para macerar, põe primeiro a hortelã, a lima e o açúcar no copo. (−2)",
+    ready: function(recipeId, name){ const r = RECIPES[recipeId]; return r.name + (r.femPt ? " pronta" : " pronto") + " — serve " + name + "! 🍸"; },
+    notReady: function(missing){ return "Ainda não está pronto — falta: " + missing + "."; },
+    wrongGuest: function(name){ return "Esta bebida é para " + name + ". (−2)"; },
+    served: function(name, tip){ return name + " sorri: «Perfeito!» Gorjeta €" + tip.toFixed(2).replace(".", ",") + " 💶"; },
+    leftAngry: function(name){ return name + " perdeu a paciência e foi-se embora. 😞"; },
+    arrived: function(name, recipeId){ const r = RECIPES[recipeId]; return name + " sentou-se: " + r.artPt + " " + r.name + ", por favor!"; },
+    locked: "Termina esta bebida primeiro, depois escolhes o próximo cliente.",
+    techniqueDone: { stir:"Sedoso e gelado. Mexida perfeita. 🥄", shake:"Shaker gelado — agitado na perfeição! 🧊", muddle:"Óleos da hortelã libertados. Lindo. 🌿" },
+    help: "💡 Ajuda", helpOn:"Ajuda ligada: a estação sugerida brilha. Os ingredientes podem entrar em qualquer ordem.",
+    helpOff:"Ajuda desligada: só a receita, sem estação a brilhar. Boa sorte, bartender!",
+    soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇",
+    patience:"Paciência",
+    panelTitle:"Fim do turno! 🌙",
+    score: function(s){ return "⭐ " + s; },
+    panelBody: function(served, total, tips, secs, missed, mistakes){
+      return "Cocktails servidos: <b>" + served + "/" + total + "</b>" +
+        (missed ? " · Clientes perdidos: " + missed : " · Ninguém ficou com sede!") +
+        "<br>Gorjetas: <b>€" + tips.toFixed(2).replace(".", ",") + "</b> · Tempo: " + Math.floor(secs/60) + "m " + (secs%60) + "s" +
         (mistakes ? "<br>Desvios gentis: " + mistakes : "<br>Serviço impecável!");
     },
-    restart: "Reiniciar turno ↻",
-    back: "Voltar ao jogo 2D",
-    loadError: "Não foi possível carregar a biblioteca 3D (Three.js). Verifica a ligação à internet e recarrega a página — o jogo 2D continua a funcionar offline como sempre.",
-    loadBack: "← Voltar ao jogo 2D"
+    restart:"Reiniciar turno ↻", back:"Voltar ao jogo 2D",
+    loadError:"Não foi possível carregar a biblioteca 3D (Three.js). Verifica a ligação à internet e recarrega a página — o jogo 2D continua a funcionar offline como sempre.",
+    loadBack:"← Voltar ao jogo 2D"
   }
 };
 function detectLang(){
@@ -193,48 +323,210 @@ function detectLang(){
 }
 let lang = detectLang();
 const t = function(){ return STR[lang]; };
+function itemLabel(id){ return ITEMS[id][lang]; }
+function glassLabel(recipe){ return GLASS_NAMES[recipe.glass][lang]; }
+function checklistLabel(recipeId, id){
+  if (id === "glass"){ const g = glassLabel(RECIPES[recipeId]); return g[0].toUpperCase() + g.slice(1); }
+  const amt = AMOUNTS[recipeId][id];
+  return itemLabel(id) + (amt ? " " + amt : "");
+}
+
+/* ---------- sons (WebAudio, gerados por código) ---------- */
+let audioCtx = null, muted = false;
+try { muted = localStorage.getItem("tns_proto3d_muted") === "1"; } catch (e) {}
+function ensureAudio(){
+  if (audioCtx || muted) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) { audioCtx = null; }
+}
+function tone(freq, dur, type, vol, delay, slideTo){
+  if (!audioCtx || muted) return;
+  const t0 = audioCtx.currentTime + (delay || 0);
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(vol || 0.12, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+let noiseBuf = null;
+function noise(dur, filterType, freq, vol, delay){
+  if (!audioCtx || muted) return;
+  if (!noiseBuf){
+    noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t0 = audioCtx.currentTime + (delay || 0);
+  const src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const f = audioCtx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol || 0.1, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+  src.start(t0); src.stop(t0 + dur + 0.02);
+}
+function playSound(name){
+  if (muted) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (name === "click") tone(660, 0.06, "square", 0.05);
+  else if (name === "pour"){ noise(0.38, "bandpass", 900, 0.10); tone(320, 0.3, "sine", 0.03, 0, 210); }
+  else if (name === "ice"){ noise(0.07, "highpass", 4200, 0.14); noise(0.07, "highpass", 5200, 0.12, 0.09); noise(0.09, "highpass", 3800, 0.13, 0.19); }
+  else if (name === "add") tone(540, 0.09, "sine", 0.09);
+  else if (name === "error") tone(185, 0.18, "sine", 0.09, 0, 150);
+  else if (name === "shake") noise(0.08, "highpass", 3000, 0.13);
+  else if (name === "stir") noise(0.22, "lowpass", 1400, 0.06);
+  else if (name === "muddle") tone(95, 0.14, "sine", 0.16, 0, 60);
+  else if (name === "ding"){ tone(1175, 0.35, "sine", 0.10); tone(1760, 0.25, "sine", 0.05, 0.02); }
+  else if (name === "bell"){ tone(880, 0.3, "sine", 0.08); tone(1318, 0.35, "sine", 0.06, 0.12); }
+  else if (name === "success"){ tone(523, 0.16, "triangle", 0.11); tone(659, 0.16, "triangle", 0.11, 0.11); tone(784, 0.3, "triangle", 0.12, 0.22); }
+}
+function vibrate(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
 /* ---------- estado do turno ---------- */
+const TOTAL_ORDERS = 6;
 const state = {
-  step: 0, mistakes: 0, stir: 0, stirring: false, finished: false,
-  startedAt: null, score: null, tip: null, nearStation: null, ready: false
+  ready:false, finished:false, startedAt:null, nearStation:null,
+  clients:[], currentId:null, drink:null,
+  queue:[], spawned:0, resolved:0, served:0, missed:0,
+  totalScore:0, totalTips:0, mistakes:0,
+  techProgress:0, techHolding:false, spawnTimer:0, endTimer:null,
+  help:true, fps:0
 };
-const STATION_POS = {
-  glass:    { x:-2.7, z:-3.15 },
-  ice:      { x:-1.8, z:-3.15 },
-  gin:      { x:-0.9, z:-3.15 },
-  campari:  { x: 0.0, z:-3.15 },
-  vermouth: { x: 0.9, z:-3.15 },
-  stir:     { x: 2.4, z:-2.05 },
-  serve:    { x: 1.2, z:-2.05 }
-};
-const STEP_IDS = ["glass","ice","gin","campari","vermouth","stir","serve"];
+try { state.help = localStorage.getItem("tns_proto3d_help") !== "0"; } catch (e) {}
+let nextClientId = 1;
+
+function shuffledQueue(){
+  const first = ["negroni","margarita","mojito","aperol"];
+  for (let i = first.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = first[i]; first[i] = first[j]; first[j] = tmp;
+  }
+  const all = Object.keys(RECIPES);
+  while (first.length < TOTAL_ORDERS) first.push(all[Math.floor(Math.random() * all.length)]);
+  return first;
+}
+function queueFromUrl(){
+  try {
+    const q = new URLSearchParams(location.search).get("orders");
+    if (!q) return null;
+    const ids = q.split(",").map(function(s){ return s.trim(); }).filter(function(s){ return RECIPES[s]; });
+    return ids.length ? ids : null;
+  } catch (e) { return null; }
+}
+function currentClient(){
+  return state.clients.find(function(c){ return c.id === state.currentId && c.state === "seated"; }) || null;
+}
+function drinkReady(){
+  const d = state.drink;
+  if (!d) return false;
+  const r = RECIPES[d.recipeId];
+  if (!r.items.every(function(id){ return d.added[id]; })) return false;
+  if (r.technique && !d.techniqueDone) return false;
+  return true;
+}
+function missingItems(){
+  const d = state.drink, c = currentClient();
+  if (!c) return [];
+  const r = RECIPES[c.recipeId];
+  if (!d) return r.items.slice();
+  const miss = r.items.filter(function(id){ return !d.added[id]; });
+  if (r.technique && !d.techniqueDone) miss.push(r.technique === "shake" ? "shaker" : r.technique);
+  return miss;
+}
+function suggestedStation(){
+  const c = currentClient();
+  if (!c) return null;
+  const r = RECIPES[c.recipeId], d = state.drink;
+  if (!d) return "glass";
+  if (r.technique === "muddle" && !d.techniqueDone && d.added.mint && d.added.lime && d.added.sugar) return "muddle";
+  const next = r.items.find(function(id){ return !d.added[id]; });
+  if (next) return next;
+  if (r.technique && !d.techniqueDone) return r.technique === "shake" ? "shaker" : r.technique;
+  return "serve" + c.seat;
+}
 
 /* ---------- UI ---------- */
 const $ = function(id){ return document.getElementById(id); };
 let toastTimer = null;
 function toast(msg){
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2800);
 }
 function refreshUI(){
   document.documentElement.lang = lang === "pt" ? "pt-PT" : "en";
   $("langEn").classList.toggle("on", lang === "en");
   $("langPt").classList.toggle("on", lang === "pt");
-  $("objKicker").textContent = t().kicker;
-  $("objSub").textContent = t().hint;
-  $("stirLbl").textContent = t().stirLbl;
+  $("soundBtn").textContent = muted ? "🔇" : "🔊";
+  $("helpBtn").textContent = t().help;
+  $("helpBtn").classList.toggle("on", state.help);
   $("restartBtn").textContent = t().restart;
   $("backLink").textContent = t().back;
-  if (state.finished) {
+  $("objKicker").textContent = t().kicker(state.resolved, state.queue.length || TOTAL_ORDERS, state.totalScore, state.totalTips);
+  const c = currentClient();
+  if (state.finished){
     $("objText").textContent = t().panelTitle;
+    $("objSub").textContent = "";
+    $("checklist").innerHTML = "";
+  } else if (c){
+    const r = RECIPES[c.recipeId];
+    $("objText").textContent = t().order(c.name, c.recipeId);
+    $("objSub").textContent = t().spec[c.recipeId];
+    const sug = state.help ? suggestedStation() : null;
+    const chips = r.items.map(function(id){
+      const done = state.drink && state.drink.added[id];
+      return '<span class="' + (done ? "done" : id === sug ? "next" : "") + '">' +
+        (done ? "✓ " : "") + checklistLabel(c.recipeId, id) + "</span>";
+    });
+    if (r.technique){
+      const tid = r.technique === "shake" ? "shaker" : r.technique;
+      const done = state.drink && state.drink.techniqueDone;
+      chips.push('<span class="' + (done ? "done" : tid === sug ? "next" : "") + '">' +
+        (done ? "✓ " : "") + TECHNIQUES[r.technique][lang] + "</span>");
+    }
+    chips.push('<span class="' + (drinkReady() ? "next" : "") + '">' + (lang === "pt" ? "Servir" : "Serve") + "</span>");
+    $("checklist").innerHTML = chips.join("");
   } else {
-    $("objText").textContent = (state.step + 1) + ". " + t().steps[state.step].obj;
+    $("objText").textContent = t().waiting;
+    $("objSub").textContent = t().hint;
+    $("checklist").innerHTML = "";
   }
-  $("steps").innerHTML = STEP_IDS.map(function(_, i){
-    return '<span class="' + (i < state.step || state.finished ? "done" : i === state.step ? "now" : "") + '"></span>';
+  /* cartões dos clientes com paciência */
+  const seated = state.clients.filter(function(x){ return x.state === "seated" || x.state === "entering"; });
+  $("clients").innerHTML = seated.map(function(x){
+    const pct = Math.max(0, Math.min(100, x.patience / x.maxPatience * 100));
+    const cls = pct < 25 ? "low" : pct < 50 ? "mid" : "";
+    return '<button type="button" class="clientCard' + (x.id === state.currentId ? " sel" : "") +
+      '" data-client="' + x.id + '" aria-label="' + x.name + " · " + RECIPES[x.recipeId].name + " · " + t().patience + '">' +
+      '<div class="nm">' + x.name + "</div>" +
+      '<div class="dr">🍸 ' + RECIPES[x.recipeId].name + "</div>" +
+      '<div class="patience"><i class="' + cls + '" data-patience="' + x.id + '" style="width:' + pct + '%"></i></div></button>';
   }).join("");
+  Array.prototype.forEach.call($("clients").querySelectorAll("[data-client]"), function(btn){
+    btn.addEventListener("click", function(){ selectClient(parseInt(btn.getAttribute("data-client"), 10)); });
+  });
   refreshLabels();
+}
+function updatePatienceBars(){
+  state.clients.forEach(function(x){
+    const bar = document.querySelector('[data-patience="' + x.id + '"]');
+    if (!bar) return;
+    const pct = Math.max(0, Math.min(100, x.patience / x.maxPatience * 100));
+    bar.style.width = pct + "%";
+    bar.className = pct < 25 ? "low" : pct < 50 ? "mid" : "";
+  });
+}
+function selectClient(id){
+  const c = state.clients.find(function(x){ return x.id === id && x.state === "seated"; });
+  if (!c || c.id === state.currentId) return;
+  if (state.drink){ toast(t().locked); playSound("error"); return; }
+  state.currentId = id;
+  playSound("click");
+  refreshUI();
 }
 function setLang(l){
   if (l !== "en" && l !== "pt") return;
@@ -244,6 +536,27 @@ function setLang(l){
 }
 $("langEn").addEventListener("click", function(){ setLang("en"); });
 $("langPt").addEventListener("click", function(){ setLang("pt"); });
+function setMuted(v){
+  muted = !!v;
+  try { localStorage.setItem("tns_proto3d_muted", muted ? "1" : "0"); } catch (e) {}
+  if (muted && audioCtx){ try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+  refreshUI();
+}
+$("soundBtn").addEventListener("click", function(){
+  setMuted(!muted);
+  if (!muted) playSound("click");
+  toast(muted ? t().soundOff : t().soundOn);
+});
+function setHelp(v){
+  state.help = !!v;
+  try { localStorage.setItem("tns_proto3d_help", state.help ? "1" : "0"); } catch (e) {}
+  refreshUI();
+}
+$("helpBtn").addEventListener("click", function(){
+  setHelp(!state.help);
+  playSound("click");
+  toast(state.help ? t().helpOn : t().helpOff);
+});
 
 /* ---------- carregamento do Three.js (CDN fixa + fallbacks) ---------- */
 const THREE_CDNS = [
@@ -268,24 +581,32 @@ function loadThree(i){
 
 /* ---------- cena ---------- */
 let renderer, scene, camera, clock;
-let player, playerParts = {}, drink, drinkParts = {}, spoon, guest, guestParts = {};
-let stationRings = {}, stationLabels = {}, orderLabel = null, arrow;
-const colliders = [];   // {minX,maxX,minZ,maxZ}
+let player, playerParts = {};
+let stationRings = {}, stationLabels = {}, arrow, shakerProp, muddlerProp, spoonProp;
+const colliders = [];
 const keys = {};
 const joyVec = { x: 0, y: 0 };
 let camTarget = null;
-
-function mat(color, opts){ return new THREE.MeshLambertMaterial(Object.assign({ color: color }, opts || {})); }
+const sharedGeo = {};
+function geo(key, make){ if (!sharedGeo[key]) sharedGeo[key] = make(); return sharedGeo[key]; }
+const sharedMat = {};
+function mat(color, opts){
+  if (!opts && sharedMat[color]) return sharedMat[color];
+  const m = new THREE.MeshLambertMaterial(Object.assign({ color: color }, opts || {}));
+  if (!opts) sharedMat[color] = m;
+  return m;
+}
 function box(w, h, d, color, x, y, z, parent){
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  const m = new THREE.Mesh(geo("b" + w + "," + h + "," + d, function(){ return new THREE.BoxGeometry(w, h, d); }), mat(color));
   m.position.set(x, y, z); (parent || scene).add(m); return m;
 }
 function cyl(rt, rb, h, color, x, y, z, parent, seg){
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 18), mat(color));
+  const m = new THREE.Mesh(geo("c" + rt + "," + rb + "," + h + "," + (seg || 16),
+    function(){ return new THREE.CylinderGeometry(rt, rb, h, seg || 16); }), mat(color));
   m.position.set(x, y, z); (parent || scene).add(m); return m;
 }
 function ball(r, color, x, y, z, parent){
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat(color));
+  const m = new THREE.Mesh(geo("s" + r, function(){ return new THREE.SphereGeometry(r, 16, 12); }), mat(color));
   m.position.set(x, y, z); (parent || scene).add(m); return m;
 }
 function addCollider(x, z, w, d){
@@ -300,9 +621,9 @@ function makeLabel(text, scale){
   spr.userData.draw = function(txt){
     const g = c.getContext("2d");
     g.clearRect(0, 0, 512, 128);
-    let fs = 52;
+    let fs = 50;
     g.font = "800 " + fs + "px -apple-system, 'Segoe UI', Roboto, sans-serif";
-    while (g.measureText(txt).width > 440 && fs > 26){
+    while (g.measureText(txt).width > 440 && fs > 24){
       fs -= 4;
       g.font = "800 " + fs + "px -apple-system, 'Segoe UI', Roboto, sans-serif";
     }
@@ -320,69 +641,73 @@ function makeLabel(text, scale){
 }
 function refreshLabels(){
   if (!window.THREE || !scene) return;
-  STEP_IDS.forEach(function(id){
-    if (stationLabels[id]) stationLabels[id].userData.draw(t().labels[id]);
+  const c = currentClient();
+  const relevant = {};
+  if (c){
+    RECIPES[c.recipeId].items.forEach(function(id){ relevant[id] = true; });
+    const tech = RECIPES[c.recipeId].technique;
+    if (tech) relevant[tech === "shake" ? "shaker" : tech] = true;
+  }
+  Object.keys(stationLabels).forEach(function(id){
+    stationLabels[id].userData.draw(itemLabel(id));
+    stationLabels[id].material.opacity = (!c || relevant[id]) ? 1 : 0.32;
   });
-  if (orderLabel) orderLabel.userData.draw("🍸 " + t().order);
+  state.clients.forEach(function(x){
+    if (x.label) x.label.userData.draw("🍸 " + RECIPES[x.recipeId].name);
+  });
 }
-
 function bottle(x, y, z, color, h, parent){
   const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g);
-  cyl(0.09, 0.1, h || 0.42, color, 0, (h || 0.42) / 2, 0, g, 14);
-  cyl(0.03, 0.055, 0.16, color, 0, (h || 0.42) + 0.07, 0, g, 10);
-  cyl(0.035, 0.035, 0.05, 0xd9b36a, 0, (h || 0.42) + 0.17, 0, g, 10);
-  box(0.13, 0.16, 0.02, 0xf5ead9, 0, 0.2, 0.095, g);
+  cyl(0.085, 0.095, h || 0.42, color, 0, (h || 0.42) / 2, 0, g, 12);
+  cyl(0.028, 0.05, 0.15, color, 0, (h || 0.42) + 0.06, 0, g, 10);
+  cyl(0.033, 0.033, 0.05, 0xd9b36a, 0, (h || 0.42) + 0.16, 0, g, 10);
+  box(0.12, 0.15, 0.02, 0xf5ead9, 0, 0.19, 0.09, g);
   return g;
 }
 
 function buildBar(){
-  /* chão e paredes */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 9.4), mat(0x4a3226));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  for (let i = -5; i <= 5; i++) box(0.06, 0.012, 9.4, 0x3c281d, i * 1.15, 0.006, 0); /* tábuas */
-  box(12.4, 3.6, 0.2, 0x2e1f3d, 0, 1.8, -4.6);                 /* parede fundo */
+  for (let i = -5; i <= 5; i++) box(0.06, 0.012, 9.4, 0x3c281d, i * 1.15, 0.006, 0);
+  box(12.4, 3.6, 0.2, 0x2e1f3d, 0, 1.8, -4.6);
   box(0.2, 3.6, 9.4, 0x352447, -6.2, 1.8, 0);
   box(0.2, 3.6, 9.4, 0x352447, 6.2, 1.8, 0);
   box(12.4, 0.5, 0.22, 0x1f1429, 0, 3.35, -4.58);
-  /* janela noturna à esquerda */
   box(0.06, 1.5, 2.2, 0x14263f, -6.08, 2.0, 1.6);
   ball(0.16, 0xf7ead0, -6.02, 2.45, 1.05);
-  /* letreiro neon */
+  /* porta de entrada (clientes) */
+  box(0.08, 2.3, 1.1, 0x1f1429, 6.08, 1.15, 0.9);
+  box(0.1, 2.42, 1.24, 0xd9b36a, 6.1, 1.21, 0.9).material = mat(0x6e4a2f);
   const neon = makeLabel("THE NIGHT SHIFT", 1.7);
   neon.position.set(0, 3.15, -4.42); scene.add(neon);
 
-  /* prateleiras com garrafas coloridas */
   const shelfColors = [0x7fb069,0xc0392b,0xe67e22,0x2980b9,0x8e44ad,0xd4ac0d,0x16a085,0xb03a2e,0x2e86c1,0xca6f1e,0x229954,0x884ea0];
-  [1.85, 2.45].forEach(function(y, row){
+  [1.95, 2.52].forEach(function(y, row){
     box(7.6, 0.08, 0.42, 0x5d4030, 0, y, -4.28);
     for (let i = 0; i < 12; i++){
       const x = -3.45 + i * 0.63 + (row ? 0.18 : 0);
-      bottle(x, y + 0.04, -4.28, shelfColors[(i + row * 5) % shelfColors.length], 0.36 + ((i * 7 + row * 3) % 3) * 0.06);
+      bottle(x, y + 0.04, -4.28, shelfColors[(i + row * 5) % shelfColors.length], 0.34 + ((i * 7 + row * 3) % 3) * 0.05);
     }
   });
 
-  /* bancada de trás (back bar) */
   box(7.6, 0.95, 0.65, 0x3a2745, 0, 0.475, -4.05);
   box(7.8, 0.09, 0.8, 0x6e4a2f, 0, 0.99, -4.05);
   addCollider(0, -4.05, 7.8, 0.85);
 
-  /* balcão principal */
   box(7.2, 1.05, 0.85, 0x4a2f52, 0, 0.525, -1.2);
   box(7.5, 0.1, 1.05, 0x7a5233, 0, 1.1, -1.2);
-  box(7.5, 0.06, 0.08, 0xd9b36a, 0, 0.98, -0.72);           /* filete dourado */
+  box(7.5, 0.06, 0.08, 0xd9b36a, 0, 0.98, -0.72);
   addCollider(0, -1.2, 7.5, 1.1);
 
-  /* bancos do balcão */
-  [-2.4, -1.2, 0, 1.2, 2.4].forEach(function(x){
+  SEAT_X.concat([-3.2, 3.2]).forEach(function(x){
     cyl(0.3, 0.3, 0.09, 0x8e3b46, x, 0.78, -0.15);
     cyl(0.05, 0.05, 0.74, 0x2b2b33, x, 0.37, -0.15);
     cyl(0.24, 0.26, 0.05, 0x2b2b33, x, 0.03, -0.15);
   });
 
-  /* mesas e cadeiras do salão */
-  [[-3.9, 2.2], [0.2, 2.9], [4.0, 2.1]].forEach(function(p){
+  [[-3.9, 2.4], [0.2, 3.0], [4.0, 2.3]].forEach(function(p){
     const x = p[0], z = p[1];
-    cyl(0.62, 0.62, 0.07, 0x6e4a2f, x, 0.76, z, scene, 22);
+    cyl(0.62, 0.62, 0.07, 0x6e4a2f, x, 0.76, z, scene, 20);
     cyl(0.06, 0.06, 0.73, 0x2b2b33, x, 0.37, z);
     cyl(0.34, 0.38, 0.05, 0x2b2b33, x, 0.03, z);
     addCollider(x, z, 1.25, 1.25);
@@ -393,59 +718,86 @@ function buildBar(){
       box(0.4, 0.45, 0.4, 0x3a2c4a, cx, 0.22, cz);
       addCollider(cx, cz, 0.5, 0.5);
     });
-    /* vela na mesa */
     cyl(0.045, 0.055, 0.12, 0xf5ead9, x, 0.86, z);
     ball(0.035, 0xffc46b, x, 0.96, z);
   });
 
-  /* candeeiros pendentes quentes */
   [-2.4, 0, 2.4].forEach(function(x){
     cyl(0.02, 0.02, 0.55, 0x1c1426, x, 3.32, -1.2);
-    cyl(0.07, 0.22, 0.22, 0xb87333, x, 3.0, -1.2, scene, 18);
+    cyl(0.07, 0.22, 0.22, 0xb87333, x, 3.0, -1.2, scene, 16);
     ball(0.07, 0xffd9a0, x, 2.9, -1.2);
-    const pl = new THREE.PointLight(0xffb36b, 0.85, 7.5);
+    const pl = new THREE.PointLight(0xffb36b, 0.8, 7.5);
     pl.position.set(x, 2.75, -1.2); scene.add(pl);
   });
-  const salon = new THREE.PointLight(0xff9e5e, 0.55, 10);
+  const salon = new THREE.PointLight(0xff9e5e, 0.5, 10);
   salon.position.set(0, 2.8, 2.6); scene.add(salon);
 }
 
 function buildStations(){
-  const topY = 1.04; /* topo da bancada de trás */
-  /* copos rocks empilhados */
-  [[-2.85, -4.15], [-2.6, -4.0], [-2.72, -4.22]].forEach(function(p){
-    const g = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.16, 16, 1, true),
-      new THREE.MeshLambertMaterial({ color: 0xcfe8ef, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
-    g.position.set(p[0], topY + 0.08, p[1]); scene.add(g);
+  const backY = 1.04, counterY = 1.15;
+  const glassMat = new THREE.MeshLambertMaterial({ color: 0xcfe8ef, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+  /* copos variados */
+  [[-3.55, -4.15, 0.11, 0.16], [-3.4, -3.98, 0.09, 0.2], [-3.25, -4.18, 0.1, 0.13]].forEach(function(p){
+    const g = new THREE.Mesh(new THREE.CylinderGeometry(p[2], p[2] * 0.82, p[3], 14, 1, true), glassMat);
+    g.position.set(p[0], backY + p[3] / 2, p[1]); scene.add(g);
   });
-  /* balde de gelo */
-  cyl(0.24, 0.19, 0.3, 0x9fb4c0, -1.8, topY + 0.15, -4.05, scene, 18);
-  ball(0.17, 0xeaf6fb, -1.8, topY + 0.3, -4.05).scale.y = 0.55;
-  /* garrafas das estações */
-  bottle(-0.9, topY, -4.05, 0x9fd8c9, 0.46);
-  bottle( 0.0, topY, -4.05, 0xd42a20, 0.46);
-  bottle( 0.9, topY, -4.05, 0x6e1423, 0.46);
-  /* tábua de mexer no balcão + colher de bar pousada */
-  box(0.7, 0.04, 0.5, 0x2b2b33, 2.4, 1.17, -1.25);
-  /* laranja decorativa junto ao cliente */
-  ball(0.11, 0xf39c12, 1.75, 1.26, -1.05);
+  /* gelo */
+  cyl(0.23, 0.18, 0.3, 0x9fb4c0, -2.72, backY + 0.15, -4.05, scene, 16);
+  ball(0.16, 0xeaf6fb, -2.72, backY + 0.3, -4.05).scale.y = 0.55;
+  /* garrafas da bancada de trás */
+  const bottleColors = { gin:0x9fd8c9, campari:0xd42a20, vermouth:0x6e1423, tequila:0xf3e5c0,
+    triplesec:0xe67e22, rum:0xeaf6fb, prosecco:0x2e5d3a, aperol:0xf07d28, soda:0x7ec8e3 };
+  Object.keys(bottleColors).forEach(function(id){
+    bottle(STATION_POS[id].x, backY, -4.05, bottleColors[id], id === "prosecco" ? 0.52 : 0.44);
+  });
+  /* balcão: fruta, hortelã, açúcar, sal */
+  cyl(0.2, 0.14, 0.09, 0x54406b, -3.2, counterY + 0.045, -1.2, scene, 16);
+  [[-3.28, -1.26], [-3.12, -1.14], [-3.2, -1.2]].forEach(function(p, i){
+    ball(0.075, 0x8fd14f, p[0], counterY + 0.13 + (i === 2 ? 0.07 : 0), p[1]);
+  });
+  cyl(0.13, 0.1, 0.16, 0xb87333, -2.4, counterY + 0.08, -1.2, scene, 14);
+  [[-2.48, -1.26], [-2.32, -1.14], [-2.4, -1.2], [-2.44, -1.1]].forEach(function(p){
+    const leaf = ball(0.07, 0x2e8e4f, p[0], counterY + 0.22, p[1]);
+    leaf.scale.set(1, 0.6, 1);
+  });
+  cyl(0.14, 0.11, 0.1, 0xf5ead9, -1.6, counterY + 0.05, -1.2, scene, 14);
+  ball(0.11, 0xffffff, -1.6, counterY + 0.1, -1.2).scale.y = 0.45;
+  cyl(0.16, 0.13, 0.05, 0x9fb4c0, -0.8, counterY + 0.025, -1.2, scene, 16);
+  ball(0.13, 0xffffff, -0.8, counterY + 0.05, -1.2).scale.y = 0.3;
+  /* estações de técnica no balcão */
+  box(0.62, 0.04, 0.46, 0x2b2b33, 1.6, counterY + 0.02, -1.2);
+  spoonProp = new THREE.Group(); spoonProp.position.set(1.6, counterY + 0.06, -1.2); scene.add(spoonProp);
+  const spoonStick = cyl(0.012, 0.012, 0.4, 0xc0c8ce, 0, 0, 0, spoonProp, 8);
+  spoonStick.rotation.z = Math.PI / 2;
+  ball(0.035, 0xc0c8ce, 0.22, 0, 0, spoonProp);
+  box(0.62, 0.04, 0.46, 0x2b2b33, 2.4, counterY + 0.02, -1.2);
+  shakerProp = new THREE.Group(); shakerProp.position.set(2.4, counterY + 0.04, -1.2); scene.add(shakerProp);
+  cyl(0.09, 0.11, 0.26, 0xc0c8ce, 0, 0.13, 0, shakerProp, 16);
+  cyl(0.055, 0.085, 0.1, 0xaab4bc, 0, 0.3, 0, shakerProp, 14);
+  cyl(0.035, 0.035, 0.05, 0x8e9aa4, 0, 0.37, 0, shakerProp, 12);
+  box(0.62, 0.04, 0.46, 0x6e4a2f, 3.2, counterY + 0.02, -1.2);
+  muddlerProp = new THREE.Group(); muddlerProp.position.set(3.2, counterY + 0.04, -1.2); scene.add(muddlerProp);
+  cyl(0.045, 0.055, 0.1, 0x8a5a3b, 0, 0.05, 0, muddlerProp, 12);
+  cyl(0.028, 0.04, 0.2, 0xa06a42, 0, 0.19, 0, muddlerProp, 12);
+  ball(0.11, 0xf39c12, 0.62, counterY + 0.11, -1.05);
+  ball(0.11, 0xf39c12, -0.35, counterY + 0.11, -1.32);
 
-  STEP_IDS.forEach(function(id){
+  Object.keys(STATION_POS).forEach(function(id){
     const p = STATION_POS[id];
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.46, 32),
+    const ring = new THREE.Mesh(geo("ring", function(){ return new THREE.RingGeometry(0.3, 0.42, 28); }),
       new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(p.x, 0.03, p.z);
+    ring.visible = false;
     scene.add(ring);
     stationRings[id] = ring;
-    const lbl = makeLabel(t().labels[id], 0.82);
-    lbl.position.set(p.x, id === "serve" ? 2.35 : 1.78, id === "serve" ? -0.15 : -4.0);
-    if (id === "stir") lbl.position.set(2.4, 1.85, -1.25);
+    const front = p.z > -3;
+    const lbl = makeLabel(itemLabel(id), 0.6);
+    lbl.position.set(p.x, front ? 1.68 : 1.74, front ? -1.2 : -4.02);
     scene.add(lbl);
     stationLabels[id] = lbl;
   });
-  /* seta guia */
-  arrow = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 14), mat(0xffb347));
+  arrow = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 12), mat(0xffb347));
   arrow.rotation.x = Math.PI;
   scene.add(arrow);
 }
@@ -453,10 +805,12 @@ function buildStations(){
 function buildPerson(opts){
   const g = new THREE.Group();
   const skin = opts.skin, shirt = opts.shirt, pants = opts.pants, hair = opts.hair;
-  const legL = box(0.17, 0.62, 0.2, pants, -0.13, 0.31, 0, g);
-  const legR = box(0.17, 0.62, 0.2, pants, 0.13, 0.31, 0, g);
-  box(0.19, 0.09, 0.3, 0x241a2e, -0.13, 0.045, 0.04, g);
-  box(0.19, 0.09, 0.3, 0x241a2e, 0.13, 0.045, 0.04, g);
+  const legL = new THREE.Group(); legL.position.set(-0.13, 0.62, 0); g.add(legL);
+  box(0.17, 0.62, 0.2, pants, 0, -0.31, 0, legL);
+  box(0.19, 0.09, 0.3, 0x241a2e, 0, -0.58, 0.04, legL);
+  const legR = new THREE.Group(); legR.position.set(0.13, 0.62, 0); g.add(legR);
+  box(0.17, 0.62, 0.2, pants, 0, -0.31, 0, legR);
+  box(0.19, 0.09, 0.3, 0x241a2e, 0, -0.58, 0.04, legR);
   const torso = box(0.52, 0.66, 0.3, shirt, 0, 0.95, 0, g);
   if (opts.apron) box(0.46, 0.62, 0.05, 0x2e2a33, 0, 0.88, 0.16, g);
   if (opts.bowtie) box(0.16, 0.08, 0.05, 0xc0392b, 0, 1.24, 0.16, g);
@@ -471,124 +825,455 @@ function buildPerson(opts){
   hairMesh.scale.set(1, 0.82, 1);
   ball(0.035, 0x241a2e, -0.09, 1.58, 0.215, g);
   ball(0.035, 0x241a2e, 0.09, 1.58, 0.215, g);
+  if (opts.scale) g.scale.setScalar(opts.scale);
   return { group: g, armL: armL, armR: armR, legL: legL, legR: legR, torso: torso };
 }
 
-function buildDrink(){
-  drink = new THREE.Group();
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.105, 0.2, 18, 1, true),
-    new THREE.MeshLambertMaterial({ color: 0xd6eef5, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
-  glass.position.y = 0.1; drink.add(glass);
-  cyl(0.105, 0.105, 0.025, 0xd6eef5, 0, 0.013, 0, drink, 18);
-  drinkParts.ice = new THREE.Group(); drink.add(drinkParts.ice);
-  [[-0.045, 0.07, 0.02], [0.05, 0.1, -0.03], [0, 0.14, 0.045]].forEach(function(p){
-    const cube = box(0.085, 0.085, 0.085, 0xeaf6fb, p[0], p[1], p[2], drinkParts.ice);
+/* ---------- copo / bebida por receita ---------- */
+function buildDrinkVisual(recipeId){
+  const r = RECIPES[recipeId];
+  const g = new THREE.Group();
+  const glassMat = new THREE.MeshLambertMaterial({ color: 0xd6eef5, transparent: true, opacity: 0.38, side: THREE.DoubleSide });
+  const parts = { group: g };
+  let rimY = 0.2, liquidR = 0.105, liquidBase = 0.03, liquidMax = 0.14;
+  if (r.glass === "rocks"){
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.105, 0.2, 16, 1, true), glassMat);
+    m.position.y = 0.1; g.add(m);
+    cyl(0.105, 0.105, 0.025, 0xd6eef5, 0, 0.013, 0, g, 16).material = glassMat;
+  } else if (r.glass === "highball"){
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.34, 16, 1, true), glassMat);
+    m.position.y = 0.17; g.add(m);
+    cyl(0.085, 0.085, 0.025, 0xd6eef5, 0, 0.013, 0, g, 16).material = glassMat;
+    rimY = 0.34; liquidR = 0.082; liquidMax = 0.26;
+  } else { /* coupe / wine: pé + taça */
+    cyl(0.085, 0.095, 0.02, 0xd6eef5, 0, 0.01, 0, g, 16).material = glassMat;
+    cyl(0.014, 0.014, 0.13, 0xd6eef5, 0, 0.085, 0, g, 10).material = glassMat;
+    const bowlR = r.glass === "wine" ? 0.135 : 0.145;
+    const bowlH = r.glass === "wine" ? 0.19 : 0.1;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(bowlR, 0.045, bowlH, 18, 1, true), glassMat);
+    m.position.y = 0.15 + bowlH / 2; g.add(m);
+    rimY = 0.15 + bowlH; liquidR = bowlR * 0.88; liquidBase = 0.17; liquidMax = bowlH * 0.78;
+  }
+  parts.liquid = new THREE.Mesh(new THREE.CylinderGeometry(liquidR, liquidR * 0.85, 1, 16),
+    new THREE.MeshLambertMaterial({ color: r.color, transparent: true, opacity: 0.92 }));
+  parts.liquid.visible = false;
+  g.add(parts.liquid);
+  parts.liquidBase = liquidBase; parts.liquidMax = liquidMax; parts.rimY = rimY;
+  /* gelo */
+  parts.ice = new THREE.Group(); parts.ice.visible = false; g.add(parts.ice);
+  [[-0.04, 0.02], [0.045, -0.03], [0, 0.045]].forEach(function(p, i){
+    const cube = box(0.075, 0.075, 0.075, 0xeaf6fb, p[0], liquidBase + 0.05 + i * 0.045, p[1], parts.ice);
     cube.rotation.set(0.4, 0.6, 0.2);
     cube.material = new THREE.MeshLambertMaterial({ color: 0xeaf6fb, transparent: true, opacity: 0.85 });
   });
-  drinkParts.liquid = cyl(0.115, 0.1, 1, 0xf3e5c0, 0, 0, 0, drink, 18);
-  drinkParts.liquid.material = new THREE.MeshLambertMaterial({ color: 0xf3e5c0, transparent: true, opacity: 0.9 });
-  drinkParts.orange = cyl(0.09, 0.09, 0.025, 0xf39c12, 0.1, 0.2, 0, drink, 18);
-  drinkParts.orange.rotation.z = 0.5;
-  spoon = new THREE.Group();
-  cyl(0.012, 0.012, 0.42, 0xc0c8ce, 0, 0.21, 0, spoon, 8);
-  ball(0.035, 0xc0c8ce, 0, 0.44, 0, spoon);
-  spoon.position.set(0.05, 0.05, 0); spoon.rotation.z = -0.35;
-  drink.add(spoon);
-  drink.visible = false;
-  scene.add(drink);
-  resetDrinkVisual();
+  /* bordo de sal (Margarita) */
+  parts.salt = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.016, 8, 24), mat(0xffffff));
+  parts.salt.rotation.x = Math.PI / 2; parts.salt.position.y = rimY; parts.salt.visible = false;
+  g.add(parts.salt);
+  /* hortelã dentro (Mojito) */
+  parts.mintIn = new THREE.Group(); parts.mintIn.visible = false; g.add(parts.mintIn);
+  [[-0.04, 0.02], [0.04, -0.02], [0, 0.05]].forEach(function(p){
+    const leaf = ball(0.045, 0x2e8e4f, p[0], liquidBase + 0.06, p[1], parts.mintIn);
+    leaf.scale.set(1, 0.55, 1);
+  });
+  /* guarnições */
+  parts.garnish = new THREE.Group(); parts.garnish.visible = false; g.add(parts.garnish);
+  if (r.garnish === "orange"){
+    const slice = cyl(0.085, 0.085, 0.025, 0xf39c12, liquidR * 0.95, rimY + 0.01, 0, parts.garnish, 16);
+    slice.rotation.z = 0.5;
+    cyl(0.06, 0.06, 0.028, 0xf7b733, liquidR * 0.95, rimY + 0.01, 0, parts.garnish, 16).rotation.z = 0.5;
+  } else if (r.garnish === "lime"){
+    const wedge = cyl(0.07, 0.07, 0.03, 0x8fd14f, liquidR * 0.95, rimY + 0.01, 0, parts.garnish, 14);
+    wedge.rotation.z = 0.6;
+  } else if (r.garnish === "mint"){
+    [[0, 0], [0.05, 0.03], [-0.04, 0.04]].forEach(function(p){
+      const leaf = ball(0.055, 0x35a852, liquidR * 0.7 + p[0], rimY + 0.05, p[1], parts.garnish);
+      leaf.scale.set(1, 0.6, 1);
+    });
+    const straw = cyl(0.012, 0.012, 0.3, 0xc0392b, -liquidR * 0.5, rimY + 0.06, 0, parts.garnish, 8);
+    straw.rotation.z = 0.28;
+  }
+  /* colher de bar (durante o mexer) */
+  parts.spoon = new THREE.Group(); parts.spoon.visible = false; g.add(parts.spoon);
+  cyl(0.011, 0.011, 0.4, 0xc0c8ce, 0, 0.2, 0, parts.spoon, 8);
+  ball(0.032, 0xc0c8ce, 0, 0.42, 0, parts.spoon);
+  parts.spoon.position.set(0.04, liquidBase, 0);
+  parts.spoon.rotation.z = -0.32;
+  /* pilão (durante a maceração) */
+  parts.muddler = new THREE.Group(); parts.muddler.visible = false; g.add(parts.muddler);
+  cyl(0.04, 0.05, 0.09, 0x8a5a3b, 0, 0.045, 0, parts.muddler, 12);
+  cyl(0.026, 0.038, 0.18, 0xa06a42, 0, 0.17, 0, parts.muddler, 12);
+  parts.muddler.position.set(0.02, liquidBase + 0.02, 0);
+  parts.muddler.rotation.z = -0.18;
+  scene.add(g);
+  return parts;
 }
-function resetDrinkVisual(){
-  drinkParts.ice.visible = false;
-  drinkParts.liquid.visible = false;
-  drinkParts.liquid.scale.y = 0.001;
-  drinkParts.orange.visible = false;
-  spoon.visible = false;
-}
-function setLiquid(level, color){
-  const h = 0.045 + level * 0.045; /* cada parte sobe o nível */
-  drinkParts.liquid.visible = true;
-  drinkParts.liquid.scale.y = h;
-  drinkParts.liquid.position.y = 0.03 + h / 2;
-  drinkParts.liquid.material.color.setHex(color);
+function updateDrinkVisual(){
+  const d = state.drink;
+  if (!d || !d.visual) return;
+  const r = RECIPES[d.recipeId], v = d.visual;
+  const liquidItems = r.items.filter(function(id){ return id !== "glass" && id !== "salt" && id !== "mint" && id !== "ice" && id !== "sugar"; });
+  const poured = liquidItems.filter(function(id){ return d.added[id]; }).length;
+  const frac = liquidItems.length ? poured / liquidItems.length : 0;
+  if (frac > 0){
+    const h = Math.max(0.02, v.liquidMax * (0.25 + 0.75 * frac));
+    v.liquid.visible = true;
+    v.liquid.scale.y = h;
+    v.liquid.position.y = v.liquidBase + h / 2;
+    /* cor aproxima-se da final à medida que os ingredientes entram */
+    const pale = new THREE.Color(0xf3e5c0), full = new THREE.Color(r.color);
+    v.liquid.material.color.copy(pale).lerp(full, 0.35 + 0.65 * frac);
+  } else v.liquid.visible = false;
+  /* Margarita coada: sem gelo no copo final */
+  v.ice.visible = !!d.added.ice && !(d.recipeId === "margarita" && d.techniqueDone);
+  v.salt.visible = !!d.added.salt;
+  v.mintIn.visible = !!d.added.mint;
+  v.garnish.visible = drinkReady();
 }
 
-/* ---------- fluxo do Negroni ---------- */
-function currentStepId(){ return STEP_IDS[state.step]; }
+/* ---------- clientes ---------- */
+function freeSeat(){
+  for (let i = 0; i < SEAT_X.length; i++){
+    if (!state.clients.some(function(c){ return c.seat === i && c.state !== "done"; })) return i;
+  }
+  return -1;
+}
+function spawnClient(){
+  if (state.spawned >= state.queue.length) return null;
+  const seat = freeSeat();
+  if (seat < 0) return null;
+  const recipeId = state.queue[state.spawned];
+  const idx = state.spawned;
+  state.spawned++;
+  const look = GUEST_LOOKS[idx % GUEST_LOOKS.length];
+  const person = buildPerson(look);
+  person.group.position.set(5.55, 0, 0.9);
+  person.group.rotation.y = -Math.PI / 2;
+  scene.add(person.group);
+  const label = makeLabel("🍸 " + RECIPES[recipeId].name, 0.85);
+  label.visible = false;
+  scene.add(label);
+  const maxPatience = 95 + (idx % 3) * 12;
+  const client = {
+    id: nextClientId++, name: GUEST_NAMES[idx % GUEST_NAMES.length],
+    recipeId: recipeId, seat: seat, state: "entering",
+    patience: maxPatience, maxPatience: maxPatience,
+    person: person, label: label, walkPhase: Math.random() * 6,
+    waypoints: [{ x: SEAT_X[seat], z: 0.75 }, { x: SEAT_X[seat], z: -0.15 }],
+    leaveTimer: null, celebrate: false, servedDrink: null, score: null, tip: null
+  };
+  state.clients.push(client);
+  refreshUI();
+  return client;
+}
+function removeClient(c){
+  scene.remove(c.person.group);
+  scene.remove(c.label);
+  if (c.servedDrink) scene.remove(c.servedDrink.group);
+  c.state = "done";
+  state.clients = state.clients.filter(function(x){ return x !== c; });
+}
+function clientLeaves(c, happy){
+  if (state.drink && state.drink.clientId === c.id) discardDrink();
+  c.state = "leaving";
+  c.celebrate = !!happy;
+  c.label.visible = false;
+  c.person.legL.rotation.x = 0; c.person.legR.rotation.x = 0;
+  c.waypoints = [{ x: SEAT_X[c.seat], z: 0.75 }, { x: 5.55, z: 0.9 }];
+  if (state.currentId === c.id){
+    state.currentId = null;
+    pickNextCurrent();
+  }
+  refreshUI();
+}
+function pickNextCurrent(){
+  if (state.currentId && currentClient()) return;
+  const next = state.clients.find(function(c){ return c.state === "seated"; });
+  state.currentId = next ? next.id : null;
+}
+function updateClients(dt, time){
+  let changed = false;
+  state.clients.slice().forEach(function(c){
+    const g = c.person.group;
+    if (c.state === "entering" || c.state === "leaving"){
+      const target = c.waypoints[0];
+      if (!target){
+        if (c.state === "entering"){
+          c.state = "seated";
+          g.position.set(SEAT_X[c.seat], 0.32, -0.15);
+          g.rotation.y = Math.PI;
+          c.person.legL.rotation.x = -1.25; c.person.legR.rotation.x = -1.25;
+          c.person.armL.rotation.x = -0.7; c.person.armR.rotation.x = -0.7;
+          c.label.visible = true;
+          playSound("bell");
+          toast(t().arrived(c.name, c.recipeId));
+          pickNextCurrent();
+          changed = true;
+        } else {
+          removeClient(c);
+          changed = true;
+        }
+        return;
+      }
+      const dx = target.x - g.position.x, dz = target.z - g.position.z;
+      const dist = Math.hypot(dx, dz);
+      const step = 2.05 * dt;
+      if (dist <= step){
+        g.position.x = target.x; g.position.z = target.z;
+        c.waypoints.shift();
+      } else {
+        g.position.x += dx / dist * step;
+        g.position.z += dz / dist * step;
+        g.rotation.y = Math.atan2(dx, dz);
+      }
+      g.position.y = Math.abs(Math.sin(c.walkPhase)) * 0.04;
+      c.walkPhase += dt * 9;
+      const swing = Math.sin(c.walkPhase) * 0.5;
+      c.person.armL.rotation.x = swing;
+      c.person.armR.rotation.x = c.celebrate ? -2.4 + Math.sin(time * 6) * 0.3 : -swing;
+      c.person.legL.rotation.x = swing;
+      c.person.legR.rotation.x = -swing;
+      if (c.servedDrink){
+        c.servedDrink.group.position.set(g.position.x + Math.sin(g.rotation.y) * 0.42, 0.95, g.position.z + Math.cos(g.rotation.y) * 0.42);
+      }
+    } else if (c.state === "seated" || c.state === "served"){
+      g.position.y = 0.32 + Math.sin(time * 1.6 + c.id) * 0.015;
+      c.label.position.set(SEAT_X[c.seat], 2.72, -0.15);
+      if (c.leaveTimer !== null){
+        c.leaveTimer -= dt;
+        c.person.armR.rotation.x = -2.4 + Math.sin(time * 6) * 0.3;
+        if (c.leaveTimer <= 0) clientLeaves(c, true);
+      } else if (!state.finished){
+        c.patience -= dt;
+        if (c.patience <= 0){
+          c.patience = 0;
+          state.missed++; state.resolved++;
+          playSound("error"); vibrate(70);
+          toast(t().leftAngry(c.name));
+          if (state.drink && state.drink.clientId === c.id) discardDrink();
+          clientLeaves(c, false);
+          checkShiftEnd();
+          changed = true;
+        }
+      }
+    }
+  });
+  if (changed) refreshUI();
+  /* spawns: manter o balcão vivo */
+  if (!state.finished && state.spawned < state.queue.length){
+    const active = state.clients.filter(function(c){ return c.state !== "done"; }).length;
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0 && active < SEAT_X.length){
+      if (spawnClient()) state.spawnTimer = active < 1 ? 2.5 : 9;
+      else state.spawnTimer = 2;
+    }
+  }
+}
+function discardDrink(){
+  if (state.drink && state.drink.visual) scene.remove(state.drink.visual.group);
+  state.drink = null;
+  state.techProgress = 0; state.techHolding = false;
+}
+
+/* ---------- lógica de preparação (guia flexível) ---------- */
+function penalize(points){
+  state.mistakes++;
+  if (state.drink) state.drink.mistakes++;
+  playSound("error"); vibrate(45);
+}
+function isTechniqueStation(id){ return id === "stir" || id === "shaker" || id === "muddle"; }
+function stationTechnique(id){ return id === "shaker" ? "shake" : id; }
+
 function doAction(){
   if (state.finished || !state.ready) return;
+  ensureAudio();
   if (!state.startedAt) state.startedAt = performance.now();
   const near = state.nearStation;
   if (!near) return;
-  if (near !== currentStepId()){
-    state.mistakes++;
-    toast(t().notYet(t().steps[state.step].obj));
-    if (navigator.vibrate) navigator.vibrate(40);
+  const c = currentClient();
+  if (near.indexOf("serve") === 0){
+    serveAt(parseInt(near.slice(5), 10));
     return;
   }
-  completeStep();
-}
-function completeStep(){
-  const id = currentStepId();
-  if (id === "glass"){ drink.visible = true; }
-  if (id === "ice"){ drinkParts.ice.visible = true; }
-  if (id === "gin"){ setLiquid(1, 0xf3e5c0); }
-  if (id === "campari"){ setLiquid(2, 0xd94f30); }
-  if (id === "vermouth"){ setLiquid(3, 0xa8232a); }
-  if (id === "stir"){ spoon.visible = false; drinkParts.orange.visible = true; }
-  toast(t().steps[state.step].done);
-  if (navigator.vibrate) navigator.vibrate(25);
-  state.step++;
-  if (id === "serve") finishShift();
+  if (!c) return;
+  const r = RECIPES[c.recipeId];
+  if (isTechniqueStation(near)){
+    techniqueTap(near);
+    return;
+  }
+  /* ingrediente / copo */
+  if (near === "glass"){
+    if (state.drink){ toast(t().duplicate(itemLabel("glass"))); penalize(2); refreshUI(); return; }
+    state.drink = { clientId: c.id, recipeId: c.recipeId, added: { glass: true },
+      techniqueDone: false, mistakes: 0, visual: buildDrinkVisual(c.recipeId) };
+    state.techProgress = 0;
+    playSound("click"); vibrate(20);
+    toast(t().glassInHand(glassLabel(r)));
+    updateDrinkVisual(); refreshUI();
+    return;
+  }
+  if (!state.drink){
+    toast(t().glassFirst); penalize(3); refreshUI(); return;
+  }
+  if (r.items.indexOf(near) < 0){
+    toast(t().wrongItem(itemLabel(near), c.recipeId)); penalize(3); refreshUI(); return;
+  }
+  if (state.drink.added[near]){
+    toast(t().duplicate(itemLabel(near))); penalize(2); refreshUI(); return;
+  }
+  state.drink.added[near] = true;
+  if (near === "ice") playSound("ice");
+  else if (["gin","campari","vermouth","tequila","triplesec","rum","prosecco","aperol","soda"].indexOf(near) >= 0) playSound("pour");
+  else playSound("add");
+  vibrate(18);
+  updateDrinkVisual();
+  if (drinkReady()){
+    toast(t().ready(c.recipeId, c.name)); playSound("ding");
+  } else {
+    toast(t().added(itemLabel(near)));
+  }
   refreshUI();
 }
-function finishShift(){
-  state.finished = true;
-  const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
-  let score = 100 - state.mistakes * 5;
-  if (secs > 90) score -= 5;
-  if (secs > 150) score -= 5;
+function techniquePrereqMet(tech){
+  const d = state.drink, c = currentClient();
+  if (!d || !c) return false;
+  if (tech === "muddle") return !!(d.added.mint && d.added.lime && d.added.sugar);
+  const r = RECIPES[c.recipeId];
+  return r.items.every(function(id){ return d.added[id]; });
+}
+function techniqueTap(stationId){
+  const c = currentClient();
+  if (!c) return;
+  const r = RECIPES[c.recipeId];
+  const tech = stationTechnique(stationId);
+  if (!state.drink){ toast(t().glassFirst); penalize(3); refreshUI(); return; }
+  if (!r.technique){ toast(t().noTechnique); penalize(5); refreshUI(); return; }
+  if (r.technique !== tech){
+    toast(t().wrongTechnique(TECHNIQUES[tech][lang], TECHNIQUES[r.technique][lang]));
+    penalize(5); refreshUI(); return;
+  }
+  if (state.drink.techniqueDone){ toast(t().duplicate(TECHNIQUES[tech][lang])); penalize(2); refreshUI(); return; }
+  if (!techniquePrereqMet(tech)){
+    toast(tech === "muddle" ? t().muddleTooSoon : t().techTooSoon);
+    penalize(2); refreshUI(); return;
+  }
+  /* toque conta um bocadinho; manter premido é o gesto principal */
+  advanceTechnique(0.1);
+}
+function advanceTechnique(amount){
+  const c = currentClient();
+  if (!c || !state.drink) return;
+  const tech = RECIPES[c.recipeId].technique;
+  if (!tech || state.drink.techniqueDone) return;
+  state.techProgress = Math.min(1, state.techProgress + amount);
+  if (tech === "shake") playSound("shake");
+  else if (tech === "stir") playSound("stir");
+  else playSound("muddle");
+  if (state.techProgress >= 1){
+    state.drink.techniqueDone = true;
+    state.techHolding = false;
+    updateDrinkVisual();
+    playSound("ding"); vibrate(35);
+    if (drinkReady()) toast(t().ready(c.recipeId, c.name));
+    else toast(t().techniqueDone[tech]);
+    refreshUI();
+  }
+}
+function serveAt(seat){
+  const c = currentClient();
+  const guest = state.clients.find(function(x){ return x.seat === seat && x.state === "seated"; });
+  if (!state.drink || !c){
+    if (guest) toast(t().notReady(missingItems().map(function(id){
+      return id === "glass" ? glassLabel(RECIPES[guest.recipeId]) : itemLabel(id);
+    }).join(", ")));
+    return;
+  }
+  if (!guest || guest.id !== c.id){
+    toast(t().wrongGuest(c.name)); penalize(2); refreshUI(); return;
+  }
+  if (!drinkReady()){
+    toast(t().notReady(missingItems().map(function(id){
+      return id === "glass" ? glassLabel(RECIPES[c.recipeId]) : itemLabel(id);
+    }).join(", ")));
+    playSound("error");
+    return;
+  }
+  const patienceFrac = Math.max(0, c.patience / c.maxPatience);
+  let score = 100 - state.drink.mistakes * 4;
+  if (patienceFrac < 0.25) score -= 5;
   score = Math.max(40, Math.min(100, score));
-  state.score = score;
-  state.tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : 1.5;
-  /* copo pousado no balcão, à frente do cliente */
-  drink.position.set(1.2, 1.15, -0.95);
-  drink.rotation.set(0, 0, 0);
-  $("panelTitle").textContent = t().panelTitle;
-  $("panelScore").textContent = t().score(score);
-  $("panelBody").innerHTML = t().panelBody(state.tip, secs, state.mistakes);
-  setTimeout(function(){ $("panel").style.display = "flex"; }, 650);
-}
-function restart(){
-  state.step = 0; state.mistakes = 0; state.stir = 0; state.stirring = false;
-  state.finished = false; state.startedAt = null; state.score = null; state.tip = null;
-  drink.visible = false; resetDrinkVisual();
-  player.position.set(0, 0, -2.2); player.rotation.y = Math.PI;
-  $("panel").style.display = "none";
-  $("stirFill").style.width = "0%";
+  let tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : score >= 55 ? 2 : 1;
+  tip += Math.round(patienceFrac * 2) / 2; /* bónus de rapidez até €1 */
+  c.score = score; c.tip = tip;
+  state.totalScore += score;
+  state.totalTips += tip;
+  state.served++; state.resolved++;
+  /* copo pousado no balcão, depois o cliente leva-o ao sair */
+  c.servedDrink = state.drink.visual;
+  c.servedDrink.group.position.set(SEAT_X[seat], 1.15, -0.95);
+  c.servedDrink.group.rotation.set(0, 0, 0);
+  state.drink = null;
+  state.techProgress = 0;
+  c.state = "served";
+  c.leaveTimer = 2.4;
+  c.label.visible = false;
+  playSound("success"); vibrate([30, 40, 30]);
+  toast(t().served(c.name, tip));
+  state.currentId = null;
+  pickNextCurrent();
+  if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
+  checkShiftEnd();
   refreshUI();
 }
-$("restartBtn").addEventListener("click", restart);
+function checkShiftEnd(){
+  if (state.resolved >= state.queue.length && !state.finished){
+    state.finished = true;
+    const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
+    $("panelTitle").textContent = t().panelTitle;
+    $("panelScore").textContent = t().score(state.totalScore);
+    $("panelBody").innerHTML = t().panelBody(state.served, state.queue.length, state.totalTips, secs, state.missed, state.mistakes);
+    setTimeout(function(){ $("panel").style.display = "flex"; }, 1400);
+    playSound("success");
+  }
+}
+function restart(orders){
+  state.clients.slice().forEach(removeClient);
+  discardDrink();
+  state.finished = false; state.startedAt = null; state.currentId = null;
+  state.queue = (orders && orders.length) ? orders.slice() : (queueFromUrl() || shuffledQueue());
+  state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
+  state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
+  state.techProgress = 0; state.techHolding = false; state.spawnTimer = 2.2;
+  if (player){ player.position.set(0, 0, -2.65); player.rotation.y = Math.PI; }
+  $("panel").style.display = "none";
+  $("techFill").style.width = "0%";
+  if (scene) spawnClient();
+  refreshUI();
+}
+$("restartBtn").addEventListener("click", function(){ playSound("click"); restart(); });
 
 /* ---------- controlos ---------- */
 window.addEventListener("keydown", function(e){
   keys[e.key.toLowerCase()] = true;
+  ensureAudio();
   if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
   if ((e.key === " " || e.key.toLowerCase() === "e") && !e.repeat){
-    if (currentStepId() === "stir" && state.nearStation === "stir") state.stirring = true;
-    else doAction();
+    if (state.nearStation && isTechniqueStation(state.nearStation)){
+      if (!state.startedAt) state.startedAt = performance.now();
+      state.techHolding = true;
+      doAction();
+    } else doAction();
   }
 });
 window.addEventListener("keyup", function(e){
   keys[e.key.toLowerCase()] = false;
-  if (e.key === " " || e.key.toLowerCase() === "e") state.stirring = false;
+  if (e.key === " " || e.key.toLowerCase() === "e") state.techHolding = false;
 });
 (function joystick(){
   const joy = $("joy"), knob = $("joyKnob");
   let pid = null;
   function setKnob(dx, dy){ knob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))"; }
-  joy.addEventListener("pointerdown", function(e){ pid = e.pointerId; try { joy.setPointerCapture(pid); } catch (err) {} move(e); });
+  joy.addEventListener("pointerdown", function(e){ pid = e.pointerId; ensureAudio(); try { joy.setPointerCapture(pid); } catch (err) {} move(e); });
   joy.addEventListener("pointermove", function(e){ if (e.pointerId === pid) move(e); });
   function end(e){ if (e.pointerId === pid){ pid = null; joyVec.x = 0; joyVec.y = 0; setKnob(0, 0); } }
   joy.addEventListener("pointerup", end);
@@ -606,13 +1291,15 @@ window.addEventListener("keyup", function(e){
   const btn = $("actionBtn");
   btn.addEventListener("pointerdown", function(e){
     e.preventDefault();
-    if (currentStepId() === "stir" && state.nearStation === "stir"){
+    ensureAudio();
+    if (state.nearStation && isTechniqueStation(state.nearStation)){
       if (!state.startedAt) state.startedAt = performance.now();
-      state.stirring = true;
-    } else doAction();
+      state.techHolding = true;
+    }
+    doAction();
   });
   ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){
-    btn.addEventListener(ev, function(){ state.stirring = false; });
+    btn.addEventListener(ev, function(){ state.techHolding = false; });
   });
 })();
 
@@ -627,7 +1314,7 @@ function collides(x, z){
   return false;
 }
 let walkPhase = 0;
-function updatePlayer(dt){
+function updatePlayer(dt, time){
   let mx = joyVec.x, mz = joyVec.y;
   if (keys["a"] || keys["arrowleft"]) mx -= 1;
   if (keys["d"] || keys["arrowright"]) mx += 1;
@@ -637,11 +1324,14 @@ function updatePlayer(dt){
   const moving = len > 0.12;
   if (moving){
     mx /= Math.max(1, len); mz /= Math.max(1, len);
-    const speed = 3.1;
-    const nx = player.position.x + mx * speed * dt;
-    const nz = player.position.z + mz * speed * dt;
-    if (!collides(nx, player.position.z)) player.position.x = nx;
-    if (!collides(player.position.x, nz)) player.position.z = nz;
+    const speed = 3.2;
+    const steps = Math.max(1, Math.ceil(dt / 0.04));
+    for (let i = 0; i < steps; i++){
+      const nx = player.position.x + mx * speed * dt / steps;
+      const nz = player.position.z + mz * speed * dt / steps;
+      if (!collides(nx, player.position.z)) player.position.x = nx;
+      if (!collides(player.position.x, nz)) player.position.z = nz;
+    }
     const targetRot = Math.atan2(mx, mz);
     let diff = targetRot - player.rotation.y;
     while (diff > Math.PI) diff -= Math.PI * 2;
@@ -651,37 +1341,93 @@ function updatePlayer(dt){
   }
   const swing = moving ? Math.sin(walkPhase) * 0.55 : 0;
   playerParts.armL.rotation.x += ((moving ? swing : 0) - playerParts.armL.rotation.x) * Math.min(1, dt * 14);
-  const carry = drink.visible && !state.finished;
+  const carry = !!state.drink;
+  const shaking = state.techHolding && state.drink && RECIPES[state.drink.recipeId].technique === "shake" &&
+    state.nearStation === "shaker" && !state.drink.techniqueDone;
   const armRTarget = carry ? -1.05 : (moving ? -swing : 0);
   playerParts.armR.rotation.x += (armRTarget - playerParts.armR.rotation.x) * Math.min(1, dt * 14);
+  if (shaking) playerParts.armR.rotation.x += Math.sin(time * 34) * 0.35;
   playerParts.legL.rotation.x = moving ? Math.sin(walkPhase) * 0.5 : 0;
   playerParts.legR.rotation.x = moving ? -Math.sin(walkPhase) * 0.5 : 0;
   player.position.y = moving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0;
-  /* copo na mão direita */
-  if (carry){
+  if (carry && state.drink.visual){
     const fwd = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
     const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
-    drink.position.copy(player.position)
-      .add(fwd.multiplyScalar(0.42)).add(side.multiplyScalar(-0.3));
-    drink.position.y = 0.92 + player.position.y;
+    const g = state.drink.visual.group;
+    g.position.copy(player.position).add(fwd.multiplyScalar(0.42)).add(side.multiplyScalar(-0.3));
+    g.position.y = 0.9 + player.position.y;
+    if (shaking){
+      g.position.y += Math.abs(Math.sin(time * 17)) * 0.14;
+      g.rotation.z = Math.sin(time * 34) * 0.22;
+    } else g.rotation.z = 0;
   }
   return moving;
 }
 
+function actionLabelFor(stationId){
+  const c = currentClient();
+  if (!c) return "";
+  const r = RECIPES[c.recipeId];
+  if (stationId.indexOf("serve") === 0){
+    const guest = state.clients.find(function(x){ return x.seat === parseInt(stationId.slice(5), 10) && x.state === "seated"; });
+    return t().serveAct(guest ? guest.name : c.name);
+  }
+  if (isTechniqueStation(stationId)){
+    const tech = stationTechnique(stationId);
+    return lang === "pt" ? TECHNIQUES[tech].holdPt : TECHNIQUES[tech].holdEn;
+  }
+  if (stationId === "glass") return t().takeGlass(glassLabel(r));
+  return t().add(itemLabel(stationId));
+}
+function isWrongStation(stationId){
+  const c = currentClient();
+  if (!c) return false;
+  const r = RECIPES[c.recipeId];
+  if (stationId.indexOf("serve") === 0) return !drinkReady() || parseInt(stationId.slice(5), 10) !== c.seat;
+  if (isTechniqueStation(stationId)) return r.technique !== stationTechnique(stationId);
+  return r.items.indexOf(stationId) < 0;
+}
 function updateStations(time){
-  const cur = state.finished ? null : currentStepId();
-  let nearest = null, best = 0.92;
-  STEP_IDS.forEach(function(id){
+  const c = currentClient();
+  let nearest = null, best = 0.58;
+  Object.keys(STATION_POS).forEach(function(id){
     const p = STATION_POS[id];
     const d = Math.hypot(player.position.x - p.x, player.position.z - p.z);
     if (d < best){ best = d; nearest = id; }
+  });
+  /* servir: perto do lugar do cliente; com bebida pronta tem prioridade */
+  let serveNear = null, serveBest = 1.05;
+  SEAT_X.forEach(function(x, seat){
+    const guest = state.clients.find(function(g){ return g.seat === seat && g.state === "seated"; });
+    if (!guest) return;
+    const d = Math.hypot(player.position.x - x, player.position.z - (-2.15));
+    if (d < serveBest){ serveBest = d; serveNear = "serve" + seat; }
+  });
+  if (serveNear && (drinkReady() || !nearest)) nearest = serveNear;
+  state.nearStation = state.finished ? null : nearest;
+
+  const sug = (state.help && c && !state.finished) ? suggestedStation() : null;
+  const remaining = {};
+  if (c && state.help){
+    RECIPES[c.recipeId].items.forEach(function(id){
+      if (!state.drink || !state.drink.added[id]) remaining[id] = true;
+    });
+    const tech = RECIPES[c.recipeId].technique;
+    if (tech && state.drink && !state.drink.techniqueDone) remaining[tech === "shake" ? "shaker" : tech] = true;
+  }
+  Object.keys(stationRings).forEach(function(id){
     const ring = stationRings[id];
-    if (id === cur){
+    if (id === sug){
       ring.visible = true;
       const s = 1 + Math.sin(time * 5) * 0.16;
       ring.scale.set(s, s, 1);
       ring.material.color.setHex(0xffb347);
       ring.material.opacity = 0.95;
+    } else if (remaining[id]){
+      ring.visible = true;
+      ring.scale.set(0.72, 0.72, 1);
+      ring.material.color.setHex(0x7fd08a);
+      ring.material.opacity = 0.5;
     } else if (id === nearest && !state.finished){
       ring.visible = true;
       ring.scale.set(0.8, 0.8, 1);
@@ -689,55 +1435,75 @@ function updateStations(time){
       ring.material.opacity = 0.65;
     } else ring.visible = false;
   });
-  state.nearStation = state.finished ? null : nearest;
-  if (cur){
-    const p = STATION_POS[cur];
+  if (sug && STATION_POS[sug]){
+    const p = STATION_POS[sug];
     arrow.visible = true;
-    arrow.position.set(p.x, 2.72 + Math.sin(time * 4) * 0.14, p.z);
-    if (cur === "serve") arrow.position.z = -0.15;
-    if (cur === "stir") arrow.position.set(2.4, 2.72 + Math.sin(time * 4) * 0.14, -1.25);
+    arrow.position.set(p.x, 2.35 + Math.sin(time * 4) * 0.13, p.z > -3 ? -1.2 : -4.02);
+  } else if (sug && sug.indexOf("serve") === 0){
+    arrow.visible = true;
+    arrow.position.set(SEAT_X[parseInt(sug.slice(5), 10)], 2.35 + Math.sin(time * 4) * 0.13, -0.95);
   } else arrow.visible = false;
 
-  /* botão de ação contextual */
   const btn = $("actionBtn");
-  if (state.nearStation && !state.finished){
-    const idx = STEP_IDS.indexOf(state.nearStation);
+  if (state.nearStation && c){
     btn.style.display = "block";
-    btn.textContent = t().steps[idx].act;
-    btn.classList.toggle("wrong", state.nearStation !== cur);
+    btn.textContent = actionLabelFor(state.nearStation);
+    btn.classList.toggle("wrong", isWrongStation(state.nearStation));
   } else btn.style.display = "none";
 
-  /* mini-interação de mexer */
-  const showStir = cur === "stir" && state.nearStation === "stir";
-  $("stirWrap").style.display = showStir ? "block" : "none";
-  if (showStir) spoon.visible = true;
-}
-
-function updateStir(dt){
-  if (currentStepId() !== "stir" || state.finished) return;
-  if (state.stirring && state.nearStation === "stir"){
-    state.stir = Math.min(1, state.stir + dt / 2.6);
-    spoon.rotation.y += dt * 9;
-    drink.rotation.y += dt * 2.2;
-    if (navigator.vibrate && Math.random() < 0.06) navigator.vibrate(8);
-    if (state.stir >= 1){ state.stirring = false; completeStep(); }
+  /* barra da técnica */
+  const tech = c ? RECIPES[c.recipeId].technique : null;
+  const techStation = tech ? (tech === "shake" ? "shaker" : tech) : null;
+  const showTech = !!(tech && state.drink && !state.drink.techniqueDone && state.nearStation === techStation);
+  $("techWrap").style.display = showTech ? "block" : "none";
+  if (showTech){
+    $("techLbl").textContent = lang === "pt" ? TECHNIQUES[tech].doingPt : TECHNIQUES[tech].doingEn;
+    if (state.drink.visual){
+      state.drink.visual.spoon.visible = tech === "stir";
+      state.drink.visual.muddler.visible = tech === "muddle";
+    }
+  } else if (state.drink && state.drink.visual){
+    state.drink.visual.spoon.visible = false;
+    state.drink.visual.muddler.visible = false;
   }
-  $("stirFill").style.width = Math.round(state.stir * 100) + "%";
+  $("techFill").style.width = Math.round(state.techProgress * 100) + "%";
 }
-
+let techSoundTimer = 0;
+function updateTechnique(dt, time){
+  const c = currentClient();
+  if (!c || !state.drink || state.drink.techniqueDone) return;
+  const tech = RECIPES[c.recipeId].technique;
+  if (!tech) return;
+  const techStation = tech === "shake" ? "shaker" : tech;
+  if (state.techHolding && state.nearStation === techStation && techniquePrereqMet(tech)){
+    state.techProgress = Math.min(1, state.techProgress + dt / TECHNIQUES[tech].secs);
+    const v = state.drink.visual;
+    if (tech === "stir" && v){ v.spoon.rotation.y += dt * 9; v.group.rotation.y += dt * 1.6; }
+    if (tech === "muddle" && v){ v.muddler.position.y = v.liquidBase + 0.02 + Math.abs(Math.sin(time * 7)) * 0.07; }
+    techSoundTimer -= dt;
+    if (techSoundTimer <= 0){
+      playSound(tech === "shake" ? "shake" : tech);
+      techSoundTimer = tech === "shake" ? 0.16 : 0.34;
+      vibrate(8);
+    }
+    if (state.techProgress >= 1){
+      state.techProgress = 0.999;
+      advanceTechnique(0.01);
+    }
+  }
+}
 function updateCamera(dt){
   const aspect = window.innerWidth / window.innerHeight;
   const portrait = aspect < 1;
-  const off = portrait ? { y: 6.6, z: 7.4 } : { y: 5.4, z: 6.2 };
+  const off = portrait ? { y: 6.8, z: 7.6 } : { y: 5.5, z: 6.3 };
   const tx = Math.max(-3.6, Math.min(3.6, player.position.x * 0.72));
-  const tz = Math.min(6.9, player.position.z + off.z);
+  const tz = Math.min(7.1, player.position.z + off.z);
   camTarget.x += (tx - camTarget.x) * Math.min(1, dt * 4);
   camTarget.y += (off.y - camTarget.y) * Math.min(1, dt * 4);
   camTarget.z += (tz - camTarget.z) * Math.min(1, dt * 4);
   camera.position.copy(camTarget);
   camera.lookAt(player.position.x * 0.85, 0.7, player.position.z - 1.15);
 }
-
 function onResize(){
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
@@ -749,13 +1515,13 @@ function onResize(){
 /* ---------- arranque ---------- */
 function init(){
   renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   $("scene").appendChild(renderer.domElement);
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x17101f);
-  scene.fog = new THREE.Fog(0x17101f, 14, 26);
+  scene.fog = new THREE.Fog(0x17101f, 15, 27);
   camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
-  camTarget = new THREE.Vector3(0, 6.6, 5.2);
+  camTarget = new THREE.Vector3(0, 6.8, 5.0);
   clock = new THREE.Clock();
 
   scene.add(new THREE.AmbientLight(0xffe2c4, 0.62));
@@ -767,35 +1533,28 @@ function init(){
 
   const bartender = buildPerson({ skin: 0xe8b48c, shirt: 0xf5ead9, pants: 0x2e2a33, hair: 0x3a2418, apron: true, bowtie: true });
   player = bartender.group; playerParts = bartender;
-  player.position.set(0, 0, -2.2); player.rotation.y = Math.PI;
+  player.position.set(0, 0, -2.65); player.rotation.y = Math.PI;
   scene.add(player);
 
-  const guestP = buildPerson({ skin: 0xc98a5e, shirt: 0x7a3b4f, pants: 0x333a4a, hair: 0x17120e });
-  guest = guestP.group; guestParts = guestP;
-  guest.position.set(1.2, 0.32, -0.15); guest.rotation.y = Math.PI;
-  guestParts.legL.rotation.x = -1.25; guestParts.legR.rotation.x = -1.25;
-  guestParts.armL.rotation.x = -0.7; guestParts.armR.rotation.x = -0.7;
-  scene.add(guest);
-  orderLabel = makeLabel("🍸 " + t().order, 0.92);
-  orderLabel.position.set(1.2, 2.85, -0.15);
-  scene.add(orderLabel);
-
-  buildDrink();
   onResize();
   window.addEventListener("resize", onResize);
-  refreshUI();
   state.ready = true;
+  restart();
+  refreshUI();
 
-  let elapsed = 0;
+  let elapsed = 0, patienceTimer = 0, frames = 0, fpsStart = performance.now();
   renderer.setAnimationLoop(function(){
-    const dt = Math.min(clock.getDelta(), 0.1);
+    const dt = Math.min(clock.getDelta(), 0.2);
     elapsed += dt;
-    updatePlayer(dt);
+    frames++;
+    const fpsNow = performance.now();
+    if (fpsNow - fpsStart >= 1000){ state.fps = Math.round(frames * 1000 / (fpsNow - fpsStart)); frames = 0; fpsStart = fpsNow; }
+    updatePlayer(dt, elapsed);
+    updateClients(dt, elapsed);
     updateStations(elapsed);
-    updateStir(dt);
-    /* cliente respira / balança ligeiramente */
-    guest.position.y = 0.32 + Math.sin(elapsed * 1.6) * 0.015;
-    guestParts.armR.rotation.x = state.finished ? -2.4 + Math.sin(elapsed * 6) * 0.3 : -0.7;
+    updateTechnique(dt, elapsed);
+    patienceTimer -= dt;
+    if (patienceTimer <= 0){ updatePatienceBars(); patienceTimer = 0.15; }
     updateCamera(dt);
     renderer.render(scene, camera);
   });
@@ -804,15 +1563,49 @@ function init(){
 /* hooks de teste discretos (também úteis para depurar no telemóvel) */
 window.__proto3d = {
   state: state,
-  stepId: function(){ return state.finished ? "done" : currentStepId(); },
+  recipes: RECIPES,
+  stationPos: STATION_POS,
+  seatX: SEAT_X,
   playerPos: function(){ return player ? { x: player.position.x, z: player.position.z } : null; },
   teleport: function(x, z){ if (player){ player.position.x = x; player.position.z = z; } },
-  goToStation: function(id){ const p = STATION_POS[id]; if (p && player){ player.position.x = p.x; player.position.z = p.z; } },
+  goToStation: function(id){
+    if (id.indexOf("serve") === 0){ player.position.x = SEAT_X[parseInt(id.slice(5), 10)]; player.position.z = -2.15; return; }
+    const p = STATION_POS[id];
+    if (p && player){ player.position.x = p.x; player.position.z = p.z; }
+  },
   action: doAction,
-  setStirring: function(v){ state.stirring = !!v; },
+  setHolding: function(v){ state.techHolding = !!v; },
   restart: restart,
   setLang: setLang,
-  lang: function(){ return lang; }
+  lang: function(){ return lang; },
+  setMuted: setMuted,
+  muted: function(){ return muted; },
+  setHelp: setHelp,
+  help: function(){ return state.help; },
+  suggested: suggestedStation,
+  drinkReady: drinkReady,
+  current: function(){
+    const c = currentClient();
+    return c ? { id: c.id, name: c.name, recipeId: c.recipeId, seat: c.seat, patience: c.patience } : null;
+  },
+  clients: function(){
+    return state.clients.map(function(c){
+      return { id: c.id, name: c.name, recipeId: c.recipeId, seat: c.seat, state: c.state,
+        patience: Math.round(c.patience * 10) / 10, maxPatience: c.maxPatience, score: c.score, tip: c.tip };
+    });
+  },
+  drink: function(){
+    return state.drink ? { recipeId: state.drink.recipeId, added: Object.assign({}, state.drink.added),
+      techniqueDone: state.drink.techniqueDone, mistakes: state.drink.mistakes, ready: drinkReady() } : null;
+  },
+  selectClient: selectClient,
+  spawnNext: function(){ return !!spawnClient(); },
+  setPatience: function(id, secs){
+    const c = state.clients.find(function(x){ return x.id === id; });
+    if (c) c.patience = secs;
+  },
+  fps: function(){ return state.fps; },
+  triangles: function(){ return renderer ? renderer.info.render.triangles : 0; }
 };
 
 refreshUI();
