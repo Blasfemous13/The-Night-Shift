@@ -67,14 +67,14 @@ radial-gradient(circle at 50% 65%,#3a253f 0,#17101d 42%,#0c0810 100%);border:1px
 .prepIngredients button:disabled{opacity:.35}
 .prepBuild{display:flex;gap:5px;overflow-x:auto;padding:7px 0;min-height:37px}
 .prepBuild .chip{white-space:nowrap}
-.techMeter{height:11px;background:#302532;border-radius:20px;overflow:hidden;margin:6px 0}
-.techMeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d66b6b,#e7c25f,#67d996);transition:width .12s}
+.techMeter{height:11px;background:linear-gradient(90deg,#302532 70%,#2e5d43 70%,#2e5d43 90%,#5d2e2e 90%);border-radius:20px;overflow:hidden;margin:6px 0}
+.techMeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d66b6b,#e7c25f,#67d996);opacity:.88;transition:width .12s}
 .prepHint{font-size:10px;color:var(--muted);min-height:28px}
 .menuScreen{min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(circle at 50% 25%,#41204f 0,#17101f 42%,#08060b 100%);text-align:center}.menuLogo{width:100%;max-width:480px}.menuGlass{font-size:78px}.menuLogo h1{font-size:39px;letter-spacing:4px;margin:8px 0}.menuLogo>p{font-size:10px;letter-spacing:5px;color:#c2a8cb;margin:0 0 30px}.menuButtons{display:grid;gap:10px;width:min(100%,330px);margin:auto}.menuBtn{width:100%;min-height:52px;font-size:13px;letter-spacing:1.5px;font-weight:900}</style>
 </head>
 <body><div id="app"></div>
 <script>
-const GAME_VERSION="8.3.0-FIXED";
+const GAME_VERSION="8.4.0";
 const DRINKS=[
 {id:0,name:"Highball",cat:"Long",tech:"Build",glass:"Highball",ice:"Cubed",garnish:"Lemon",need:["Glass","Ice","Whisky","Soda","Lemon"],icon:"🥃",pay:10,xp:8,notes:"Fast, clean and refreshing.",unlock:1},
 {id:1,name:"Old Fashioned",cat:"Classic",tech:"Stir",glass:"Rocks",ice:"Large cube",garnish:"Orange",need:["Rocks Glass","Ice","Bourbon","Bitters","Sugar","Orange"],icon:"🥃",pay:18,xp:14,notes:"Build over a large cube; balance spirit, sweetness and dilution, then garnish with orange.",unlock:1},
@@ -82,7 +82,7 @@ const DRINKS=[
 {id:3,name:"Negroni",cat:"Classic",tech:"Stir",glass:"Rocks",ice:"Large cube",garnish:"Orange",need:["Rocks Glass","Ice","Gin","Campari","Sweet Vermouth","Orange"],icon:"🍷",pay:23,xp:18,notes:"Equal parts gin, Campari and sweet vermouth; stir with ice and garnish with orange.",unlock:3},
 {id:4,name:"Daiquiri",cat:"Sour",tech:"Shake",glass:"Coupe",ice:"Shaken",garnish:"Lime",need:["Coupe","Ice","Rum","Lime","Sugar"],icon:"🍸",pay:20,xp:15,notes:"Shake rum, fresh lime and sugar with ice; fine strain into a chilled coupe.",unlock:4},
 {id:5,name:"Espresso Martini",cat:"Modern",tech:"Shake",glass:"Martini",ice:"Hard shake",garnish:"Coffee beans",need:["Martini Glass","Ice","Vodka","Coffee Liqueur","Espresso","Sugar"],icon:"🍸",pay:28,xp:20,notes:"Shake vodka, coffee liqueur, fresh espresso and sugar syrup hard with ice for foam.",unlock:6},
-{id:6,name:"Whisky Sour",cat:"Sour",tech:"Shake",glass:"Rocks",ice:"Fresh ice",garnish:"Lemon",need:["Rocks Glass","Ice","Whisky","Lemon","Sugar","Egg White"],icon:"🥃",pay:30,xp:21,notes:"Shake whisky, lemon and sugar; egg white is an optional texture element in this build.",unlock:8},
+{id:6,name:"Whisky Sour",cat:"Sour",tech:"Shake",glass:"Rocks",ice:"Fresh ice",garnish:"Lemon",need:["Rocks Glass","Ice","Whisky","Lemon","Sugar","Egg White"],optional:["Egg White"],icon:"🥃",pay:30,xp:21,notes:"Shake whisky, lemon and sugar; egg white is an optional texture element in this build.",unlock:8},
 {id:7,name:"Dry Martini",cat:"Classic",tech:"Stir",glass:"Martini",ice:"Very cold",garnish:"Olive",need:["Martini Glass","Ice","Gin","Dry Vermouth","Olive"],icon:"🍸",pay:35,xp:24,notes:"Stir gin and dry vermouth with ice until very cold; garnish with an olive.",unlock:10},
 {id:8,name:"Tom Collins",cat:"Long",tech:"Shake + Build",glass:"Highball",ice:"Cubed",garnish:"Lemon",need:["Glass","Ice","Gin","Lemon","Sugar","Soda"],icon:"🍋",pay:24,xp:18,notes:"Shake gin, lemon and sugar with ice, strain over fresh ice and top with soda.",unlock:12},
 {id:9,name:"Mojito",cat:"Long",tech:"Muddle + Build",glass:"Highball",ice:"Crushed",garnish:"Mint + lime",need:["Glass","Lime","Sugar","Mint","Rum","Ice","Soda"],icon:"🌿",pay:25,xp:19,notes:"Gently muddle mint, lime and sugar; add rum and ice, then top with soda and garnish with mint.",unlock:14}
@@ -125,19 +125,70 @@ Shake:"Shake hard with ice to chill, dilute and aerate. Essential for citrus and
 "Shake + Build":"Shake the citrus/spirit portion, then finish in the serving glass.",
 "Muddle + Build":"Muddle gently, add spirit and ice, then finish with soda."
 };
+const SKIN_TONES=["#ffe0bd","#f1c27d","#e0ac69","#c68642","#8d5524","#5c3a21"];
+const HAIR_STYLES=[["short","Short"],["buzz","Buzz cut"],["curly","Curly"],["mohawk","Mohawk"],["long","Long"],["ponytail","Ponytail"],["bun","Bun"],["bald","Bald"]];
+const HAIR_COLORS=[["#1c1c22","Black"],["#5a3a22","Brown"],["#d9b45b","Blond"],["#a34a24","Red"],["#b8b8c0","Grey"],["#3a6fd8","Blue"],["#e58bb5","Pink"],["#3fae7a","Green"]];
+const BEARDS=[["none","No beard"],["moustache","Moustache"],["short","Short beard"],["full","Full beard"]];
+const OUTFITS=[["classic","Classic shirt"],["vest","Vest"],["apron","Apron"],["luxury","Luxury jacket"]];
+const OUTFIT_COLORS=[["#f2f2f2","White"],["#23232b","Black"],["#7a2436","Burgundy"],["#24365e","Navy"],["#1f6f6b","Teal"],["#c9972b","Mustard"]];
+function normalizeCharacter(c){
+ c=c&&typeof c==="object"?c:{};
+ const legacyFemale=typeof c.skin==="string"&&c.skin.includes("👩");
+ const out={
+  name:typeof c.name==="string"&&c.name.trim()?c.name:"Alex",
+  gender:c.gender==="f"||c.gender==="m"?c.gender:(legacyFemale?"f":"m"),
+  skinTone:SKIN_TONES.includes(c.skinTone)?c.skinTone:"#c68642",
+  hairStyle:HAIR_STYLES.some(x=>x[0]===c.hairStyle)?c.hairStyle:(legacyFemale?"long":"short"),
+  hairColor:HAIR_COLORS.some(x=>x[0]===c.hairColor)?c.hairColor:"#1c1c22",
+  beard:BEARDS.some(x=>x[0]===c.beard)?c.beard:"none",
+  outfit:OUTFITS.some(x=>x[0]===c.outfit)?c.outfit:"classic",
+  outfitColor:OUTFIT_COLORS.some(x=>x[0]===c.outfitColor)?c.outfitColor:"#f2f2f2",
+  skin:typeof c.skin==="string"?c.skin:"🧑🏽"
+ };
+ if(out.gender==="f")out.beard="none";
+ return out;
+}
+function avatarSVG(raw,size){
+ const c=normalizeCharacter(raw),skin=c.skinTone,hair=c.hairColor,col=c.outfitColor,female=c.gender==="f";
+ let backHair="";
+ if(c.hairStyle==="long")backHair=`<path d="M30 34 Q28 78 34 92 L66 92 Q72 78 70 34 Q50 16 30 34Z" fill="${hair}"/>`;
+ if(c.hairStyle==="ponytail")backHair=`<path d="M66 26 Q80 44 74 76 Q68 60 64 40Z" fill="${hair}"/>`;
+ let torso=`<path d="M22 100 Q24 76 38 70 L62 70 Q76 76 78 100Z" fill="${col}"/>`;
+ if(c.outfit==="classic")torso+=`<path d="M43 70 L50 82 L57 70 L53 69 L50 75 L47 69Z" fill="#00000033"/><circle cx="50" cy="86" r="1.6" fill="#00000055"/><circle cx="50" cy="93" r="1.6" fill="#00000055"/>`;
+ if(c.outfit==="vest")torso=`<path d="M22 100 Q24 76 38 70 L62 70 Q76 76 78 100Z" fill="#f2f2f2"/><path d="M22 100 Q24 76 38 70 L46 70 L50 84 L54 70 L62 70 Q76 76 78 100Z" fill="${col}"/><circle cx="50" cy="90" r="1.6" fill="#e7c25f"/><circle cx="50" cy="96" r="1.6" fill="#e7c25f"/>`;
+ if(c.outfit==="apron")torso+=`<path d="M38 72 L62 72 L66 100 L34 100Z" fill="#2b2b33"/><path d="M38 72 L44 62 M62 72 L56 62" stroke="#2b2b33" stroke-width="3"/><rect x="43" y="88" width="14" height="8" rx="2" fill="#3a3a44"/>`;
+ if(c.outfit==="luxury")torso+=`<path d="M42 70 L50 86 L58 70 L62 70 L54 100 L46 100 L38 70Z" fill="#f2f2f2"/><path d="M50 76 L42 71 L42 81Z M50 76 L58 71 L58 81Z" fill="#7a2436"/><circle cx="50" cy="76" r="2" fill="#5d1a29"/>`;
+ let beardSvg="";
+ if(!female&&c.beard==="moustache")beardSvg=`<path d="M42 50 Q50 46 58 50 Q54 54 50 52 Q46 54 42 50Z" fill="${hair}"/>`;
+ if(!female&&c.beard==="short")beardSvg=`<path d="M34 40 Q36 58 50 59 Q64 58 66 40 Q64 54 50 55 Q36 54 34 40Z" fill="${hair}" opacity=".55"/>`;
+ if(!female&&c.beard==="full")beardSvg=`<path d="M33 38 Q34 64 50 66 Q66 64 67 38 Q65 56 50 57 Q35 56 33 38Z" fill="${hair}"/>`;
+ let hairSvg="";
+ if(c.hairStyle==="short")hairSvg=`<path d="M32 36 Q34 18 50 17 Q66 18 68 36 Q60 26 50 27 Q40 26 32 36Z" fill="${hair}"/>`;
+ if(c.hairStyle==="buzz")hairSvg=`<path d="M33 34 Q36 19 50 18 Q64 19 67 34 Q58 25 50 25 Q42 25 33 34Z" fill="${hair}" opacity=".8"/>`;
+ if(c.hairStyle==="curly")hairSvg=[36,43,50,57,64].map(x=>`<circle cx="${x}" cy="${x===50?19:23}" r="7" fill="${hair}"/>`).join("");
+ if(c.hairStyle==="mohawk")hairSvg=`<path d="M45 30 Q46 8 50 6 Q54 8 55 30 Q50 24 45 30Z" fill="${hair}"/>`;
+ if(c.hairStyle==="long")hairSvg=`<path d="M31 38 Q32 17 50 16 Q68 17 69 38 Q60 25 50 26 Q40 25 31 38Z" fill="${hair}"/>`;
+ if(c.hairStyle==="ponytail")hairSvg=`<path d="M32 36 Q34 18 50 17 Q66 18 68 36 Q59 25 50 26 Q41 25 32 36Z" fill="${hair}"/>`;
+ if(c.hairStyle==="bun")hairSvg=`<circle cx="50" cy="13" r="8" fill="${hair}"/><path d="M32 36 Q34 19 50 18 Q66 19 68 36 Q59 26 50 26 Q41 26 32 36Z" fill="${hair}"/>`;
+ const lashes=female?`<path d="M40.5 36.5 l-2.5-1 M59.5 36.5 l2.5-1" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>`:"";
+ const blush=female?`<circle cx="39" cy="46" r="3" fill="#e58bb5" opacity=".45"/><circle cx="61" cy="46" r="3" fill="#e58bb5" opacity=".45"/>`:"";
+ const lips=female?"#c25e6e":"#9a5a4a";
+ return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Bartender avatar" style="display:inline-block;vertical-align:middle">${backHair}${torso}<rect x="45" y="56" width="10" height="14" rx="4" fill="${skin}"/><circle cx="33" cy="40" r="4" fill="${skin}"/><circle cx="67" cy="40" r="4" fill="${skin}"/><ellipse cx="50" cy="39" rx="17" ry="19" fill="${skin}"/>${beardSvg}${hairSvg}<path d="M39 34 Q43 32 46 34 M54 34 Q57 32 61 34" stroke="${hair}" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="43" cy="39" r="1.9" fill="#222"/><circle cx="57" cy="39" r="1.9" fill="#222"/>${lashes}<path d="M50 41 L49 46 Q50 47 52 46" stroke="#00000044" stroke-width="1.3" fill="none" stroke-linecap="round"/>${blush}<path d="M44 51 Q50 55 56 51" stroke="${lips}" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+}
 function fresh(){return{
 tab:"home",guide:"recipes",guideSearch:"",version:GAME_VERSION,
 lvl:1,xp:0,money:35,rep:0,shift:0,served:0,perfect:0,
-points:0,active:0,orders:[],event:null,seen:[],prep:null,claimedEvents:[],
+points:0,active:0,orders:[],event:null,eventQueue:[],seen:[],prep:null,claimedEvents:[],
 skills:{speed:1,mixology:1,knowledge:1,charm:1,perception:1,management:1},
-character:{name:"Alex",skin:"🧑🏽",outfit:"Classic"},
+character:{name:"Alex",gender:"m",skinTone:"#c68642",hairStyle:"short",hairColor:"#1c1c22",beard:"none",outfit:"classic",outfitColor:"#f2f2f2",skin:"🧑🏽"},
 people:{},
 recipes:[0,1],discoveries:[],
 bar:0,up:{ice:false,tools:false,glass:false},
 own:false,ownName:"The Night Shift",staff:[],business:{price:1,quality:1,comfort:1},
 settings:{sound:true,fastMode:false}
 }}
-let S=(()=>{try{return JSON.parse(localStorage.getItem("tns_final_test"))||fresh()}catch(e){return fresh()}})();
+let S=(()=>{try{let d=JSON.parse(localStorage.getItem("tns_final_test"));return d&&typeof d==="object"&&!Array.isArray(d)?d:fresh()}catch(e){return fresh()}})();
+let gameStarted=false,lastServeAt=0,custDraft=null;
 const save=()=>localStorage.setItem("tns_final_test",JSON.stringify(S));
 function fastModeSelfTest(){
  const old=S.settings.fastMode;
@@ -149,7 +200,7 @@ function fastModeSelfTest(){
  return fast<normal;
 }
 
-function migrate(){let f=fresh();for(const k in f)if(S[k]===undefined)S[k]=f[k];if(!S.skills)S.skills=f.skills;if(!S.people)S.people={};if(!Array.isArray(S.claimedEvents))S.claimedEvents=[];if(!Array.isArray(S.recipes))S.recipes=[0,1];if(!S.settings)S.settings=f.settings;save()}
+function migrate(){let f=fresh();for(const k in f)if(S[k]===undefined)S[k]=f[k];if(!S.skills)S.skills=f.skills;if(!S.people||typeof S.people!=="object")S.people={};if(!Array.isArray(S.claimedEvents))S.claimedEvents=[];if(!Array.isArray(S.eventQueue))S.eventQueue=[];if(!Array.isArray(S.orders))S.orders=[];if(!Array.isArray(S.recipes))S.recipes=[0,1];if(!S.settings)S.settings=f.settings;S.character=normalizeCharacter(S.character);if(S.prep){let o=S.orders.find(x=>x.id===S.prep.orderId);if(!o||o.done||o.drink!==S.prep.drink)S.prep=null;else if(S.prep.stage==="perform"){S.prep.stage="technique";S.prep.techProgress=0}}save()}
 migrate();
 const xpNeed=()=>80+S.lvl*35;
 const rank=()=>S.lvl<4?"Barback":S.lvl<8?"Junior Bartender":S.lvl<16?"Bartender":S.lvl<24?"Senior Bartender":S.lvl<30?"Guest Bartender":"Bar Owner";
@@ -162,26 +213,33 @@ function gain(x,m,r){S.xp+=x;S.money+=m;S.rep+=r;while(S.xp>=xpNeed()){S.xp-=xpN
 function unlock(){
  BARS.forEach(b=>{if(S.lvl>=b.lvl&&!S.seen.includes("bar"+b.id)){S.seen.push("bar"+b.id);toast("New venue unlocked: "+b.name)}});
  DRINKS.forEach(d=>{if(S.lvl>=d.unlock&&!S.recipes.includes(d.id)&&S.skills.knowledge>=2){S.recipes.push(d.id);toast("Recipe learned: "+d.name)}});
- EVENTS.forEach(e=>{let key="event:"+e[1];if(S.lvl>=e[0]&&!S.seen.includes(e[1])&&!S.claimedEvents.includes(key)){S.seen.push(e[1]);if(!S.event)S.event=e}});
+ if(!Array.isArray(S.eventQueue))S.eventQueue=[];
+ EVENTS.forEach(e=>{let key="event:"+e[1];let queued=S.eventQueue.some(q=>q[1]===e[1]);let current=S.event&&S.event[1]===e[1];if(S.lvl>=e[0]&&!S.claimedEvents.includes(key)&&!queued&&!current){if(!S.seen.includes(e[1]))S.seen.push(e[1]);S.eventQueue.push(e)}});
+ if(!S.event&&S.eventQueue.length)S.event=S.eventQueue.shift();
  save()
 }
 function nav(t){S.tab=t;render()}
 function hasSavedGame(){try{let raw=localStorage.getItem("tns_final_test");if(!raw)return false;let d=JSON.parse(raw);return !!d&&(d.lvl>1||d.served>0||d.money!==35||d.shift>0||d.own)}catch(e){return false}}
-function startNewGame(){if(hasSavedGame()&&!confirm("Start a new game? This replaces the current local save."))return;S=fresh();migrate();save();render()}
+function startNewGame(){if(hasSavedGame()&&!confirm("Start a new game? This replaces the current local save."))return;S=fresh();migrate();save();render();customize(true)}
 function continueGame(){if(hasSavedGame()){migrate();save();render()}else{toast("No saved game found.")}}
 function showTutorial(){let x=document.createElement("div");x.className="modal";x.innerHTML='<div class="panel"><div class="tiny gold">THE NIGHT SHIFT</div><h2>📖 Tutorial</h2><div class="card"><b>Work shifts</b><p class="small muted">Serve customers, make cocktails and build your reputation.</p></div><div class="card"><b>Prepare drinks</b><p class="small muted">Add ingredients, choose equipment and choose a mixing technique. Correct choices score higher.</p></div><div class="card"><b>Build your career</b><p class="small muted">Earn XP, unlock skills and meet guests who can become regulars.</p></div><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>';document.body.appendChild(x)}
 function showCredits(){let x=document.createElement("div");x.className="modal";x.innerHTML='<div class="panel" style="text-align:center"><div style="font-size:62px">🍸</div><h2>The Night Shift</h2><p class="muted">A bartender career simulation.</p><div class="line"></div><p class="small">Independent game project.</p><p class="tiny muted">'+GAME_VERSION+'</p><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>';document.body.appendChild(x)}
 function titleScreen(){let saved=hasSavedGame();document.getElementById("app").innerHTML='<div class="menuScreen"><div class="menuLogo"><div class="menuGlass">🍸</div><h1>THE NIGHT SHIFT</h1><p>THE BAR NEVER SLEEPS</p><div class="menuButtons"><button class="menuBtn primary" onclick="startNewGame()">START GAME</button><button class="menuBtn secondary" '+(saved?"":"disabled")+' onclick="continueGame()">CONTINUE GAME</button><button class="menuBtn secondary" onclick="showTutorial()">TUTORIAL</button><button class="menuBtn secondary" onclick="showCredits()">CREDITS</button><button class="menuBtn secondary" onclick="toast(\'You can close this browser tab.\')">EXIT</button></div><div class="tiny muted" style="margin-top:18px">Build '+GAME_VERSION+'</div></div></div>'}
 function render(){
+ gameStarted=true;
+ if(S.prep){renderPreparation();if(S.event)eventModal();return}
  let pct=Math.min(100,S.xp/xpNeed()*100);
  document.getElementById("app").innerHTML=`<header><div class="title">🍸 The Night Shift</div><div class="sub">${rank()} • ${S.own?S.ownName:currentBar().name}</div><div class="stats"><div class="stat">LEVEL<b>${S.lvl}</b></div><div class="stat">XP<b>${S.xp}/${xpNeed()}</b></div><div class="stat">💰<b>€${S.money}</b></div><div class="stat">⭐<b>${S.rep}</b></div></div><div class="xp"><i style="width:${pct}%"></i></div></header><main>${page()}</main><nav>${[["home","🏠","Home"],["shift","🍸","Shift"],["career","📈","Career"],["people","👥","People"],["guide","📚","Guide"],["bar","🏪","Venues"],["own","🏗️","My Bar"]].map(x=>`<button class="${S.tab===x[0]?"on":""}" onclick="nav('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`;
  if(S.event)eventModal()
 }
 function page(){return({home,shift,career,people,guide,bar:venues,own:mybar}[S.tab]||home)()}
-function home(){let regs=Object.values(S.people).filter(x=>x.regular).length;return`<div class="panel"><div class="hero"><div class="bottles">🍾 🥃 🍸 🧴 🍋 🫙</div><div class="shelf"></div><div class="guest">🧑🏻</div><div class="guest2">👩🏽</div><div class="you">${S.character.skin}</div><div class="counter"></div></div><h2>${S.own?S.ownName:currentBar().name}</h2><p class="muted">${S.own?"Your own establishment. Your rules, your menu, your regulars.":currentBar().desc}</p><div class="row"><span>Shift ${S.shift+1}</span><button class="primary" onclick="startShift()">Start Shift</button></div></div>
+function home(){let regs=Object.values(S.people).filter(x=>x.regular).length;return`<div class="panel"><div class="hero"><div class="bottles">🍾 🥃 🍸 🧴 🍋 🫙</div><div class="shelf"></div><div class="guest">🧑🏻</div><div class="guest2">👩🏽</div><div class="you">${avatarSVG(S.character,72)}</div><div class="counter"></div></div><h2>${S.own?S.ownName:currentBar().name}</h2><p class="muted">${S.own?"Your own establishment. Your rules, your menu, your regulars.":currentBar().desc}</p><div class="row"><span>Shift ${S.orders.some(o=>!o.done)?S.shift:S.shift+1}</span>${S.orders.some(o=>!o.done)?'<button class="primary" onclick="nav(\'shift\')">Resume Shift</button>':'<button class="primary" onclick="startShift()">Start Shift</button>'}</div></div>
 <div class="panel"><div class="row"><h2 style="margin:0">${S.character.name}</h2><span class="gold">${S.points} skill points</span></div><p class="small muted">Served ${S.served} • Perfect ${S.perfect} • Regulars ${regs}</p><div class="grid3"><div class="card"><b>Known recipes</b><div>${S.recipes.length}/${DRINKS.length}</div></div><div class="card"><b>Relationships</b><div>${Object.keys(S.people).length}/${PEOPLE.length}</div></div><div class="card"><b>Career</b><div>${rank()}</div></div></div></div>
 <div class="panel"><h2>Quick access</h2><div class="wrap"><button class="secondary" onclick="nav('guide')">📚 Recipes</button><button class="secondary" onclick="nav('people')">👥 Regulars</button><button class="secondary" onclick="nav('career')">📈 Skills</button><button class="secondary" onclick="settings()">⚙️ Settings</button></div></div>`}
 function startShift(){
+ let pending=S.orders.filter(o=>!o.done);
+ if(pending.length){if(!confirm("Abandon the current shift? "+pending.length+" unserved guest(s) will leave and your reputation will drop."))return;S.rep=Math.max(0,S.rep-2*pending.length);toast("Shift abandoned • reputation -"+(2*pending.length))}
+ S.prep=null;
  S.shift++;S.orders=[];let count=S.settings.fastMode?1:(2+Math.min(2,Math.floor(S.lvl/8)));
  for(let i=0;i<count;i++)S.orders.push(makeOrder(i));
  S.active=0;S.tab="shift";save();sound(520,.08);render()
@@ -192,24 +250,33 @@ function makeOrder(n){
  let regulars=PEOPLE.filter(p=>S.people[p.id]?.regular);
  let pool=regulars.length&&Math.random()<.62?regulars:PEOPLE;
  let p=pool[Math.floor(Math.random()*pool.length)];
- let base=78+(S.skills.perception-1)*3;
- return{id:"o"+Date.now()+Math.random(),drink:did,person:p.id,patience:base-(n*5),build:[],done:false,dialog:false,started:Date.now()}
+ let base=78+(S.skills.perception-1)*3+(S.own?Math.max(0,(S.business.comfort-1))*2:0);
+ return{id:"o"+Date.now()+Math.random(),drink:did,person:p.id,patience:Math.min(100,base-(n*5)),build:[],done:false,dialog:false,started:Date.now(),mult:S.own?S.business.price:currentBar().mult}
 }
 function shift(){
  if(!S.orders.length)return`<div class="panel"><h2>Ready for service?</h2><p class="muted">A full shift has multiple tickets, conversations and time pressure.</p><button class="primary" onclick="startShift()">Open the bar</button></div>`;
  let o=S.orders[S.active],d=drinkById(o.drink),p=personById(o.person);
  if(!o)return`<div class="panel"><button class="primary" onclick="startShift()">Start shift</button></div>`;
  let rel=S.people[p.id]?.rel||0;
- return`<div class="panel"><div class="row"><b>Live ticket board</b><span class="gold">${S.orders.filter(x=>!x.done).length} active</span></div><div class="ticketGrid">${S.orders.map((x,i)=>{let pp=personById(x.person),dd=drinkById(x.drink);return`<button class="ticket ${i===S.active?"active ":""}${x.patience<25&&!x.done?"urgent":""}" onclick="S.active=${i};render()"><div class="row"><span>${pp.emoji} <b>${pp.name}</b>${S.people[pp.id]?.regular?" • ⭐":""}</span><span>${x.done?"✓":Math.max(0,Math.round(x.patience))+"%"}</span></div><div class="tiny muted">${dd.icon} ${dd.name}</div></button>`}).join("")}</div></div>
-<div class="panel"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b>${S.people[p.id]?.regular?` <span class="tag">REGULAR</span>`:""}<div class="small muted">${p.bio}</div></div></div><div class="row" style="margin-top:8px"><span class="small">Patience</span><span class="${o.patience<25?"bad":"gold"}">${Math.max(0,Math.round(o.patience))}%</span></div><div class="meter"><i style="width:${Math.max(0,o.patience)}%"></i></div><p style="font-size:16px">“${S.people[p.id]?.regular&&rel>50?"Good to see you again. ":""}I'll have a <b>${d.name}</b>.”</p><div class="wrap"><button class="secondary" onclick="dialogue('${p.id}')">💬 Talk</button><button class="secondary" onclick="nav('guide')">📚 Guide</button><button class="secondary" onclick="askClue('${p.id}')">👀 Read guest</button></div><h3>Make the ${d.name}</h3><div class="actions">${ING.map(x=>`<button class="${o.build.includes(x)?"selected":""}" onclick="pick('${x.replace(/'/g,"\\\\'")}')"><span>${I[x]||"•"}</span>${x}</button>`).join("")}</div><h3>Build</h3><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${x}</span>`).join("")||"<span class='muted tiny'>Nothing yet</span>"}</div><div class="wrap" style="margin-top:10px">${o.prepared?`<button class="primary" onclick="serveOrder()">🍸 Serve ${d.name}</button>`:`<button class="primary" onclick="openPreparation()">Make Cocktail</button>`}<button class="secondary" onclick="o.build=[];render()">Clear</button></div></div>`
+ return`<div class="panel"><div class="row"><b>Live ticket board</b><span class="gold">${S.orders.filter(x=>!x.done).length} active</span></div><div class="ticketGrid">${S.orders.map((x,i)=>{let pp=personById(x.person),dd=drinkById(x.drink);return`<button class="ticket ${i===S.active?"active ":""}${x.patience<25&&!x.done?"urgent":""}" onclick="selectTicket(${i})"><div class="row"><span>${pp.emoji} <b>${pp.name}</b>${S.people[pp.id]?.regular?" • ⭐":""}</span><span id="pat-${i}">${x.done?(x.left?"✗":"✓"):Math.max(0,Math.round(x.patience))+"%"}</span></div><div class="tiny muted">${dd.icon} ${dd.name}</div></button>`}).join("")}</div></div>
+<div class="panel"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b>${S.people[p.id]?.regular?` <span class="tag">REGULAR</span>`:""}<div class="small muted">${p.bio}</div></div></div><div class="row" style="margin-top:8px"><span class="small">Patience</span><span id="patNum" class="${o.patience<25?"bad":"gold"}">${Math.max(0,Math.round(o.patience))}%</span></div><div class="meter"><i id="patMeter" style="width:${Math.min(100,Math.max(0,o.patience))}%"></i></div><p style="font-size:16px">“${S.people[p.id]?.regular&&rel>50?"Good to see you again. ":""}I'll have a <b>${d.name}</b>.”</p><div class="wrap"><button class="secondary" onclick="dialogue('${p.id}')">💬 Talk</button><button class="secondary" onclick="nav('guide')">📚 Guide</button><button class="secondary" onclick="askClue('${p.id}')">👀 Read guest</button></div><h3>Make the ${d.name}</h3><div class="actions">${ING.map(x=>`<button class="${o.build.includes(x)?"selected":""}" onclick="pick('${x.replace(/'/g,"\\\\'")}')"><span>${I[x]||"•"}</span>${x}</button>`).join("")}</div><h3>Build</h3><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${x}</span>`).join("")||"<span class='muted tiny'>Nothing yet</span>"}</div><div class="wrap" style="margin-top:10px">${o.prepared?`<button class="primary" onclick="serveOrder()">🍸 Serve ${d.name}</button>`:`<button class="primary" onclick="openPreparation()">Make Cocktail</button>`}<button class="secondary" onclick="clearBuild()">Clear</button></div></div>`
 }
-function pick(x){let o=S.orders[S.active];if(!o||o.done)return;o.build.push(x);o.patience=Math.max(0,o.patience-(S.up.ice?2:3)-(S.skills.speed-1));sound(330,.025);render()}
-function askClue(id){let p=personById(id),d=S.people[id]||{rel:0};let clue=p.prefs[Math.floor(Math.random()*p.prefs.length)];if(S.skills.perception>=2){toast(p.name+" seems to prefer "+clue+" drinks.");d.rel=Math.min(100,(d.rel||0)+1);S.people[id]=d;save()}else toast("You notice very little. Invest in Perception to read guests better.")}
+function pick(x){let o=S.orders[S.active];if(!o||o.done)return;o.build.push(x);let drain=Math.max(1,(S.up.ice?2:3)-Math.floor((S.skills.speed-1)/3));o.patience=Math.max(0,o.patience-drain);sound(330,.025);save();if(checkPatience(o))return;render()}
+function clearBuild(){let o=S.orders[S.active];if(!o||o.done)return;o.build=[];save();render()}
+function selectTicket(i){S.active=i;save();render()}
+function askClue(id){let p=personById(id),d=S.people[id]||{rel:0},o=S.orders[S.active];if(o&&o.person===id&&o.readGuest){toast("You have already read "+p.name+" this visit.");return}let clue=p.prefs[Math.floor(Math.random()*p.prefs.length)];if(S.skills.perception>=2){toast(p.name+" seems to prefer "+clue+" drinks.");d.rel=Math.min(100,(d.rel||0)+1);if(d.rel>=35)d.regular=true;S.people[id]=d;if(o&&o.person===id)o.readGuest=true;save()}else toast("You notice very little. Invest in Perception to read guests better.")}
 function dialogue(id){
  let p=personById(id),x=document.createElement("div");x.className="modal";x.innerHTML=`<div class="panel"><h2>Talk to ${p.name}</h2><p class="muted">${p.bio}</p><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','night')">Ask about their night</button></div><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','taste')">Ask what they usually like</button></div><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','life')">Ask a personal question</button></div><button class="secondary" onclick="closeSettingsModal()">Close</button></div>`;document.body.appendChild(x)
 }
 function talk(id,type){
- let p=personById(id),d=S.people[id]||{rel:0,visits:0,regular:false,favorites:{},known:[]};let amount=type==="taste"?5:3;d.rel=Math.min(100,(d.rel||0)+amount);if(!d.known)d.known=[];if(type==="taste"&&!d.known.includes(p.prefs[0]))d.known.push(p.prefs[0]);S.people[id]=d;save();document.querySelector(".modal")?.remove();toast(type==="taste"?p.name+" shared a preference. +5 relationship":"Good conversation • relationship +"+amount);render()
+ let p=personById(id),d=S.people[id]||{rel:0,visits:0,regular:false,favorites:{},known:[]},o=S.orders[S.active];
+ document.querySelector(".modal")?.remove();
+ if(o&&o.person===id&&o.talked){toast(p.name+" wants their drink now — one good conversation per visit.");render();return}
+ let amount=(type==="taste"?5:3)+(S.skills.charm>=5?1:0)+(S.skills.charm>=10?1:0);
+ d.rel=Math.min(100,(d.rel||0)+amount);if(d.rel>=35&&!d.regular){d.regular=true;toast(p.name+" became a regular! ❤️")}
+ if(!d.known)d.known=[];if(type==="taste"&&!d.known.includes(p.prefs[0]))d.known.push(p.prefs[0]);
+ S.people[id]=d;if(o&&o.person===id)o.talked=true;save();
+ toast(type==="taste"?p.name+" shared a preference. +"+amount+" relationship":"Good conversation • relationship +"+amount);render()
 }
 
 const PREP_TOOLS=[
@@ -237,71 +304,91 @@ function openPreparation(){
  let o=S.orders[S.active],d=o&&drinkById(o.drink);
  if(!o||o.done||o.prepared||S.prep)return;
  S.prep={orderId:o.id,drink:d.id,tool:null,technique:null,added:[],stage:"ingredients",started:Date.now(),techStart:0,techProgress:0,techGood:0,complete:false};
- renderPreparation();
+ save();renderPreparation();
 }
 function prepAddIngredient(name){
- let p=S.prep,o=S.orders[S.active],d=drinkById(p.drink);
- if(!p||!o||o.id!==p.orderId||p.stage!=="ingredients")return;
+ let p=S.prep;if(!p)return;
+ let o=S.orders[S.active],d=drinkById(p.drink);
+ if(!o||o.id!==p.orderId||p.stage!=="ingredients")return;
  if(p.added.includes(name)){toast("Already added.");return}
  let expected=d.need;
  if(!expected.includes(name)){toast("That isn't part of this recipe.");return}
  p.added.push(name);
  const idx=expected.indexOf(name);
- const correctSoFar=p.added.every((v,i)=>v===expected[i]);
- o.patience=Math.max(0,o.patience-(S.up.ice?1:2));
+ let drain=S.skills.speed>=5?1:(S.up.ice?1:2);
+ o.patience=Math.max(0,o.patience-drain);
  sound(360+idx*35,.04);
+ save();
+ if(checkPatience(o))return;
  renderPreparation();
 }
+function prepStage(stage){if(!S.prep)return;S.prep.stage=stage;save();renderPreparation()}
 function prepChooseTool(id){
  let p=S.prep,o=S.orders[S.active];
  if(!p||!o)return;
  const tool=PREP_TOOLS.find(x=>x.id===id);
  if(!tool)return;
- p.tool=id;sound(470,.05);renderPreparation();
+ p.tool=id;sound(470,.05);save();renderPreparation();
 }
 function prepChooseTechnique(id){
  let p=S.prep,o=S.orders[S.active];
  if(!p||!o)return;
  const tech=PREP_TECHS.find(x=>x.id===id);
  if(!tech)return;
- p.technique=id;sound(520,.05);renderPreparation();
+ p.technique=id;sound(520,.05);save();renderPreparation();
 }
 function prepStartTechnique(){
- let p=S.prep,o=S.orders[S.active],d=drinkById(p.drink);
- if(!p||!o||p.stage!=="technique")return;
+ let p=S.prep;if(!p)return;
+ let o=S.orders[S.active],d=drinkById(p.drink);
+ if(!o||p.stage!=="technique")return;
  if(!p.tool||!p.technique){toast("Choose your equipment and technique first.");return}
  p.stage="perform";p.techStart=Date.now();p.techProgress=0;p.techGood=0;
  const chosen=p.technique;
  p.techDuration=chosen==="Shake"?2100:chosen==="Stir"?2400:chosen==="Muddle"?2200:chosen==="Build"?900:1600;
- renderPreparation();runTechniqueLoop();
+ save();renderPreparation();runTechniqueLoop();
+}
+function techScore(progress){
+ const lo=S.up.tools?65:70,hi=S.up.tools?92:90;
+ if(progress>=lo&&progress<=hi)return 100;
+ if(progress<lo)return Math.round(progress/lo*100);
+ return Math.round(Math.max(40,100-(progress-hi)/(100-hi)*60));
+}
+function prepStopTechnique(){
+ let p=S.prep;if(!p||p.stage!=="perform")return;
+ const duration=p.techDuration||1600;
+ p.techProgress=Math.min(100,(Date.now()-p.techStart)/duration*100);
+ p.techGood=techScore(p.techProgress);
+ p.stage="finish";save();renderPreparation();
 }
 function runTechniqueLoop(){
  let p=S.prep;if(!p||p.stage!=="perform")return;
  let d=drinkById(p.drink),spec=prepSpec(d),elapsed=Date.now()-p.techStart;
  const duration=p.techDuration||spec.duration;
  p.techProgress=Math.min(100,elapsed/duration*100);
- // Perfect zone is 70-100%, with a small tolerance after the target.
- p.techGood=p.techProgress>=70?Math.min(100,(p.techProgress-70)/30*100):0;
  const meter=document.getElementById("techFill"),num=document.getElementById("techNum"),tool=document.getElementById("prepTool");
  if(meter)meter.style.width=p.techProgress+"%";
  if(num)num.textContent=Math.round(p.techProgress)+"%";
  if(tool){const a=p.technique;tool.className="tool "+(a==="Shake"?"shakeAnim":a==="Stir"?"stirAnim":a==="Muddle"?"muddleAnim":a==="Build"?"buildAnim":"strainAnim");}
  if(p.techProgress>=100){
-   p.stage="finish";p.techGood=100;renderPreparation();return;
+   p.stage="finish";p.techGood=techScore(100);save();renderPreparation();return;
  }
  requestAnimationFrame(runTechniqueLoop);
 }
 function prepFinish(){
- let p=S.prep,o=S.orders[S.active],d=drinkById(p.drink);
- if(!p||!o)return;
+ let p=S.prep;if(!p)return;
+ let o=S.orders[S.active],d=drinkById(p.drink);
+ if(!o)return;
  if(p.stage!=="finish"){toast("Finish the technique first.");return}
- const exactIngredients=p.added.length===d.need.length&&p.added.every((v,i)=>v===d.need[i]);
- const ingredientScore=exactIngredients?70:Math.round(p.added.filter((x,i)=>x===d.need[i]).length/d.need.length*70);
+ const optional=d.optional||[];
+ const target=p.added.some(x=>optional.includes(x))?d.need:d.need.filter(x=>!optional.includes(x));
+ const exactIngredients=p.added.length===target.length&&p.added.every((v,i)=>v===target[i]);
+ const misplaced=p.added.filter((x,i)=>x!==target[i]).length;
+ const ingredientScore=exactIngredients?50:Math.max(20,50-6*misplaced);
  const correctTechnique=p.technique===d.tech || (d.tech.includes("Shake")&&p.technique==="Shake") || (d.tech.includes("Stir")&&p.technique==="Stir") || (d.tech.includes("Muddle")&&p.technique==="Muddle");
  const correctTool=(d.tech.includes("Shake")&&p.tool==="shaker")||(d.tech.includes("Stir")&&p.tool==="mixing")||(d.tech.includes("Muddle")&&p.tool==="muddler")||((d.tech==="Build"||d.tech.includes("Build"))&&p.tool==="glass");
- const techniqueScore=p.techGood||0;
- const choiceScore=(correctTechnique?15:4)+(correctTool?15:4);
- const score=Math.round(ingredientScore+choiceScore+techniqueScore*.3);
+ const timingScore=Math.round((p.techGood||0)/100*20);
+ const choiceScore=(correctTechnique?15:0)+(correctTool?15:0);
+ const score=Math.round(ingredientScore+choiceScore+timingScore);
  o.build=[...p.added];
  o.prepScore=Math.max(0,Math.min(100,score));
  o.prepared=true;
@@ -318,7 +405,7 @@ function renderPreparation(){
  if(!o||!d||!p)return render();
  const correct=prepSpec(d);
  let stage=p.stage;
- let stageText=stage==="ingredients"?"Add the ingredients in the recipe order.":stage==="tool"?"Choose any equipment. The recipe's recommended tool is marked ★.":stage==="technique"?"Choose any technique. The recipe's recommended technique is marked ★.":stage==="perform"?"Perform your chosen technique. Your choice affects the final score.":"Technique complete. Finish the cocktail.";
+ let stageText=stage==="ingredients"?"Add the ingredients in the recipe order.":stage==="tool"?"Choose any equipment. The recipe's recommended tool is marked ★.":stage==="technique"?"Choose any technique. The recipe's recommended technique is marked ★.":stage==="perform"?"Stop in the green zone (70–90%) for perfect timing. Too early or too late costs points.":"Technique complete. Finish the cocktail.";
  let selectedTool=PREP_TOOLS.find(x=>x.id===p.tool);
  let selectedTech=PREP_TECHS.find(x=>x.id===p.technique);
  let toolIcon=selectedTool?selectedTool.icon:"🍸";
@@ -326,52 +413,63 @@ function renderPreparation(){
  if(stage==="ingredients"){
    let buttons=d.need.map(function(x){
      let disabled=p.added.includes(x)?" disabled":"";
-     return '<button'+disabled+' onclick="prepAddIngredient(\''+x.replace(/'/g,"\\'")+'\')"><span style="font-size:20px">'+(I[x]||"•")+'</span><br>'+x+'</button>';
+     return '<button'+disabled+' onclick="prepAddIngredient(\''+x.replace(/'/g,"\\'")+'\')"><span style="font-size:20px">'+(I[x]||"•")+'</span><br>'+x+((d.optional||[]).includes(x)?'<br><span class="tiny muted">optional</span>':"")+'</button>';
    }).join("");
    let chips=p.added.map(function(x,i){return '<span class="chip">'+(i+1)+'. '+(I[x]||"•")+' '+x+'</span>';}).join("");
    content='<h3>Add ingredients</h3><div class="prepIngredients">'+buttons+'</div><div class="prepBuild">'+(chips||"<span class='tiny muted'>Nothing added yet</span>")+'</div>';
-   if(p.added.length===d.need.length)content+='<button class="primary" onclick="S.prep.stage=\'tool\';renderPreparation()">Choose equipment</button>';
+   const requiredCount=d.need.filter(x=>!(d.optional||[]).includes(x)).length;
+   if(p.added.filter(x=>!(d.optional||[]).includes(x)).length>=requiredCount)content+='<button class="primary" onclick="prepStage(\'tool\')">Choose equipment</button>';
  }else if(stage==="tool"){
    let buttons=PREP_TOOLS.map(function(t){return '<button class="'+(p.tool===t.id?"selected":"")+'" onclick="prepChooseTool(\''+t.id+'\')">'+t.icon+'<br>'+t.name+(t.id===correct.tool?'<br><b>★ Recommended</b>':"")+'</button>';}).join("");
    content='<h3>Equipment</h3><div class="prepTools">'+buttons+'</div>';
-   content+=p.tool?'<button class="primary" onclick="S.prep.stage=\'technique\';renderPreparation()">Choose technique</button>':'<div class="tiny muted">You can choose any tool. The wrong choice will affect drink quality.</div>';
+   content+=p.tool?'<button class="primary" onclick="prepStage(\'technique\')">Choose technique</button>':'<div class="tiny muted">You can choose any tool. The wrong choice will affect drink quality.</div>';
  }else if(stage==="technique"){
    let buttons=PREP_TECHS.map(function(t){let rec=(t.id===d.tech||d.tech.includes(t.id));return '<button class="'+(p.technique===t.id?"selected":"")+'" onclick="prepChooseTechnique(\''+t.id+'\')">'+t.icon+'<br>'+t.name+(rec?'<br><b>★ Recommended</b>':"")+'</button>';}).join("");
    content='<h3>Mixing technique</h3><div class="prepTools">'+buttons+'</div>';
    if(p.technique)content+='<div class="card"><b>'+selectedTech.name+'</b><div class="tiny muted">'+selectedTech.desc+'</div></div><button class="primary" onclick="prepStartTechnique()">▶ Start '+selectedTech.name+'</button>';
    else content+='<div class="tiny muted">Try different techniques. Only the correct one earns the best score.</div>';
  }else if(stage==="perform"){
-   content='<h3>'+(selectedTech?selectedTech.name:"Technique")+'</h3><div class="techMeter"><i id="techFill"></i></div><div class="tiny"><span id="techNum">0</span>%</div>';
+   content='<h3>'+(selectedTech?selectedTech.name:"Technique")+'</h3><div class="techMeter"><i id="techFill"></i></div><div class="tiny"><span id="techNum">0</span>% — stop in the green zone</div><button class="primary" onclick="prepStopTechnique()">⏹ Stop</button>';
  }else{
    content='<h3>Finished</h3><div class="card"><b>Technique complete!</b><div class="tiny muted">Equipment: '+(selectedTool?selectedTool.name:"Unknown")+' • Technique: '+(selectedTech?selectedTech.name:"Unknown")+'</div></div><button class="primary" onclick="prepFinish()">Finish cocktail</button>';
  }
  let stageIcon=stage==="ingredients"?toolIcon:(selectedTech?selectedTech.icon:correct.icon);
- let appHtml='<div class="panel prepStation"><div class="prepHeader"><div><h2 style="margin:0">'+d.icon+' '+d.name+'</h2><div class="tiny muted">Recipe recommends: '+correct.name+' • '+d.tech+'</div></div><span class="tag">'+stage.toUpperCase()+'</span></div><div class="stationStage"><div class="barCounter"></div><div id="prepTool" class="tool">'+stageIcon+'</div><div class="liquid" style="height:'+Math.min(82,p.added.length*11)+'px"></div><div class="bottleAnim">🍾</div><div class="iceAnim">🧊</div><div class="bartenderAnim">'+S.character.skin+'</div></div><div class="prepHint">'+stageText+'</div>'+content+'<div class="wrap" style="margin-top:10px"><button class="secondary" onclick="cancelPreparation()">Cancel</button></div></div>';
+ let appHtml='<div class="panel prepStation"><div class="prepHeader"><div><h2 style="margin:0">'+d.icon+' '+d.name+'</h2><div class="tiny muted">Recipe recommends: '+correct.name+' • '+d.tech+'</div></div><span class="tag">'+stage.toUpperCase()+'</span></div><div class="stationStage"><div class="barCounter"></div><div id="prepTool" class="tool">'+stageIcon+'</div><div class="liquid" style="height:'+Math.min(82,p.added.length*11)+'px"></div><div class="bottleAnim">🍾</div><div class="iceAnim">🧊</div><div class="bartenderAnim">'+avatarSVG(S.character,64)+'</div></div><div class="prepHint">'+stageText+'</div>'+content+'<div class="wrap" style="margin-top:10px"><button class="secondary" onclick="cancelPreparation()">Cancel</button></div></div>';
  document.getElementById("app").innerHTML='<header><div class="title">🍸 The Night Shift</div><div class="sub">'+rank()+' • '+(S.own?S.ownName:currentBar().name)+'</div></header><main>'+appHtml+'</main>';
 }
 function serveOrder(){
- let o=S.orders[S.active],d=drinkById(o.drink),p=personById(o.person);if(!o||o.done)return;
+ let o=S.orders[S.active];if(!o||o.done||!o.prepared)return;
+ if(Date.now()-lastServeAt<800)return;
+ lastServeAt=Date.now();
+ let d=drinkById(o.drink),p=personById(o.person);
  let old=S.people[p.id]||{rel:0,visits:0,regular:false,favorites:{},known:[]};
- let exact=o.build.length===d.need.length&&o.build.every((x,i)=>x===d.need[i]);
- let correct=o.build.filter((x,i)=>x===d.need[i]).length;
- let score=o.prepScore!==undefined?Math.round((o.prepScore+Math.round(correct/d.need.length*100))/2):Math.round(correct/d.need.length*100);
+ const optional=d.optional||[];
+ const target=o.build.some(x=>optional.includes(x))?d.need:d.need.filter(x=>!optional.includes(x));
+ let exact=o.build.length===target.length&&o.build.every((x,i)=>x===target[i]);
+ let correct=o.build.filter((x,i)=>x===target[i]).length;
+ let score=o.prepScore!==undefined?o.prepScore:Math.round(correct/target.length*100);
+ let perfect=exact&&score>=95;
  let liked=p.likes.includes(d.name),known=old.known?.includes(p.prefs[0]);
- let bonus=exact?1.5:score>=70?1:.55;
+ let bonus=perfect?1.5:score>=85?1.15:score>=70?1:.55;
  if(liked)bonus+=.28;if(known&&liked)bonus+=.12;if(S.skills.mixology>1)bonus+=.035*(S.skills.mixology-1);
- let tip=Math.max(1,Math.round(d.pay*bonus*(S.own?S.business.price:currentBar().mult)*(S.up.glass?1.1:1)));
+ let patienceFactor=o.patience>=50?1:o.patience>=25?.85:.7;
+ let charmFactor=1+Math.max(0,S.skills.charm-1)*.02;
+ let qualityFactor=S.own?1+Math.max(0,S.business.quality-1)*.02:1;
+ let mult=o.mult!==undefined?o.mult:(S.own?S.business.price:currentBar().mult);
+ let tip=Math.max(1,Math.round(d.pay*bonus*mult*(S.up.glass?1.1:1)*patienceFactor*charmFactor*qualityFactor));
  let xp=Math.max(3,Math.round(d.xp*bonus));
- let rep=(exact?3:score>=70?1:0)+(liked?2:0);
- old.visits=(old.visits||0)+1;old.rel=Math.min(100,(old.rel||0)+(exact?(liked?14:9):score>=70?4:1));
+ let rep=(perfect?3:score>=70?1:0)+(liked?2:0);
+ old.visits=(old.visits||0)+1;old.rel=Math.min(100,(old.rel||0)+(perfect?(liked?14:9):score>=70?4:1));
  old.favorites=old.favorites||{};old.favorites[d.name]=(old.favorites[d.name]||0)+1;
  if(old.rel>=35&&!old.regular){old.regular=true;toast(p.name+" became a regular! ❤️")}
  if(old.rel>=75&&liked)toast(p.name+" really trusts your taste. ⭐");
- S.people[p.id]=old;o.done=true;S.served++;if(exact)S.perfect++;
- gain(xp,tip,rep);sound(exact?780:520,.09);
- toast(`${exact?"Perfect":"Served"} ${d.name} • +${xp} XP • €${tip}`);
+ S.people[p.id]=old;o.done=true;o.perfectDrink=perfect;S.served++;if(perfect)S.perfect++;
+ gain(xp,tip,rep);sound(perfect?780:520,.09);
+ toast(`${perfect?"Perfect":"Served"} ${d.name} • +${xp} XP • €${tip}`);
  let next=S.orders.findIndex(x=>!x.done);if(next>=0){S.active=next;render()}else{shiftSummary()}
 }
 function shiftSummary(){
- let x=document.createElement("div");x.className="modal";let perfect=S.orders.filter(o=>{let d=drinkById(o.drink);return o.build.length===d.need.length&&o.build.every((v,i)=>v===d.need[i])}).length;
+ let x=document.createElement("div");x.className="modal";let perfect=S.orders.filter(o=>o.perfectDrink).length;
  x.innerHTML=`<div class="panel"><div class="bigResult"><div class="icon">🌙</div><h2>Shift complete</h2><div class="score">${perfect}/${S.orders.length}</div><div class="muted">perfect drinks</div></div><div class="grid2"><div class="card"><b>Guests</b><div>${S.orders.length}</div></div><div class="card"><b>Regulars</b><div>${Object.values(S.people).filter(p=>p.regular).length}</div></div></div><button class="primary" onclick="finishShift()">Close shift</button></div>`;document.body.appendChild(x)
 }
 function finishShift(){
@@ -384,20 +482,54 @@ function finishShift(){
 }
 function career(){
  let desc={speed:"Faster tickets and better patience.",mixology:"Higher quality rewards.",knowledge:"Unlocks recipes and reveals clues.",charm:"Better tips and relationship gains.",perception:"Better guest preference clues.",management:"Improves business systems."};
- return`<div class="panel"><h2>Character</h2><div style="text-align:center;font-size:70px">${S.character.skin}</div><div class="row"><b>${S.character.name}</b><span>${rank()}</span></div><button class="secondary" style="margin-top:8px" onclick="customize()">Customize bartender</button></div><div class="panel"><div class="row"><h2 style="margin:0">Skill points</h2><span class="gold">${S.points}</span></div>${Object.entries(S.skills).map(([k,v])=>`<div class="card"><div class="row"><b>${k[0].toUpperCase()+k.slice(1)}</b><span>Lv ${v}</span></div><div class="small muted">${desc[k]}</div><button class="secondary" style="margin-top:6px" ${S.points<1?"disabled":""} onclick="spend('${k}')">Spend 1 point</button></div>`).join("")}</div><div class="panel"><h2>Career ladder</h2>${[["Barback",1],["Junior Bartender",4],["Bartender",8],["Senior Bartender",16],["Guest Bartender",24],["Bar Owner",30]].map(x=>`<div class="card ${S.lvl<x[1]?"locked":""}"><b>${S.lvl>=x[1]?"✓":"🔒"} ${x[0]}</b><div class="tiny muted">Level ${x[1]}</div></div>`).join("")}</div>`
+ return`<div class="panel"><h2>Character</h2><div style="text-align:center">${avatarSVG(S.character,130)}</div><div class="row"><b>${S.character.name}</b><span>${rank()}</span></div><button class="secondary" style="margin-top:8px" onclick="customize()">Customize bartender</button></div><div class="panel"><div class="row"><h2 style="margin:0">Skill points</h2><span class="gold">${S.points}</span></div>${Object.entries(S.skills).map(([k,v])=>`<div class="card"><div class="row"><b>${k[0].toUpperCase()+k.slice(1)}</b><span>Lv ${v}</span></div><div class="small muted">${desc[k]}</div><button class="secondary" style="margin-top:6px" ${S.points<1?"disabled":""} onclick="spend('${k}')">Spend 1 point</button></div>`).join("")}</div><div class="panel"><h2>Career ladder</h2>${[["Barback",1],["Junior Bartender",4],["Bartender",8],["Senior Bartender",16],["Guest Bartender",24],["Bar Owner",30]].map(x=>`<div class="card ${S.lvl<x[1]?"locked":""}"><b>${S.lvl>=x[1]?"✓":"🔒"} ${x[0]}</b><div class="tiny muted">Level ${x[1]}</div></div>`).join("")}</div>`
 }
 function spend(k){if(S.points>0){S.points--;S.skills[k]++;unlock();save();render()}}
 function closeTopModal(){document.querySelector(".modal")?.remove()}
+function custSet(key,value){
+ if(!custDraft)return;
+ custDraft[key]=value;
+ if(key==="gender"&&value==="f")custDraft.beard="none";
+ const nameEl=document.getElementById("nm");
+ if(nameEl)custDraft.name=nameEl.value;
+ const body=document.getElementById("custBody");
+ if(body)body.innerHTML=customizeBody();
+}
+function custOptions(key,options,swatch){
+ return `<div class="wrap">${options.map(o=>{const val=o[0],label=o[1];const on=custDraft[key]===val?" on":"";
+  return swatch?`<button class="choice${on}" title="${label}" aria-label="${label}" style="width:44px;height:44px;border-radius:50%;background:${val};padding:0" onclick="custSet('${key}','${val}')"></button>`
+               :`<button class="choice${on}" onclick="custSet('${key}','${val}')">${label}</button>`}).join("")}</div>`;
+}
+function customizeBody(){
+ const d=custDraft;
+ return `<div style="text-align:center;background:#1d1428;border:1px solid #3b2d44;border-radius:14px;padding:8px">${avatarSVG(d,150)}<div class="tiny muted">${d.gender==="f"?"Female":"Male"} bartender</div></div>
+ <h3>Name</h3><input id="nm" value="${d.name}" oninput="custDraft.name=this.value" style="width:100%;padding:10px;border-radius:9px;border:1px solid #4b3b55;background:#241a2d;color:white">
+ <h3>Bartender</h3>${custOptions("gender",[["m","♂ Male"],["f","♀ Female"]])}
+ <h3>Skin tone</h3>${custOptions("skinTone",SKIN_TONES.map(x=>[x,x]),true)}
+ <h3>Hairstyle</h3>${custOptions("hairStyle",HAIR_STYLES)}
+ <h3>Hair colour</h3>${custOptions("hairColor",HAIR_COLORS,true)}
+ ${d.gender==="m"?`<h3>Beard</h3>${custOptions("beard",BEARDS)}`:""}
+ <h3>Outfit</h3>${custOptions("outfit",OUTFITS)}
+ <h3>Outfit colour</h3>${custOptions("outfitColor",OUTFIT_COLORS,true)}`;
+}
 function saveCustomization(){
- const name=document.getElementById("nm");
- S.character.name=(name?.value||"").trim()||"Alex";
+ if(custDraft){
+  const nameEl=document.getElementById("nm");
+  custDraft.name=((nameEl?nameEl.value:custDraft.name)||"").trim()||"Alex";
+  S.character=normalizeCharacter(custDraft);
+  S.character.skin=S.character.gender==="f"?"👩🏽":"🧑🏽";
+  custDraft=null;
+ }
  save();
  closeTopModal();
- toast("Bartender profile saved");
+ toast("Bartender saved");
  render();
 }
-function customize(){
- let x=document.createElement("div");x.className="modal";x.innerHTML=`<div class="panel"><h2>Customize bartender</h2><input id="nm" value="${S.character.name}" style="width:100%;padding:10px;border-radius:9px;border:1px solid #4b3b55;background:#241a2d;color:white"><h3>Appearance</h3><div class="grid2">${["🧑🏽","👩🏽","🧑🏻","👩🏻","🧑🏾","👩🏾","🧑🏿","👩🏿"].map(a=>`<button class="choice ${S.character.skin===a?"on":""}" onclick="S.character.skin='${a}';document.querySelectorAll('.choice').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${a}</button>`).join("")}</div><h3>Outfit</h3><div class="grid2">${["Classic","Vest","Shirt","Luxury"].map(a=>`<button class="choice ${S.character.outfit===a?"on":""}" onclick="S.character.outfit='${a}';document.querySelectorAll('.choice').forEach(b=>b.classList.remove('on'));this.classList.add('on')">👔 ${a}</button>`).join("")}</div><div class="wrap" style="margin-top:10px"><button class="primary" onclick="saveCustomization()">Save</button><button class="secondary" onclick="closeTopModal()">Cancel</button></div></div>`;document.body.appendChild(x)
+function customize(isNew){
+ custDraft=normalizeCharacter(S.character);
+ let x=document.createElement("div");x.className="modal";
+ x.innerHTML=`<div class="panel"><h2>${isNew?"Create your bartender":"Customize bartender"}</h2><div id="custBody">${customizeBody()}</div><div class="wrap" style="margin-top:12px"><button class="primary" onclick="saveCustomization()">${isNew?"Start working":"Save"}</button><button class="secondary" onclick="custDraft=null;closeTopModal()">${isNew?"Use default look":"Cancel"}</button></div></div>`;
+ document.body.appendChild(x);
 }
 function people(){
  return`<div class="panel"><h2>People & Regulars</h2><p class="small muted">Every guest remembers drinks, conversations and your service. Learn their preferences and they'll become part of your story.</p>${PEOPLE.map(p=>{let d=S.people[p.id]||{rel:0,visits:0,regular:false,favorites:{},known:[]};let fav=Object.entries(d.favorites||{}).sort((a,b)=>b[1]-a[1])[0];return`<div class="card"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b> ${d.regular?'<span class="tag">REGULAR</span>':''}<div class="small muted">${p.bio}</div></div></div><div class="row small" style="margin-top:7px"><span>Relationship</span><span>${d.rel||0}/100</span></div><div class="meter"><i style="width:${d.rel||0}%"></i></div><div class="tiny muted" style="margin-top:6px">Visits: ${d.visits||0}${fav?" • Favorite: "+fav[0]:""}${d.known?.length?" • Learned: "+d.known.join(", "):""}</div><div class="tiny gold" style="margin-top:5px">Likes: ${p.likes.join(" • ")}</div></div>`}).join("")}</div>`
@@ -406,7 +538,7 @@ function guide(){
  return`<div class="panel"><h2>📚 Bartender's Guide</h2><p class="small muted">Recipes, techniques, ingredients, customer advice and career information.</p><p class="tiny gold">Recipe QA pass: ingredients, technique, glass, ice and garnish reviewed for this test build.</p><div class="tabs">${[["recipes","🍸 Recipes"],["tech","🧊 Tech"],["basics","📖 Basics"],["known","🧠 Known"]].map(x=>`<button class="${S.guide===x[0]?"on":""}" onclick="S.guide='${x[0]}';render()">${x[1]}</button>`).join("")}</div>${S.guide==="recipes"?recipes():S.guide==="tech"?techGuide():S.guide==="known"?knownGuide():basicGuide()}</div>`
 }
 function recipes(){
- return`<input class="search" placeholder="Search cocktail, ingredient or technique..." value="${S.guideSearch||""}" oninput="S.guideSearch=this.value;filterRecipes(this.value)"><div id="recipeList">${DRINKS.map(d=>{let known=S.recipes.includes(d.id);return`<div class="card recipeCard" data-search="${(d.name+" "+d.need.join(" ")+" "+d.tech+" "+d.cat).toLowerCase()}"><div class="row"><b>${d.icon} ${d.name}</b><span class="tag">${d.cat}</span></div><div class="tiny muted">${d.tech} • ${d.glass} • ${d.ice} • ${d.garnish}</div><div class="chips" style="margin-top:6px">${d.need.map(x=>`<span class="chip">${I[x]||"•"} ${x}</span>`).join("")}</div><p class="small">${d.notes}</p>${known?'<span class="good tiny">✓ Known recipe</span>':`<span class="bad tiny">🔒 Unlock at level ${d.unlock} + Knowledge</span>`}</div>`}).join("")}</div>`
+ return`<input class="search" placeholder="Search cocktail, ingredient or technique..." value="${S.guideSearch||""}" oninput="S.guideSearch=this.value;filterRecipes(this.value)"><div id="recipeList">${DRINKS.map(d=>{let known=S.recipes.includes(d.id);return`<div class="card recipeCard" data-search="${(d.name+" "+d.need.join(" ")+" "+d.tech+" "+d.cat).toLowerCase()}"><div class="row"><b>${d.icon} ${d.name}</b><span class="tag">${d.cat}</span></div><div class="tiny muted">${d.tech} • ${d.glass} • ${d.ice} • ${d.garnish}</div><div class="chips" style="margin-top:6px">${d.need.map(x=>`<span class="chip">${I[x]||"•"} ${x}${(d.optional||[]).includes(x)?" (optional)":""}</span>`).join("")}</div><p class="small">${d.notes}</p>${known?'<span class="good tiny">✓ Known recipe</span>':`<span class="bad tiny">🔒 Unlock at level ${d.unlock} + Knowledge</span>`}</div>`}).join("")}</div>`
 }
 function filterRecipes(q){q=q.toLowerCase();document.querySelectorAll(".recipeCard").forEach(el=>el.style.display=el.dataset.search.includes(q)?"block":"none")}
 function techGuide(){return Object.entries(TECHS).map(([k,v])=>`<div class="card"><b>${k}</b><p class="small muted">${v}</p></div>`).join("")}
@@ -415,14 +547,14 @@ function knownGuide(){return`<div class="card"><b>What you've learned</b><p clas
 function venues(){
  return`<div class="panel"><h2>Venues</h2>${BARS.map(b=>`<div class="card ${S.lvl<b.lvl?"locked":""}"><div class="row"><b>${S.bar===b.id?"📍 ":""}${b.name}</b><span>${S.lvl>=b.lvl?"Unlocked":"Lv "+b.lvl}</span></div><div class="tiny muted">${b.type} — ${b.desc}</div><div class="tiny gold">Reward ×${b.mult}</div>${S.lvl>=b.lvl&&S.bar!==b.id?`<button class="secondary" style="margin-top:6px" onclick="travel(${b.id})">Travel</button>`:""}</div>`).join("")}</div><div class="panel"><h2>Equipment</h2>${[["ice","🧊 Ice machine",90,"Slower patience loss"],["tools","🔧 Precision tools",140,"Better quality"],["glass","🍸 Premium glassware",220,"10% better tips"]].map(x=>`<div class="card"><div class="row"><b>${x[1]}</b><span>${S.up[x[0]]?"OWNED":"€"+x[2]}</span></div><div class="tiny muted">${x[3]}</div>${!S.up[x[0]]?`<button class="secondary" style="margin-top:6px" ${S.money<x[2]?"disabled":""} onclick="buy('${x[0]}',${x[2]})">Buy</button>`:""}</div>`).join("")}</div>`
 }
-function travel(id){S.bar=id;save();toast("Now working at "+currentBar().name);render()}
+function travel(id){S.bar=id;save();toast("Now working at "+currentBar().name+(S.orders.some(o=>!o.done)?" — current tickets keep their original bar rates":""));render()}
 function buy(k,c){if(S.money>=c&&!S.up[k]){S.money-=c;S.up[k]=true;save();toast("Upgrade installed");render()}}
 function mybar(){
  if(!S.own)return`<div class="panel"><h2>🏗️ Your own bar</h2><p class="muted">The long-term endgame.</p><div class="card"><b>Requirements</b><div class="tiny muted">Level 30 • €5,000 • Reputation 100</div></div><button class="primary" ${S.lvl<30||S.money<5000||S.rep<100?"disabled":""} onclick="buyOwn()">Open your bar — €5,000</button></div>`;
  return`<div class="panel"><h2>🏗️ ${S.ownName}</h2><p class="muted">Your own establishment. Regulars from your career can become your first community.</p><div class="grid3"><div class="card"><b>Price</b><div>×${S.business.price.toFixed(1)}</div></div><div class="card"><b>Quality</b><div>${S.business.quality}</div></div><div class="card"><b>Comfort</b><div>${S.business.comfort}</div></div></div><h3>Invest</h3>${[["price","Raise prices",800,"Higher revenue; guests expect more."],["quality","Upgrade quality",1200,"Better tips and reputation."],["comfort","Improve comfort",1000,"Regulars are more likely to visit."]].map(x=>`<div class="card"><div class="row"><b>${x[1]}</b><span>€${x[2]}</span></div><div class="tiny muted">${x[3]}</div><button class="secondary" style="margin-top:6px" ${S.money<x[2]?"disabled":""} onclick="ownUpgrade('${x[0]}',${x[2]})">Invest</button></div>`).join("")}<h3>Staff</h3>${S.staff.map(s=>`<div class="card"><div class="row"><b>${s.name}</b><span>Lv ${s.lv}</span></div><div class="tiny muted">${s.role}</div></div>`).join("")||"<p class='muted tiny'>No staff yet.</p>"}<div class="wrap"><button class="secondary" onclick="hire()">Hire bartender — €600</button><button class="secondary" onclick="renameBar()">Rename bar</button></div></div>`
 }
 function buyOwn(){if(S.lvl>=30&&S.money>=5000&&S.rep>=100){S.money-=5000;S.own=true;save();toast("You opened your own bar! 🍸");render()}}
-function ownUpgrade(k,c){if(S.money<c)return;S.money-=c;if(k==="price")S.business.price=Math.min(1.8,S.business.price+.2);if(k==="quality")S.business.quality++;if(k==="comfort")S.business.comfort++;save();toast("Business upgraded");render()}
+function ownUpgrade(k,c){if(k==="price"&&S.business.price>=1.8){toast("Prices are already at the maximum (×1.8).");return}if((k==="quality"||k==="comfort")&&S.business[k]>=10){toast("Already at maximum level.");return}if(S.money<c)return;S.money-=c;if(k==="price")S.business.price=Math.min(1.8,Math.round((S.business.price+.2)*10)/10);if(k==="quality")S.business.quality++;if(k==="comfort")S.business.comfort++;save();toast("Business upgraded");render()}
 function hire(){if(S.money>=600){S.money-=600;let names=["Lena","Tom","Jordan","Bea","Sam","Noah"];S.staff.push({name:names[S.staff.length%names.length],role:"Bartender",lv:1});save();toast("New bartender hired");render()}}
 function renameBar(){let n=prompt("Name your bar",S.ownName);if(n){S.ownName=n.trim().slice(0,30)||S.ownName;save();render()}}
 function toggleSound(btn){
@@ -479,22 +611,57 @@ function runDiagnostics(){
 }
 function srcHas(term){return document.documentElement.innerHTML.includes(term)}
 function resetSave(){if(confirm("Delete all The Night Shift progress on this device?")){localStorage.removeItem("tns_final_test");location.reload()}}
+function patienceRate(){
+ let rate=.35;
+ rate*=1-Math.min(.5,Math.max(0,S.skills.speed-1)*.05);
+ rate*=1-Math.min(.27,Math.max(0,S.skills.management-1)*.03);
+ rate*=1-Math.min(.25,(S.staff?S.staff.length:0)*.05);
+ return rate;
+}
+function expireOrder(o){
+ if(o.done)return;
+ o.done=true;o.left=true;o.patience=0;
+ let p=personById(o.person);
+ S.rep=Math.max(0,S.rep-2);
+ let d=S.people[p.id]||{rel:0,visits:0,regular:false,favorites:{},known:[]};
+ d.rel=Math.max(0,(d.rel||0)-5);S.people[p.id]=d;
+ if(S.prep&&S.prep.orderId===o.id)S.prep=null;
+ save();
+ toast(p.name+" left without being served • reputation -2");
+ sound(220,.15);
+ let next=S.orders.findIndex(x=>!x.done);
+ if(next<0){if(!S.prep)shiftSummary()}
+ else if(S.orders[S.active]&&S.orders[S.active].done){S.active=next;if(!S.prep)render()}
+ else if(!S.prep&&S.tab==="shift")render();
+}
+function checkPatience(o){if(o&&!o.done&&o.patience<=0){expireOrder(o);return true}return false}
+setInterval(()=>{
+ if(!gameStarted||document.hidden||!S.orders.some(o=>!o.done))return;
+ let rate=patienceRate(),expired=[];
+ S.orders.forEach(o=>{if(!o.done){o.patience=Math.max(0,o.patience-rate);if(o.patience<=0)expired.push(o)}});
+ S.orders.forEach((o,i)=>{let el=document.getElementById("pat-"+i);if(el&&!o.done)el.textContent=Math.round(o.patience)+"%"});
+ let active=S.orders[S.active];
+ if(active&&!active.done){let num=document.getElementById("patNum"),meter=document.getElementById("patMeter");if(num){num.textContent=Math.round(active.patience)+"%";num.className=active.patience<25?"bad":"gold"}if(meter)meter.style.width=Math.min(100,active.patience)+"%"}
+ if(expired.length)expired.forEach(expireOrder);else save();
+},1000);
 function claimEvent(){
  if(!S.event)return;
  const e=S.event;
  const key="event:"+e[1];
- if(S.claimedEvents?.includes(key)){S.event=null;closeTopModal();render();return}
+ document.querySelector(".eventModal")?.remove();
+ S.event=null;
+ if(S.claimedEvents?.includes(key)){if(S.eventQueue?.length)S.event=S.eventQueue.shift();save();render();return}
  S.claimedEvents=S.claimedEvents||[];
  S.claimedEvents.push(key);
- S.event=null;
- closeTopModal();
  gain(e[3],e[4],e[5]);
  toast("Story event completed • reward claimed once");
+ if(!S.event&&S.eventQueue?.length)S.event=S.eventQueue.shift();
+ save();
  render();
 }
 function eventModal(){
- if(!S.event)return;
- let e=S.event,x=document.createElement("div");x.className="modal";
+ if(!S.event||document.querySelector(".eventModal"))return;
+ let e=S.event,x=document.createElement("div");x.className="modal eventModal";
  x.innerHTML=`<div class="panel"><div class="tiny gold">STORY EVENT</div><h2>${e[1]}</h2><p>${e[2]}</p><div class="card">Reward: +${e[3]} XP • €${e[4]} • +${e[5]} reputation</div><button class="primary" onclick="claimEvent()">Continue</button></div>`;
  document.body.appendChild(x)
 }
