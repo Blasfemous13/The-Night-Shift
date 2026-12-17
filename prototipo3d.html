@@ -165,7 +165,14 @@
    guia flexível com ajuda opcional, sons WebAudio. Receitas do jogo 2D (IBA).
    Ronda de clareza: HUD mínimo (só o pedido selecionado em detalhe, chips
    compactos dos restantes, empregado como ícone) e câmara que mantém o
-   bartender enquadrado e visível abaixo do HUD. */
+   bartender enquadrado e visível abaixo do HUD.
+   Pass na lateral: a zona de serviço saiu do centro do balcão (feedback do
+   Rafa: "não ficar a meio dos clientes") para a lateral direita/este
+   (x=+3,05) — mesmo lado da porta e das Mesas 2/3, por isso o empregado
+   viaja menos no total e no pior caso do que para a lateral esquerda;
+   as estações frontais deslocaram-se para a esquerda ocupando o antigo
+   vão do centro e o banco decorativo desse extremo saiu, para o
+   empregado esperar/levantar sem banco entre ele e o balcão. */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -223,14 +230,14 @@ const STATION_POS = {
   glass:{x:-3.4,z:-3.15}, ice:{x:-2.72,z:-3.15}, gin:{x:-2.04,z:-3.15}, campari:{x:-1.36,z:-3.15},
   vermouth:{x:-0.68,z:-3.15}, tequila:{x:0,z:-3.15}, triplesec:{x:0.68,z:-3.15}, rum:{x:1.36,z:-3.15},
   prosecco:{x:2.04,z:-3.15}, aperol:{x:2.72,z:-3.15}, soda:{x:3.4,z:-3.15},
-  lime:{x:-3.2,z:-2.15}, mint:{x:-2.4,z:-2.15}, sugar:{x:-1.6,z:-2.15}, salt:{x:-0.8,z:-2.15},
-  stir:{x:1.6,z:-2.15}, shaker:{x:2.4,z:-2.15}, muddle:{x:3.2,z:-2.15}
+  lime:{x:-3.08,z:-2.15}, mint:{x:-2.25,z:-2.15}, sugar:{x:-1.42,z:-2.15}, salt:{x:-0.59,z:-2.15},
+  stir:{x:0.24,z:-2.15}, shaker:{x:1.07,z:-2.15}, muddle:{x:1.9,z:-2.15}
 };
 const SEAT_X = [-1.8, 0, 1.8];
 const TABLE_POS = [{x:-3.9,z:2.2},{x:0.2,z:2.7},{x:4.0,z:2.1}];
-const PASS_POS = { x: 0.35, z: -1.2 };        /* zona de serviço no balcão */
-const PASS_PLAYER = { x: 0.35, z: -2.15 };    /* onde o bartender pousa */
-const PASS_WAITER = { x: 0.35, z: 0.42 };     /* onde o empregado espera/levanta */
+const PASS_POS = { x: 3.05, z: -1.2 };        /* zona de serviço na lateral direita do balcão */
+const PASS_PLAYER = { x: 3.05, z: -2.15 };    /* onde o bartender pousa (atrás do balcão) */
+const PASS_WAITER = { x: 3.05, z: 0.32 };     /* onde o empregado espera/levanta (frente da lateral) */
 const DRINK_SHORT = { negroni:"Negroni", margarita:"Marg.", mojito:"Mojito", aperol:"Spritz" };
 const GUEST_NAMES = ["Inês","Marco","Sofia","Tomás","Rita","João","Lena","Diogo"];
 const GUEST_LOOKS = [
@@ -246,7 +253,7 @@ const GUEST_LOOKS = [
 const STR = {
   en: {
     kicker: function(done, total, score, tips){ return "Shift " + done + "/" + total + " · ⭐ " + score + " · Tips €" + tips.toFixed(2); },
-    hint: "Joystick or WASD to move. Counter + table guests: table drinks go to the pass for the waiter. Ingredients in any order — technique last.",
+    hint: "Joystick or WASD to move. Counter + table guests: table drinks go to the pass at the right end of the counter for the waiter. Ingredients in any order — technique last.",
     order: function(name, recipeId){ const r = RECIPES[recipeId]; return name + ": “" + r.artEn[0].toUpperCase() + r.artEn.slice(1) + " " + r.name + ", please!”"; },
     waiting: "Waiting for the next guest…",
     spec: {
@@ -315,7 +322,7 @@ const STR = {
   },
   pt: {
     kicker: function(done, total, score, tips){ return "Turno " + done + "/" + total + " · ⭐ " + score + " · Gorjetas €" + tips.toFixed(2).replace(".", ","); },
-    hint: "Joystick ou WASD para andar. Balcão + mesas: as bebidas das mesas vão para a zona de serviço e o empregado leva-as. Ingredientes em qualquer ordem — técnica no fim.",
+    hint: "Joystick ou WASD para andar. Balcão + mesas: as bebidas das mesas vão para a zona de serviço na lateral direita do balcão e o empregado leva-as. Ingredientes em qualquer ordem — técnica no fim.",
     order: function(name, recipeId){ const r = RECIPES[recipeId]; return name + ": «" + r.artPt[0].toUpperCase() + r.artPt.slice(1) + " " + r.name + ", por favor!»"; },
     waiting: "À espera do próximo cliente…",
     spec: {
@@ -856,7 +863,7 @@ function buildBar(){
   box(7.5, 0.06, 0.08, 0xd9b36a, 0, 0.98, -0.72);
   addCollider(0, -1.2, 7.5, 1.1);
 
-  SEAT_X.concat([-3.2, 3.2]).forEach(function(x){
+  SEAT_X.concat([-3.2]).forEach(function(x){ /* sem banco decorativo na lateral direita: é a zona de serviço */
     cyl(0.3, 0.3, 0.09, 0x8e3b46, x, 0.78, -0.15);
     cyl(0.05, 0.05, 0.74, 0x2b2b33, x, 0.37, -0.15);
     cyl(0.24, 0.26, 0.05, 0x2b2b33, x, 0.03, -0.15);
@@ -912,37 +919,37 @@ function buildStations(){
     bottle(STATION_POS[id].x, backY, -4.05, bottleColors[id], id === "prosecco" ? 0.52 : 0.44);
   });
   /* balcão: fruta, hortelã, açúcar, sal */
-  cyl(0.2, 0.14, 0.09, 0x54406b, -3.2, counterY + 0.045, -1.2, scene, 16);
-  [[-3.28, -1.26], [-3.12, -1.14], [-3.2, -1.2]].forEach(function(p, i){
+  cyl(0.2, 0.14, 0.09, 0x54406b, -3.08, counterY + 0.045, -1.2, scene, 16);
+  [[-3.16, -1.26], [-3.0, -1.14], [-3.08, -1.2]].forEach(function(p, i){
     ball(0.075, 0x8fd14f, p[0], counterY + 0.13 + (i === 2 ? 0.07 : 0), p[1]);
   });
-  cyl(0.13, 0.1, 0.16, 0xb87333, -2.4, counterY + 0.08, -1.2, scene, 14);
-  [[-2.48, -1.26], [-2.32, -1.14], [-2.4, -1.2], [-2.44, -1.1]].forEach(function(p){
+  cyl(0.13, 0.1, 0.16, 0xb87333, -2.25, counterY + 0.08, -1.2, scene, 14);
+  [[-2.33, -1.26], [-2.17, -1.14], [-2.25, -1.2], [-2.29, -1.1]].forEach(function(p){
     const leaf = ball(0.07, 0x2e8e4f, p[0], counterY + 0.22, p[1]);
     leaf.scale.set(1, 0.6, 1);
   });
-  cyl(0.14, 0.11, 0.1, 0xf5ead9, -1.6, counterY + 0.05, -1.2, scene, 14);
-  ball(0.11, 0xffffff, -1.6, counterY + 0.1, -1.2).scale.y = 0.45;
-  cyl(0.16, 0.13, 0.05, 0x9fb4c0, -0.8, counterY + 0.025, -1.2, scene, 16);
-  ball(0.13, 0xffffff, -0.8, counterY + 0.05, -1.2).scale.y = 0.3;
+  cyl(0.14, 0.11, 0.1, 0xf5ead9, -1.42, counterY + 0.05, -1.2, scene, 14);
+  ball(0.11, 0xffffff, -1.42, counterY + 0.1, -1.2).scale.y = 0.45;
+  cyl(0.16, 0.13, 0.05, 0x9fb4c0, -0.59, counterY + 0.025, -1.2, scene, 16);
+  ball(0.13, 0xffffff, -0.59, counterY + 0.05, -1.2).scale.y = 0.3;
   /* estações de técnica no balcão */
-  box(0.62, 0.04, 0.46, 0x2b2b33, 1.6, counterY + 0.02, -1.2);
-  spoonProp = new THREE.Group(); spoonProp.position.set(1.6, counterY + 0.06, -1.2); scene.add(spoonProp);
+  box(0.62, 0.04, 0.46, 0x2b2b33, 0.24, counterY + 0.02, -1.2);
+  spoonProp = new THREE.Group(); spoonProp.position.set(0.24, counterY + 0.06, -1.2); scene.add(spoonProp);
   const spoonStick = cyl(0.012, 0.012, 0.4, 0xc0c8ce, 0, 0, 0, spoonProp, 8);
   spoonStick.rotation.z = Math.PI / 2;
   ball(0.035, 0xc0c8ce, 0.22, 0, 0, spoonProp);
-  box(0.62, 0.04, 0.46, 0x2b2b33, 2.4, counterY + 0.02, -1.2);
-  shakerProp = new THREE.Group(); shakerProp.position.set(2.4, counterY + 0.04, -1.2); scene.add(shakerProp);
+  box(0.62, 0.04, 0.46, 0x2b2b33, 1.07, counterY + 0.02, -1.2);
+  shakerProp = new THREE.Group(); shakerProp.position.set(1.07, counterY + 0.04, -1.2); scene.add(shakerProp);
   cyl(0.09, 0.11, 0.26, 0xc0c8ce, 0, 0.13, 0, shakerProp, 16);
   cyl(0.055, 0.085, 0.1, 0xaab4bc, 0, 0.3, 0, shakerProp, 14);
   cyl(0.035, 0.035, 0.05, 0x8e9aa4, 0, 0.37, 0, shakerProp, 12);
-  box(0.62, 0.04, 0.46, 0x6e4a2f, 3.2, counterY + 0.02, -1.2);
-  muddlerProp = new THREE.Group(); muddlerProp.position.set(3.2, counterY + 0.04, -1.2); scene.add(muddlerProp);
+  box(0.62, 0.04, 0.46, 0x6e4a2f, 1.9, counterY + 0.02, -1.2);
+  muddlerProp = new THREE.Group(); muddlerProp.position.set(1.9, counterY + 0.04, -1.2); scene.add(muddlerProp);
   cyl(0.045, 0.055, 0.1, 0x8a5a3b, 0, 0.05, 0, muddlerProp, 12);
   cyl(0.028, 0.04, 0.2, 0xa06a42, 0, 0.19, 0, muddlerProp, 12);
-  ball(0.11, 0xf39c12, 1.05, counterY + 0.11, -1.35);
-  ball(0.11, 0xf39c12, -0.35, counterY + 0.11, -1.32);
-  /* zona de serviço (pass): tapete de latão, rail de tickets, etiqueta */
+  ball(0.11, 0xf39c12, -3.55, counterY + 0.11, -1.2);
+  ball(0.11, 0xf39c12, 2.18, counterY + 0.11, -0.92);
+  /* zona de serviço (pass) na lateral direita: tapete, rail de tickets, etiqueta */
   box(1.25, 0.035, 0.72, 0x1f7a6d, PASS_POS.x, counterY + 0.018, PASS_POS.z);
   box(1.25, 0.02, 0.06, 0xd9b36a, PASS_POS.x, counterY + 0.04, PASS_POS.z - 0.33);
   box(1.25, 0.02, 0.06, 0xd9b36a, PASS_POS.x, counterY + 0.04, PASS_POS.z + 0.33);
@@ -950,8 +957,8 @@ function buildStations(){
   cyl(0.02, 0.02, 0.34, 0xd9b36a, PASS_POS.x + 0.55, counterY + 0.17, PASS_POS.z - 0.3, scene, 8);
   const rail = cyl(0.018, 0.018, 1.14, 0xd9b36a, PASS_POS.x, counterY + 0.34, PASS_POS.z - 0.3, scene, 8);
   rail.rotation.z = Math.PI / 2;
-  passLabel = makeLabel("🍽️ " + t().pass, 0.55);
-  passLabel.position.set(PASS_POS.x, 1.95, PASS_POS.z);
+  passLabel = makeLabel("🍽️ " + t().pass, 0.48);
+  passLabel.position.set(PASS_POS.x, 2.52, PASS_POS.z); /* acima dos tickets, sem tapar o bartender */
   scene.add(passLabel);
   passRing = new THREE.Mesh(geo("ring", function(){ return new THREE.RingGeometry(0.3, 0.42, 28); }),
     new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
@@ -1132,7 +1139,8 @@ function tableChair(i){ const tpos = TABLE_POS[i]; return { x: tpos.x, z: tpos.z
 function tableApproach(i){ const tpos = TABLE_POS[i]; return { x: tpos.x, z: tpos.z + 1.5 }; }
 function navNodes(){
   const nodes = [{ x: PASS_WAITER.x, z: PASS_WAITER.z }, { x: 5.55, z: 0.9 }];
-  [-4.7, -3.9, -1.85, 0.2, 2.1, 4.0, 5.15].forEach(function(x){ nodes.push({ x: x, z: 1.25 }); });
+  /* corredor a sul dos bancos; 3.05 alinha com a lateral do pass */
+  [-4.7, -3.9, -1.85, 0.2, 2.1, 3.05, 4.0, 5.15].forEach(function(x){ nodes.push({ x: x, z: 1.25 }); });
   [-5.45, -3.9, -1.85, 0.2, 2.1, 4.0].forEach(function(x){ nodes.push({ x: x, z: 4.15 }); });
   nodes.push({ x: 5.55, z: 2.6 }); nodes.push({ x: 5.55, z: 4.15 }); nodes.push({ x: -5.45, z: 1.25 });
   TABLE_POS.forEach(function(_, i){ nodes.push(tableStand(i)); nodes.push(tableApproach(i)); });
@@ -1259,7 +1267,7 @@ function clientLeaves(c, happy){
   if (c.kind === "table"){
     c.waypoints = [tableApproach(c.table)].concat(findPath(tableApproach(c.table), { x: 5.55, z: 0.9 }));
   } else {
-    c.waypoints = [{ x: SEAT_X[c.seat], z: 0.75 }, { x: 5.55, z: 0.9 }];
+    c.waypoints = [{ x: SEAT_X[c.seat], z: 0.75 }, { x: 5.55, z: 1.15 }]; /* corredor a sul do empregado no pass lateral */
   }
   if (state.currentId === c.id){
     state.currentId = null;
@@ -1389,8 +1397,8 @@ function dropTicket(c){
   const card = box(0.2, 0.26, 0.015, 0xffffff, 0, 0, 0, mesh);
   card.rotation.x = -0.18;
   box(0.2, 0.07, 0.017, 0x1f7a6d, 0, 0.09, 0.002, mesh).rotation.x = -0.18;
-  const lbl = makeLabel("🪑" + (c.table + 1) + " " + RECIPES[c.recipeId].name, 0.5);
-  lbl.position.set(0, 0.34, 0);
+  const lbl = makeLabel("🪑" + (c.table + 1) + " " + RECIPES[c.recipeId].name, 0.38);
+  lbl.position.set(0, c.passSlot === 1 ? 0.54 : 0.32, 0); /* alturas alternadas: tickets nao se tapam */
   mesh.add(lbl);
   mesh.position.set(slot.x, 1.52, PASS_POS.z - 0.3);
   scene.add(mesh);
@@ -1968,7 +1976,7 @@ function updateStations(time){
   }
   if (sug === "pass"){
     arrow.visible = true;
-    arrow.position.set(PASS_POS.x, 2.5 + Math.sin(time * 4) * 0.13, PASS_POS.z);
+    arrow.position.set(PASS_POS.x, 2.88 + Math.sin(time * 4) * 0.13, PASS_POS.z);
   } else if (sug && STATION_POS[sug]){
     const p = STATION_POS[sug];
     arrow.visible = true;
@@ -2168,7 +2176,9 @@ window.__proto3d = {
   clients: function(){
     return state.clients.map(function(c){
       return { id: c.id, name: c.name, recipeId: c.recipeId, kind: c.kind, seat: c.seat, table: c.table,
-        state: c.state, orderState: c.orderState,
+        state: c.state, orderState: c.orderState, passSlot: c.passSlot,
+        ticketPos: c.ticketMesh ? { x: Math.round(c.ticketMesh.position.x * 100) / 100,
+                                     z: Math.round(c.ticketMesh.position.z * 100) / 100 } : null,
         patience: Math.round(c.patience * 10) / 10, maxPatience: c.maxPatience, score: c.score, tip: c.tip };
     });
   },
@@ -2184,6 +2194,8 @@ window.__proto3d = {
   },
   tablePos: TABLE_POS,
   passPos: PASS_POS,
+  passPlayer: PASS_PLAYER,
+  passWaiter: PASS_WAITER,
   setTimeScale: function(v){ state.timeScale = Math.max(0.1, Math.min(8, v || 1)); },
   drink: function(){
     return state.drink ? { recipeId: state.drink.recipeId, added: Object.assign({}, state.drink.added),
