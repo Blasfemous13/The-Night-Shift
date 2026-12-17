@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Night Shift — 3D Prototype</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift: walk the bar, serve counter and table guests with an autonomous waiter, build Negroni, Margarita, Mojito and Aperol Spritz.">
+<meta name="description" content="Experimental 3D prototype of The Night Shift: choose your shift — bartender (counter + tables, autonomous waiter, Negroni, Margarita, Mojito, Aperol Spritz) or barback (keep the NPC bartender stocked: ice, glasses, bottles, dirty glasses).">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -91,6 +91,37 @@
   #loadError h1{font-size:22px}
   #loadError p{color:#cdb9d9;line-height:1.5;font-size:16px}
   #loadError a{color:#ffb347;font-weight:800}
+  #stocks{display:flex;gap:4px;margin-top:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #stocks::-webkit-scrollbar{display:none}
+  #stocks:empty{display:none}
+  .stockChip{flex:1 1 0;min-width:44px;text-align:center;background:rgba(255,255,255,.06);
+    border:1px solid #54406b;border-radius:9px;padding:3px 2px 4px;font-size:11px;font-weight:800;color:#e6d7f2}
+  .stockChip .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:3px;overflow:hidden}
+  .stockChip .bar i{display:block;height:100%;background:#7fd08a;border-radius:99px}
+  .stockChip.low{border-color:#ffb347;color:#ffd9a0}
+  .stockChip.low .bar i{background:#ffb347}
+  .stockChip.empty{border-color:#e05555;background:rgba(224,85,85,.16);color:#ffc9c9}
+  .stockChip.empty .bar i{background:#e05555}
+  #tasks{display:flex;gap:5px;margin-top:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #tasks::-webkit-scrollbar{display:none}
+  #tasks:empty{display:none}
+  .taskChip{flex:1 1 0;min-width:70px;background:rgba(255,255,255,.06);border:1px solid #54406b;
+    border-radius:10px;padding:5px 6px;cursor:pointer;text-align:left;color:#f5ead9;font-family:inherit;
+    font-size:11px;font-weight:800;line-height:1.25}
+  .taskChip.urgent{border-color:#e05555;background:rgba(224,85,85,.18)}
+  .taskChip.focus{border-color:#ffb347;background:rgba(255,179,71,.16);box-shadow:inset 0 0 0 1px #ffb347}
+  #rolePanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.62);z-index:25}
+  #rolePanel .card{background:#241433;border:1px solid #6b4a7a;border-radius:20px;padding:22px 20px;
+    width:min(92vw,450px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #rolePanel h1{margin:0 0 4px;font-size:24px}
+  #rolePanel p{margin:4px 0 10px;font-size:14.5px;color:#cdb9d9;line-height:1.45}
+  .roleBtn{display:block;width:100%;margin-top:11px;padding:15px 16px;border-radius:16px;cursor:pointer;
+    text-align:left;font-family:inherit;border:2px solid #6b4a7a;background:#3a2145;color:#f5ead9}
+  .roleBtn:active{transform:scale(.985)}
+  .roleBtn .rt{font-size:19px;font-weight:900;display:block}
+  .roleBtn .rd{font-size:13.5px;color:#e6d7f2;line-height:1.4;display:block;margin-top:3px}
+  #roleBarbackBtn{border-color:#1f7a6d;background:#173a35}
+  #roleAgainBtn{background:#3a2145;color:#f5ead9;border:1px solid #6b4a7a!important}
   @media (max-height:500px){
     #objective{padding:5px 9px 6px;top:calc(48px + env(safe-area-inset-top));width:min(62vw,560px)}
     #checklistBtn{min-height:30px;padding:4px 9px}
@@ -98,6 +129,11 @@
     #objSub{display:none}
     #checklist span{font-size:10.5px;padding:2px 6px}
     .clientCard{min-width:58px;padding:4px 6px 5px}
+    #stocks{margin-top:4px}
+    .stockChip{font-size:10px;padding:2px 2px 3px;min-width:38px}
+    .stockChip .bar{display:none}
+    #tasks{margin-top:4px}
+    .taskChip{font-size:10.5px;padding:3px 6px;min-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .clientCard .dr{display:none}
     .chip{padding:6px 9px;font-size:12.5px}
     #joy{width:100px;height:100px}
@@ -114,6 +150,7 @@
   <a class="chip" href="./index.html" id="backChip">← 2D</a>
   <button class="chip" id="soundBtn" type="button" aria-label="Sound / Som">🔊</button>
   <button class="chip" id="helpBtn" type="button">💡</button>
+  <button class="chip" id="roleBtn" type="button" aria-label="Shift / Posto">🍸</button>
 </div>
 <div class="hud" id="langbar" role="group" aria-label="Language / Idioma">
   <button class="chip" id="langEn" type="button">EN</button>
@@ -125,6 +162,8 @@
   <div id="objRow"><span id="objText">…</span><button id="checklistBtn" type="button" aria-expanded="false" hidden></button></div>
   <div id="objSub" hidden></div>
   <div id="checklist" hidden></div>
+  <div id="stocks"></div>
+  <div id="tasks"></div>
   <div id="clients"></div>
 </div>
 
@@ -144,7 +183,18 @@
     <div class="big" id="panelScore"></div>
     <p id="panelBody"></p>
     <button id="restartBtn" type="button"></button>
+    <button id="roleAgainBtn" type="button"></button>
     <a id="backLink" href="./index.html"></a>
+  </div>
+</div>
+
+<div class="hud" id="rolePanel">
+  <div class="card">
+    <h1 id="roleTitle"></h1>
+    <p id="roleSub"></p>
+    <button class="roleBtn" id="roleBartenderBtn" type="button"><span class="rt" id="roleBartenderT"></span><span class="rd" id="roleBartenderD"></span></button>
+    <button class="roleBtn" id="roleBarbackBtn" type="button"><span class="rt" id="roleBarbackT"></span><span class="rd" id="roleBarbackD"></span></button>
+    <button class="chip" id="roleCloseBtn" type="button" aria-label="Close / Fechar" style="margin-top:14px;display:none">✕</button>
   </div>
 </div>
 
@@ -172,7 +222,15 @@
    viaja menos no total e no pior caso do que para a lateral esquerda;
    as estações frontais deslocaram-se para a esquerda ocupando o antigo
    vão do centro e o banco decorativo desse extremo saiu, para o
-   empregado esperar/levantar sem banco entre ele e o balcão. */
+   empregado esperar/levantar sem banco entre ele e o balcão.
+   Turno de barback (visão do Rafa: começar a carreira como barback, só
+   funções de barback): seleção de posto no arranque; como barback, um
+   bartender NPC produz atrás do balcão (balcão + mesas, empregado NPC
+   mantém o ciclo) e o jogador mantém o bar a funcionar — stocks que
+   esgotam (gelo, copos, gin, Aperol, hortelã, lima) travam o bartender
+   se não forem repostos da despensa (parede esquerda), copos sujos
+   recolhidos para o lava-copos (parede direita), derrames para limpar.
+   O barback nunca prepara nem serve bebidas. */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -249,6 +307,21 @@ const GUEST_LOOKS = [
   { skin:0xb57a4e, shirt:0x884ea0, pants:0x241a2e, hair:0xd9d9d9, scale:1.03 }
 ];
 
+/* stocks do turno de barback: esgotam com o serviço e travam o bartender NPC.
+   Despensa na parede esquerda (e canto norte); reposição na estação respetiva. */
+const STOCKS = {
+  ice:    { icon:"🧊", max:6, start:3, crate:{ x:-5.25, z:-3.6 },  deposit:"ice",    color:0xeaf6fb },
+  glasses:{ icon:"🥃", max:6, start:3, crate:{ x:-5.25, z:-2.95 }, deposit:"glass",  color:0xcfe8ef },
+  gin:    { icon:"🍾", max:4, start:1, crate:{ x:-5.25, z:-2.3 },  deposit:"gin",    color:0x9fd8c9 },
+  aperol: { icon:"🍊", max:4, start:1, crate:{ x:-5.25, z:-1.65 }, deposit:"aperol", color:0xf07d28 },
+  mint:   { icon:"🌿", max:4, start:2, crate:{ x:4.9,   z:-4.25 }, deposit:"mint",   color:0x2e8e4f },
+  lime:   { icon:"🍋", max:4, start:2, crate:{ x:4.2,   z:-4.25 }, deposit:"lime",   color:0x8fd14f }
+};
+const STOCK_FOR_ITEM = { glass:"glasses", ice:"ice", gin:"gin", aperol:"aperol", mint:"mint", lime:"lime" };
+const SINK_POS = { x: 5.3, z: -2.65 };   /* lava-copos na parede direita, atrás do balcão */
+const NPC_HOME = { x: 0.6, z: -2.65 };
+function stockName(id){ return t().stockNames[id]; }
+
 /* ---------- i18n ---------- */
 const STR = {
   en: {
@@ -318,7 +391,64 @@ const STR = {
     },
     restart:"Restart shift ↻", back:"Back to the 2D game",
     loadError:"The 3D library (Three.js) could not be loaded. Check your internet connection and reload the page — the 2D game works offline as usual.",
-    loadBack:"← Back to the 2D game"
+    loadBack:"← Back to the 2D game",
+    roleTitle:"Choose your shift 🌙",
+    roleSub:"Same bar, two jobs. The career starts as barback — promotion is earned.",
+    roleBartender:"🍸 Bartender",
+    roleBartenderDesc:"Make the cocktails: counter + table guests, with the autonomous waiter.",
+    roleBarback:"🧹 Barback",
+    roleBarbackDesc:"Keep the bar running: ice, glasses, bottles, dirty glasses. No cocktails — that's the bartender's job.",
+    changeRole:"Change shift",
+    bbKicker: function(done, total, score){ return "Barback shift " + done + "/" + total + " · ⭐ " + score; },
+    bbHint:"Joystick or WASD. Fetch supplies from storage, restock the stations, take dirty glasses to the dish pit (right wall). The bartender makes every drink.",
+    stockNames:{ ice:"Ice", glasses:"Glasses", gin:"Gin", aperol:"Aperol", mint:"Mint", lime:"Lime" },
+    storage:"Storage", sink:"Dish pit",
+    bbMainBlocked: function(stock){ return "✋ Bartender stopped: out of " + stock.toLowerCase() + "!"; },
+    bbMainCarry: function(stock){ return "Take the " + stock.toLowerCase() + " to its station →"; },
+    bbMainDirtyCarry: function(n){ return "Take " + n + " dirty glass" + (n > 1 ? "es" : "") + " to the dish pit →"; },
+    bbMainTask: function(label){ return "Next: " + label; },
+    bbMainOk:"All stocked — bartender is working. Stay ready! 🧹",
+    bbMainWait:"Waiting for guests… keep the stations ready.",
+    bbStatusMaking: function(drink, name){ return "🍸 Bartender: making " + drink + " for " + name + "…"; },
+    bbStatusBlocked: function(stock){ return "✋ Bartender: “" + stock + "! I need " + stock.toLowerCase() + "!”"; },
+    bbStatusIdle:"🍸 Bartender: ready at the counter",
+    taskRestock: function(stock, n){ return "Restock " + stock.toLowerCase() + " (" + n + " left)"; },
+    taskDirty: function(n){ return "Dirty glasses ×" + n; },
+    taskSpill:"Spill to clean 💦",
+    pickUp: function(stock){ return "Pick up " + stock.toLowerCase(); },
+    putBack: function(stock){ return "Put " + stock.toLowerCase() + " back"; },
+    restockAct: function(stock){ return "Restock " + stock.toLowerCase(); },
+    collectDirty:"Collect dirty glass",
+    washAct:"Wash glasses",
+    cleanAct:"Hold to clean",
+    cleaning:"Keep holding… wipe, wipe 🧽",
+    handsFull:"Hands full",
+    handsFullHint:"Hands full — deliver or put back what you're carrying first.",
+    picked: function(stock){ return stock + " picked up — take it to its station."; },
+    returned: function(stock){ return stock + " put back in storage."; },
+    refilled: function(stock, pts){ return stock + " restocked. +" + pts + " ⭐"; },
+    refilledFast: function(stock, pts){ return stock + " restocked just in time! +" + pts + " ⭐"; },
+    bartenderThanks:"Bartender: “Thank you!” 🙏",
+    lowStock: function(stock){ return "Bartender: “" + stock + " is running low!”"; },
+    collected: function(n, pts){ return "Dirty glass collected (" + n + "/3). +" + pts + " ⭐"; },
+    washed: function(n, pts){ return n + " glass" + (n > 1 ? "es" : "") + " washed, back in stock. +" + pts + " ⭐"; },
+    spillNew:"💦 Spill at the counter — clean it when you can.",
+    spillCleaned: function(pts){ return "Station clean and tidy. +" + pts + " ⭐"; },
+    npcServed: function(name, tip){ return "Bartender served " + name + ". Tip €" + tip.toFixed(2) + " 💶"; },
+    npcPlaced: function(drink, n){ return drink + " at the pass — waiter takes it to Table " + n + "."; },
+    noBlockBonus: function(pts){ return "Smooth service, no stoppages! +" + pts + " ⭐"; },
+    fullStock: function(stock){ return "Stock full: " + stock.toLowerCase() + " ✓"; },
+    bbHelpOn:"Help on: arrow + ring show the next task.",
+    bbHelpOff:"Help off: task list only, no arrow. Good luck, barback!",
+    bbPanelTitle:"Barback shift over! 🌙",
+    bbPanelBody: function(served, total, tasks, dirty, blocks, blockedSecs, tips, secs, missed){
+      return "Drinks served by the bartender: <b>" + served + "/" + total + "</b>" +
+        (missed ? " · Guests lost: " + missed : " · Nobody left thirsty!") +
+        "<br>Tasks done: <b>" + tasks + "</b> · Dirty glasses collected: " + dirty +
+        (blocks ? "<br>Stoppages: " + blocks + " (" + blockedSecs + "s waiting for stock)"
+                : "<br>No stoppages — flawless support!") +
+        "<br>Shared tips: <b>€" + tips.toFixed(2) + "</b> · Time: " + Math.floor(secs/60) + "m " + (secs%60) + "s";
+    }
   },
   pt: {
     kicker: function(done, total, score, tips){ return "Turno " + done + "/" + total + " · ⭐ " + score + " · Gorjetas €" + tips.toFixed(2).replace(".", ","); },
@@ -387,7 +517,64 @@ const STR = {
     },
     restart:"Reiniciar turno ↻", back:"Voltar ao jogo 2D",
     loadError:"Não foi possível carregar a biblioteca 3D (Three.js). Verifica a ligação à internet e recarrega a página — o jogo 2D continua a funcionar offline como sempre.",
-    loadBack:"← Voltar ao jogo 2D"
+    loadBack:"← Voltar ao jogo 2D",
+    roleTitle:"Escolhe o teu posto 🌙",
+    roleSub:"O mesmo bar, dois trabalhos. A carreira começa como barback — a promoção ganha-se.",
+    roleBartender:"🍸 Bartender",
+    roleBartenderDesc:"Prepara os cocktails: clientes ao balcão e às mesas, com o empregado autónomo.",
+    roleBarback:"🧹 Barback",
+    roleBarbackDesc:"Mantém o bar a funcionar: gelo, copos, garrafas, copos sujos. Sem cocktails — isso é trabalho do bartender.",
+    changeRole:"Trocar de posto",
+    bbKicker: function(done, total, score){ return "Turno de barback " + done + "/" + total + " · ⭐ " + score; },
+    bbHint:"Joystick ou WASD. Vai buscar reposições à despensa, repõe as estações e leva os copos sujos ao lava-copos (parede direita). Quem faz as bebidas é o bartender.",
+    stockNames:{ ice:"Gelo", glasses:"Copos", gin:"Gin", aperol:"Aperol", mint:"Hortelã", lime:"Lima" },
+    storage:"Despensa", sink:"Lava-copos",
+    bbMainBlocked: function(stock){ return "✋ Bartender parado: sem " + stock.toLowerCase() + "!"; },
+    bbMainCarry: function(stock){ return "Leva " + (stock === "Hortelã" ? "a " : "o ") + stock.toLowerCase() + " à estação →"; },
+    bbMainDirtyCarry: function(n){ return "Leva " + n + (n > 1 ? " copos sujos" : " copo sujo") + " ao lava-copos →"; },
+    bbMainTask: function(label){ return "A seguir: " + label; },
+    bbMainOk:"Tudo reposto — o bartender está a trabalhar. Fica atento! 🧹",
+    bbMainWait:"À espera de clientes… mantém as estações prontas.",
+    bbStatusMaking: function(drink, name){ return "🍸 Bartender: a fazer " + drink + " para " + name + "…"; },
+    bbStatusBlocked: function(stock){ return "✋ Bartender: «" + stock + "! Preciso de " + stock.toLowerCase() + "!»"; },
+    bbStatusIdle:"🍸 Bartender: pronto junto ao balcão",
+    taskRestock: function(stock, n){ return "Repor " + stock.toLowerCase() + " (restam " + n + ")"; },
+    taskDirty: function(n){ return "Copos sujos ×" + n; },
+    taskSpill:"Derrame para limpar 💦",
+    pickUp: function(stock){ return "Pegar " + stock.toLowerCase(); },
+    putBack: function(stock){ return "Devolver " + stock.toLowerCase(); },
+    restockAct: function(stock){ return "Repor " + stock.toLowerCase(); },
+    collectDirty:"Recolher copo sujo",
+    washAct:"Lavar copos",
+    cleanAct:"Manter p/ limpar",
+    cleaning:"Mantém premido… limpa, limpa 🧽",
+    handsFull:"Mãos ocupadas",
+    handsFullHint:"Mãos ocupadas — entrega ou devolve primeiro o que estás a transportar.",
+    picked: function(stock){ return stock + " na mão — leva à estação."; },
+    returned: function(stock){ return stock + " devolvido à despensa."; },
+    refilled: function(stock, pts){ return stock + " reposto. +" + pts + " ⭐"; },
+    refilledFast: function(stock, pts){ return stock + " reposto mesmo a tempo! +" + pts + " ⭐"; },
+    bartenderThanks:"Bartender: «Obrigado!» 🙏",
+    lowStock: function(stock){ return "Bartender: «" + stock + " está a acabar!»"; },
+    collected: function(n, pts){ return "Copo sujo recolhido (" + n + "/3). +" + pts + " ⭐"; },
+    washed: function(n, pts){ return n + (n > 1 ? " copos lavados" : " copo lavado") + ", de volta ao stock. +" + pts + " ⭐"; },
+    spillNew:"💦 Derrame no balcão — limpa quando puderes.",
+    spillCleaned: function(pts){ return "Estação limpa e organizada. +" + pts + " ⭐"; },
+    npcServed: function(name, tip){ return "O bartender serviu " + name + ". Gorjeta €" + tip.toFixed(2).replace(".", ",") + " 💶"; },
+    npcPlaced: function(drink, n){ return drink + " na zona de serviço — o empregado leva à Mesa " + n + "."; },
+    noBlockBonus: function(pts){ return "Serviço fluido, sem paragens! +" + pts + " ⭐"; },
+    fullStock: function(stock){ return "Stock completo: " + stock.toLowerCase() + " ✓"; },
+    bbHelpOn:"Ajuda ligada: a seta e o anel mostram a próxima tarefa.",
+    bbHelpOff:"Ajuda desligada: só a lista de tarefas, sem seta. Boa sorte, barback!",
+    bbPanelTitle:"Fim do turno de barback! 🌙",
+    bbPanelBody: function(served, total, tasks, dirty, blocks, blockedSecs, tips, secs, missed){
+      return "Bebidas servidas pelo bartender: <b>" + served + "/" + total + "</b>" +
+        (missed ? " · Clientes perdidos: " + missed : " · Ninguém ficou com sede!") +
+        "<br>Tarefas cumpridas: <b>" + tasks + "</b> · Copos sujos recolhidos: " + dirty +
+        (blocks ? "<br>Paragens: " + blocks + " (" + blockedSecs + "s à espera de stock)"
+                : "<br>Sem paragens — apoio impecável!") +
+        "<br>Gorjetas partilhadas: <b>€" + tips.toFixed(2).replace(".", ",") + "</b> · Tempo: " + Math.floor(secs/60) + "m " + (secs%60) + "s";
+    }
   }
 };
 function detectLang(){
@@ -474,7 +661,10 @@ const state = {
   servedBar:0, servedTable:0, missedBar:0, missedTable:0, timeScale:1,
   totalScore:0, totalTips:0, mistakes:0,
   techProgress:0, techHolding:false, spawnTimer:0, endTimer:null,
-  help:true, fps:0
+  help:true, fps:0,
+  mode:null, choosing:true,
+  stocks:{}, carry:null, dirty:[], spill:null, cleanProgress:0,
+  tasksDone:0, dirtyCollected:0, blocks:0, blockedSecs:0, focusTask:null
 };
 state.checklistOpen = false;
 try {
@@ -521,14 +711,14 @@ function producible(c){
 function currentClient(){
   return state.clients.find(function(c){ return c.id === state.currentId && producible(c); }) || null;
 }
-function drinkReady(){
-  const d = state.drink;
+function drinkReadyFor(d){
   if (!d) return false;
   const r = RECIPES[d.recipeId];
   if (!r.items.every(function(id){ return d.added[id]; })) return false;
   if (r.technique && !d.techniqueDone) return false;
   return true;
 }
+function drinkReady(){ return drinkReadyFor(state.drink); }
 function missingItems(){
   const d = state.drink, c = currentClient();
   if (!c) return [];
@@ -539,6 +729,7 @@ function missingItems(){
   return miss;
 }
 function suggestedStation(){
+  if (state.mode === "barback") return null; /* barback: tarefas, nao receitas */
   const c = currentClient();
   if (!c) return null;
   const r = RECIPES[c.recipeId], d = state.drink;
@@ -566,6 +757,23 @@ function refreshUI(){
   $("helpBtn").classList.toggle("on", state.help);
   $("restartBtn").textContent = t().restart;
   $("backLink").textContent = t().back;
+  $("roleAgainBtn").textContent = "🧹🍸 " + t().changeRole;
+  $("roleBtn").textContent = state.mode === "barback" ? "🧹" : "🍸";
+  $("roleBtn").title = t().changeRole;
+  $("roleCloseBtn").style.display = state.mode ? "inline-block" : "none";
+  $("roleTitle").textContent = t().roleTitle;
+  $("roleSub").textContent = t().roleSub;
+  $("roleBartenderT").textContent = t().roleBartender;
+  $("roleBartenderD").textContent = t().roleBartenderDesc;
+  $("roleBarbackT").textContent = t().roleBarback;
+  $("roleBarbackD").textContent = t().roleBarbackDesc;
+  if (state.mode === "barback"){
+    refreshBarbackHUD();
+    refreshLabels();
+    return;
+  }
+  $("stocks").innerHTML = "";
+  $("tasks").innerHTML = "";
   $("objKicker").textContent = t().kicker(state.resolved, state.queue.length || TOTAL_ORDERS, state.totalScore, state.totalTips);
   const c = currentClient();
   /* HUD minimo: so o pedido selecionado em detalhe; checklist recolhivel */
@@ -673,6 +881,7 @@ function updatePatienceBars(){
   });
 }
 function selectClient(id){
+  if (state.mode === "barback") return; /* quem escolhe a ordem e o bartender NPC */
   const c = state.clients.find(function(x){ return x.id === id && x.state === "seated"; });
   if (!c || c.id === state.currentId) return;
   if (!producible(c)){ toast(t().notOrderedYet(c.table + 1)); playSound("click"); return; }
@@ -714,7 +923,9 @@ $("checklistBtn").addEventListener("click", function(){
 $("helpBtn").addEventListener("click", function(){
   setHelp(!state.help);
   playSound("click");
-  toast(state.help ? t().helpOn : t().helpOff);
+  toast(state.mode === "barback"
+    ? (state.help ? t().bbHelpOn : t().bbHelpOff)
+    : (state.help ? t().helpOn : t().helpOff));
 });
 
 /* ---------- carregamento do Three.js (CDN fixa + fallbacks) ---------- */
@@ -743,6 +954,8 @@ let renderer, scene, camera, clock;
 let player, playerParts = {};
 let stationRings = {}, stationLabels = {}, arrow, shakerProp, muddlerProp, spoonProp;
 let waiter = null, passLabel = null, passRing = null;
+let npc = null, stockLabels = {}, sinkLabel = null, taskRing = null;
+let playerBartender = null, playerBarback = null;
 const colliders = [];
 const keys = {};
 const joyVec = { x: 0, y: 0 };
@@ -803,7 +1016,13 @@ function refreshLabels(){
   if (!window.THREE || !scene) return;
   const c = currentClient();
   const relevant = {};
-  if (c){
+  if (state.mode === "barback"){
+    Object.keys(STOCKS).forEach(function(id){
+      if (state.stocks[id] <= 1 || (state.carry && state.carry.stock === id) ||
+          (npc && npc.state === "blocked" && npc.blockedStock === id))
+        relevant[STOCKS[id].deposit] = true;
+    });
+  } else if (c){
     RECIPES[c.recipeId].items.forEach(function(id){ relevant[id] = true; });
     const tech = RECIPES[c.recipeId].technique;
     if (tech) relevant[tech === "shake" ? "shaker" : tech] = true;
@@ -819,6 +1038,16 @@ function refreshLabels(){
   });
   if (passLabel) passLabel.userData.draw("🍽️ " + t().pass);
   if (waiter && waiter.label) waiter.label.userData.draw(waiterShortText());
+  Object.keys(stockLabels).forEach(function(id){
+    stockLabels[id].userData.draw(STOCKS[id].icon + " " + stockName(id));
+    stockLabels[id].material.opacity = state.mode === "barback" ? 1 : 0.35;
+  });
+  if (sinkLabel){
+    sinkLabel.userData.draw("🍽️ " + t().sink);
+    sinkLabel.material.opacity = state.mode === "barback" ? 1 : 0.35;
+  }
+  if (npc && npc.label && npc.state === "blocked" && npc.blockedStock)
+    npc.label.userData.draw(STOCKS[npc.blockedStock].icon + " " + stockName(npc.blockedStock) + "!");
 }
 function bottle(x, y, z, color, h, parent){
   const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g);
@@ -1004,6 +1233,11 @@ function buildPerson(opts){
   }
   if (opts.bowtie) box(0.16, 0.08, 0.05, 0xc0392b, 0, 1.24, 0.16, g);
   if (opts.bun) ball(0.13, hair, 0, 1.78, -0.14, g);
+  if (opts.cap){
+    const capTop = ball(0.255, opts.cap, 0, 1.68, -0.02, g);
+    capTop.scale.set(1, 0.62, 1);
+    box(0.3, 0.035, 0.22, opts.cap, 0, 1.66, -0.3, g); /* pala para tras */
+  }
   const armL = new THREE.Group(); armL.position.set(-0.33, 1.22, 0); g.add(armL);
   box(0.14, 0.56, 0.16, shirt, 0, -0.24, 0, armL);
   ball(0.085, skin, 0, -0.56, 0, armL);
@@ -1098,8 +1332,8 @@ function buildDrinkVisual(recipeId){
   scene.add(g);
   return parts;
 }
-function updateDrinkVisual(){
-  const d = state.drink;
+function updateDrinkVisual(){ updateDrinkVisualFor(state.drink); }
+function updateDrinkVisualFor(d){
   if (!d || !d.visual) return;
   const r = RECIPES[d.recipeId], v = d.visual;
   const liquidItems = r.items.filter(function(id){ return id !== "glass" && id !== "salt" && id !== "mint" && id !== "ice" && id !== "sugar"; });
@@ -1118,7 +1352,7 @@ function updateDrinkVisual(){
   v.ice.visible = !!d.added.ice && !(d.recipeId === "margarita" && d.techniqueDone);
   v.salt.visible = !!d.added.salt;
   v.mintIn.visible = !!d.added.mint;
-  v.garnish.visible = drinkReady();
+  v.garnish.visible = drinkReadyFor(d);
 }
 
 /* ---------- navegação simples por waypoints (sem atravessar balcão/mesas) ---------- */
@@ -1259,6 +1493,11 @@ function removeClient(c){
 }
 function clientLeaves(c, happy){
   if (state.drink && state.drink.clientId === c.id) discardDrink();
+  if (state.mode === "barback" && happy && c.servedDrink){
+    const p = c.servedDrink.group.position;
+    spawnDirty({ x: p.x, y: p.y, z: p.z }, c.servedDrink);
+    c.servedDrink = null;
+  }
   c.state = "leaving";
   c.celebrate = !!happy;
   c.label.visible = false;
@@ -1525,7 +1764,7 @@ function finishTableServe(c){
   }
   waiter.carryingId = null;
   c.score = c.pendingScore; c.tip = c.pendingTip;
-  state.totalScore += c.pendingScore || 0;
+  if (state.mode !== "barback") state.totalScore += c.pendingScore || 0;
   state.totalTips += c.pendingTip || 0;
   state.served++; state.servedTable++; state.resolved++;
   c.state = "served";
@@ -1535,6 +1774,7 @@ function finishTableServe(c){
   playSound("success"); vibrate([30, 40, 30]);
   toast(t().servedTable(c.table + 1, c.name, c.pendingTip || 0));
   if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
+  maybeSpawnSpill();
   checkShiftEnd();
   refreshUI();
 }
@@ -1542,6 +1782,701 @@ function discardDrink(){
   if (state.drink && state.drink.visual) scene.remove(state.drink.visual.group);
   state.drink = null;
   state.techProgress = 0; state.techHolding = false;
+}
+
+
+/* ---------- turno de barback: despensa, lava-copos, tarefas ---------- */
+let nextDirtyId = 1, lastBbSig = null;
+const taskSince = {};
+function buildBarbackProps(){
+  const glassMat = new THREE.MeshLambertMaterial({ color: 0xcfe8ef, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+  /* prateleira da despensa na parede esquerda */
+  box(0.72, 0.9, 2.65, 0x3a2745, -5.45, 0.45, -2.62);
+  box(0.8, 0.07, 2.75, 0x6e4a2f, -5.45, 0.94, -2.62);
+  addCollider(-5.45, -2.62, 0.78, 2.7);
+  /* mesa do canto nordeste (hortela/lima) ao lado da bancada de tras;
+     longe da caixa do gelo para a acao contextual nao ser ambigua */
+  box(1.55, 0.85, 0.68, 0x3a2745, 4.55, 0.425, -4.22);
+  box(1.65, 0.07, 0.76, 0x6e4a2f, 4.55, 0.89, -4.22);
+  addCollider(4.55, -4.22, 1.6, 0.72);
+  Object.keys(STOCKS).forEach(function(id){
+    const p = STOCKS[id].crate, baseY = 0.98;
+    const g = new THREE.Group(); g.position.set(p.x, baseY, p.z); scene.add(g);
+    box(0.52, 0.3, 0.52, 0x8a5a3b, 0, 0.15, 0, g);
+    box(0.56, 0.06, 0.56, 0x6e4a2f, 0, 0.32, 0, g);
+    if (id === "ice"){
+      cyl(0.2, 0.16, 0.26, 0x9fb4c0, 0, 0.45, 0, g, 14);
+      ball(0.15, 0xeaf6fb, 0, 0.58, 0, g).scale.y = 0.55;
+    } else if (id === "glasses"){
+      [[-0.13,-0.13],[0.13,-0.13],[-0.13,0.13],[0.13,0.13]].forEach(function(o){
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.2, 12, 1, true), glassMat);
+        m.position.set(o[0], 0.45, o[1]); g.add(m);
+      });
+    } else if (id === "gin" || id === "aperol"){
+      [-0.16, 0, 0.16].forEach(function(dx){ bottle(dx, 0.3, 0, STOCKS[id].color, 0.4, g); });
+    } else if (id === "mint"){
+      cyl(0.16, 0.12, 0.2, 0xb87333, 0, 0.42, 0, g, 12);
+      [[-0.09,-0.06],[0.09,0.05],[0,0.1]].forEach(function(o){
+        ball(0.1, 0x2e8e4f, o[0], 0.58, o[1], g).scale.y = 0.65;
+      });
+    } else if (id === "lime"){
+      cyl(0.22, 0.15, 0.1, 0x54406b, 0, 0.38, 0, g, 14);
+      [[-0.1,-0.07],[0.1,0.06],[0,0.1]].forEach(function(o, i){
+        ball(0.085, 0x8fd14f, o[0], 0.47 + (i === 2 ? 0.07 : 0), o[1], g);
+      });
+    }
+    const lbl = makeLabel(STOCKS[id].icon + " " + stockName(id), 0.5);
+    lbl.position.set(p.x, 1.92, p.z);
+    scene.add(lbl);
+    stockLabels[id] = lbl;
+  });
+  /* lava-copos na parede direita, atrás do balcão */
+  box(0.78, 0.9, 1.2, 0x3a4a52, 5.45, 0.45, -2.65);
+  box(0.84, 0.07, 1.26, 0x9fb4c0, 5.45, 0.94, -2.65);
+  box(0.56, 0.16, 0.8, 0x2b3a42, 5.42, 0.95, -2.65);
+  ball(0.2, 0xeaf6fb, 5.42, 1.02, -2.65).scale.y = 0.4; /* espuma */
+  cyl(0.03, 0.03, 0.42, 0xc0c8ce, 5.68, 1.18, -2.65, scene, 10);
+  const faucet = cyl(0.025, 0.025, 0.34, 0xc0c8ce, 5.52, 1.38, -2.65, scene, 10);
+  faucet.rotation.z = Math.PI / 2;
+  addCollider(5.45, -2.65, 0.84, 1.26);
+  sinkLabel = makeLabel("🍽️ " + t().sink, 0.52);
+  sinkLabel.position.set(SINK_POS.x, 1.95, SINK_POS.z);
+  scene.add(sinkLabel);
+  taskRing = new THREE.Mesh(geo("ring", function(){ return new THREE.RingGeometry(0.3, 0.42, 28); }),
+    new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
+  taskRing.rotation.x = -Math.PI / 2;
+  taskRing.position.y = 0.03;
+  taskRing.visible = false;
+  scene.add(taskRing);
+}
+function buildNPC(){
+  const person = buildPerson({ skin: 0xe8b48c, shirt: 0xffffff, pants: 0x23202b, hair: 0x2a1a10,
+    apron: true, apronColor: 0x7a1f2b, bowtie: true, scale: 1.05 });
+  person.group.position.set(NPC_HOME.x, 0, NPC_HOME.z);
+  person.group.rotation.y = Math.PI;
+  person.group.visible = false;
+  scene.add(person.group);
+  const label = makeLabel("", 0.66);
+  label.visible = false;
+  scene.add(label);
+  npc = { person: person, label: label, state: "idle", clientId: null, steps: [], stepIdx: 0,
+    timer: 0, drink: null, blockedStock: null, blockSince: 0, hadBlock: false,
+    walkPhase: { v: 0 }, faceRot: Math.PI };
+  return npc;
+}
+function buildCarryVisual(carry){
+  const g = new THREE.Group();
+  if (carry.type === "dirty"){
+    cyl(0.26, 0.23, 0.025, 0xc0c8ce, 0, 0, 0, g, 18);
+    const glassMat = new THREE.MeshLambertMaterial({ color: 0xd6eef5, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+    for (let i = 0; i < carry.count; i++){
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.17, 12, 1, true), glassMat);
+      m.position.set((i - 1) * 0.14, 0.1, (i % 2) * 0.08 - 0.04);
+      g.add(m);
+    }
+  } else {
+    const id = carry.stock;
+    box(0.44, 0.26, 0.44, 0x8a5a3b, 0, 0.13, 0, g);
+    if (id === "ice"){
+      cyl(0.17, 0.14, 0.24, 0x9fb4c0, 0, 0.36, 0, g, 14);
+      ball(0.13, 0xeaf6fb, 0, 0.48, 0, g).scale.y = 0.55;
+    } else if (id === "glasses"){
+      const glassMat = new THREE.MeshLambertMaterial({ color: 0xcfe8ef, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+      [[-0.11,-0.11],[0.11,-0.11],[-0.11,0.11],[0.11,0.11]].forEach(function(o){
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.18, 12, 1, true), glassMat);
+        m.position.set(o[0], 0.34, o[1]); g.add(m);
+      });
+    } else if (id === "gin" || id === "aperol"){
+      [-0.13, 0.02, 0.15].forEach(function(dx){ bottle(dx, 0.22, 0, STOCKS[id].color, 0.38, g); });
+    } else if (id === "mint"){
+      cyl(0.14, 0.11, 0.18, 0xb87333, 0, 0.34, 0, g, 12);
+      ball(0.13, 0x2e8e4f, 0, 0.5, 0, g).scale.y = 0.65;
+    } else if (id === "lime"){
+      [[-0.1,-0.07],[0.1,0.06],[0,0.1]].forEach(function(o, i){
+        ball(0.085, 0x8fd14f, o[0], 0.32 + (i === 2 ? 0.08 : 0), o[1], g);
+      });
+    }
+  }
+  scene.add(g);
+  return g;
+}
+function setCarry(carry){
+  if (state.carry && state.carry.visual) scene.remove(state.carry.visual);
+  state.carry = carry;
+  if (carry) carry.visual = buildCarryVisual(carry);
+}
+function spawnDirty(pos, visual){
+  const label = makeLabel("🥃", 0.42);
+  label.position.set(pos.x, pos.y + 0.62, pos.z);
+  scene.add(label);
+  state.dirty.push({ id: nextDirtyId++, x: pos.x, z: pos.z, visual: visual, label: label });
+  refreshUI();
+}
+function clearDirty(){
+  state.dirty.forEach(function(d){
+    if (d.visual) scene.remove(d.visual.group);
+    if (d.label) scene.remove(d.label);
+  });
+  state.dirty = [];
+}
+function spawnSpill(){
+  const front = ["lime","mint","sugar","salt","stir","shaker","muddle"];
+  const station = front[Math.floor(Math.random() * front.length)];
+  const x = STATION_POS[station].x, z = -2.15;
+  const mesh = new THREE.Group();
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.36, 20),
+    new THREE.MeshBasicMaterial({ color: 0x8e3b46, transparent: true, opacity: 0.72, depthWrite: false }));
+  puddle.rotation.x = -Math.PI / 2; puddle.position.y = 0.02; puddle.renderOrder = 1;
+  mesh.add(puddle);
+  const puddle2 = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16),
+    new THREE.MeshBasicMaterial({ color: 0xd42a20, transparent: true, opacity: 0.55, depthWrite: false }));
+  puddle2.rotation.x = -Math.PI / 2; puddle2.position.set(0.24, 0.021, 0.14); puddle2.renderOrder = 1;
+  mesh.add(puddle2);
+  mesh.position.set(x, 0, z);
+  scene.add(mesh);
+  const label = makeLabel("💦", 0.42);
+  label.position.set(x, 0.72, z);
+  scene.add(label);
+  state.spill = { x: x, z: z, station: station, mesh: mesh, label: label };
+  state.cleanProgress = 0;
+  playSound("pour");
+  toast(t().spillNew);
+  refreshUI();
+}
+function clearSpill(){
+  if (state.spill){
+    scene.remove(state.spill.mesh);
+    scene.remove(state.spill.label);
+    state.spill = null;
+  }
+  state.cleanProgress = 0;
+}
+function maybeSpawnSpill(){
+  if (state.mode === "barback" && !state.spill && state.served >= 1 && Math.random() < 0.4) spawnSpill();
+}
+function advanceClean(amount){
+  if (!state.spill) return;
+  state.cleanProgress = Math.min(1, state.cleanProgress + amount);
+  playSound("stir");
+  if (state.cleanProgress >= 1){
+    clearSpill();
+    state.tasksDone++;
+    state.totalScore += 15;
+    playSound("ding"); vibrate(30);
+    toast(t().spillCleaned(15));
+    refreshUI();
+  }
+}
+/* tarefas derivadas do estado: prioridades claras, lista curta */
+function computeTasks(){
+  const tasks = [];
+  const carry = state.carry;
+  if (carry && carry.type === "supply"){
+    const id = carry.stock;
+    tasks.push({ id: "deposit:" + id, kind: "deposit", stock: id,
+      pri: npc && npc.state === "blocked" && npc.blockedStock === id ? 0 : 1,
+      label: STOCKS[id].icon + " " + stockName(id) + " →",
+      target: STATION_POS[STOCKS[id].deposit] });
+  }
+  if (carry && carry.type === "dirty"){
+    tasks.push({ id: "sink", kind: "sink", pri: 1,
+      label: "🥃 ×" + carry.count + " → 🍽️", target: SINK_POS });
+  }
+  Object.keys(STOCKS).forEach(function(id){
+    const n = state.stocks[id];
+    if (n > 1) return;
+    if (carry && carry.type === "supply" && carry.stock === id) return;
+    tasks.push({ id: "stock:" + id, kind: "stock", stock: id,
+      pri: npc && npc.state === "blocked" && npc.blockedStock === id ? 0 : n === 0 ? 2 : 3,
+      label: STOCKS[id].icon + " " + t().taskRestock(stockName(id), n),
+      target: STOCKS[id].crate });
+  });
+  if (state.spill)
+    tasks.push({ id: "spill", kind: "spill", pri: 4, label: t().taskSpill,
+      target: { x: state.spill.x, z: state.spill.z } });
+  if (state.dirty.length && !(carry && carry.type === "dirty" && carry.count >= 3)){
+    let nearest = state.dirty[0], best = Infinity;
+    state.dirty.forEach(function(d){
+      const dist = player ? Math.hypot(player.position.x - d.x, player.position.z - d.z) : 0;
+      if (dist < best){ best = dist; nearest = d; }
+    });
+    tasks.push({ id: "dirty", kind: "dirty", pri: 5, label: "🥃 " + t().taskDirty(state.dirty.length),
+      target: { x: nearest.x, z: nearest.z } });
+  }
+  tasks.sort(function(a, b){ return a.pri - b.pri || (a.id < b.id ? -1 : 1); });
+  /* foco manual (toque num chip): sobe logo a seguir a uma urgencia real */
+  if (state.focusTask){
+    const fi = tasks.findIndex(function(x){ return x.id === state.focusTask; });
+    if (fi > 0 && tasks[0].pri > 0){
+      const f = tasks.splice(fi, 1)[0];
+      tasks.unshift(f);
+    }
+  }
+  return tasks;
+}
+function npcStatusText(){
+  if (!npc) return t().bbStatusIdle;
+  if (npc.state === "blocked" && npc.blockedStock) return t().bbStatusBlocked(stockName(npc.blockedStock));
+  const c = state.clients.find(function(x){ return x.id === npc.clientId; });
+  if (c && npc.drink) return t().bbStatusMaking(RECIPES[c.recipeId].name, c.name);
+  return t().bbStatusIdle;
+}
+/* HUD minimo do barback: tarefa principal + stocks + chips de tarefas */
+function refreshBarbackHUD(){
+  const tasks = computeTasks();
+  const carry = state.carry;
+  let main;
+  if (state.finished) main = t().bbPanelTitle;
+  else if (npc && npc.state === "blocked" && npc.blockedStock) main = t().bbMainBlocked(stockName(npc.blockedStock));
+  else if (carry && carry.type === "supply") main = t().bbMainCarry(stockName(carry.stock));
+  else if (carry && carry.type === "dirty") main = t().bbMainDirtyCarry(carry.count);
+  else if (tasks.length) main = t().bbMainTask(tasks[0].label);
+  else if (state.clients.length || state.spawned < state.queue.length) main = t().bbMainOk;
+  else main = t().bbMainWait;
+  const kicker = t().bbKicker(state.resolved, state.queue.length || TOTAL_ORDERS, state.totalScore);
+  const sub = npcStatusText();
+  const sig = JSON.stringify([lang, kicker, main, sub, state.stocks,
+    tasks.map(function(x){ return x.id + x.label + x.pri; }), state.focusTask, waiterShortText(), state.finished]);
+  if (sig === lastBbSig) return;
+  lastBbSig = sig;
+  $("objKicker").textContent = kicker;
+  $("objText").textContent = main;
+  $("objText").title = t().bbHint;
+  const subEl = $("objSub");
+  subEl.textContent = sub;
+  subEl.hidden = false;
+  $("checklist").hidden = true;
+  $("checklistBtn").hidden = true;
+  $("clients").innerHTML = "";
+  $("stocks").innerHTML = Object.keys(STOCKS).map(function(id){
+    const n = state.stocks[id], max = STOCKS[id].max;
+    const cls = n === 0 ? "empty" : n <= 1 ? "low" : "";
+    return '<div class="stockChip ' + cls + '" title="' + stockName(id) + " " + n + "/" + max + '">' +
+      STOCKS[id].icon + " " + n +
+      '<div class="bar"><i style="width:' + Math.round(n / max * 100) + '%"></i></div></div>';
+  }).join("");
+  $("tasks").innerHTML = tasks.slice(0, 4).map(function(x){
+    return '<button type="button" class="taskChip' + (x.pri === 0 ? " urgent" : "") +
+      (state.focusTask === x.id ? " focus" : "") + '" data-task="' + x.id + '">' + x.label + "</button>";
+  }).join("");
+  Array.prototype.forEach.call($("tasks").querySelectorAll("[data-task]"), function(btn){
+    btn.addEventListener("click", function(){
+      const id = btn.getAttribute("data-task");
+      state.focusTask = state.focusTask === id ? null : id;
+      playSound("click");
+      refreshUI();
+    });
+  });
+  const wEl = $("waiterStatus");
+  wEl.textContent = waiterShortText();
+  wEl.title = waiterStatusText();
+  wEl.setAttribute("aria-label", waiterStatusText());
+}
+
+
+/* ---------- bartender NPC (turno de barback) ----------
+   Produz atrás do balcão para balcão + mesas; consome stocks e fica
+   parado (gentil, a pedir) se um stock esgotar. Nunca é o jogador. */
+function npcStepsFor(recipeId){
+  const r = RECIPES[recipeId], steps = [];
+  r.items.forEach(function(id){
+    steps.push({ type: "item", id: id });
+    if (recipeId === "mojito" && id === "sugar") steps.push({ type: "tech", id: "muddle" });
+  });
+  if (r.technique && recipeId !== "mojito") steps.push({ type: "tech", id: r.technique });
+  steps.push({ type: "serve", id: "serve" });
+  return steps;
+}
+function npcStepTarget(step, client){
+  if (step.type === "serve")
+    return client.kind === "table" ? { x: PASS_PLAYER.x, z: PASS_PLAYER.z }
+                                   : { x: SEAT_X[client.seat], z: -2.15 };
+  const station = step.type === "tech" ? (step.id === "shake" ? "shaker" : step.id) : step.id;
+  const p = STATION_POS[station];
+  return { x: p.x, z: p.z };
+}
+function npcDiscardDrink(){
+  if (npc && npc.drink && npc.drink.visual) scene.remove(npc.drink.visual.group);
+  if (npc){ npc.drink = null; npc.clientId = null; npc.state = "idle"; npc.blockedStock = null; npc.label.visible = false; }
+}
+function npcStartDrink(client){
+  npc.clientId = client.id;
+  npc.steps = npcStepsFor(client.recipeId);
+  npc.stepIdx = 0;
+  npc.hadBlock = false;
+  npc.drink = null;
+  npc.state = "toStation";
+  state.currentId = client.id;
+  refreshUI();
+}
+function npcDecide(){
+  const client = state.clients.find(function(c){ return producible(c); });
+  if (client) npcStartDrink(client);
+}
+function npcBeginStep(){
+  const step = npc.steps[npc.stepIdx];
+  const client = state.clients.find(function(c){ return c.id === npc.clientId; });
+  if (!step || !client){ npcDiscardDrink(); return; }
+  if (step.type === "item"){
+    const stockId = STOCK_FOR_ITEM[step.id];
+    if (stockId && state.stocks[stockId] <= 0){
+      npc.state = "blocked";
+      npc.blockedStock = stockId;
+      npc.blockSince = state.elapsed || 0;
+      npc.hadBlock = true;
+      state.blocks++;
+      npc.label.userData.draw(STOCKS[stockId].icon + " " + stockName(stockId) + "!");
+      npc.label.visible = true;
+      playSound("bell"); vibrate(60);
+      toast(t().bbStatusBlocked(stockName(stockId)));
+      refreshUI();
+      return;
+    }
+    if (stockId){
+      state.stocks[stockId]--;
+      if (state.stocks[stockId] <= 1 && taskSince[stockId] === undefined){
+        taskSince[stockId] = state.elapsed || 0;
+        if (state.stocks[stockId] === 1) toast(t().lowStock(stockName(stockId)));
+      }
+    }
+    if (step.id === "glass"){
+      npc.drink = { clientId: client.id, recipeId: client.recipeId, added: { glass: true },
+        techniqueDone: false, mistakes: 0, visual: buildDrinkVisual(client.recipeId) };
+      updateDrinkVisualFor(npc.drink);
+    }
+  }
+  npc.state = "acting";
+  npc.timer = step.type === "tech" ? TECHNIQUES[step.id].secs
+    : step.type === "serve" ? 0.8 : step.id === "glass" ? 0.7 : 0.85;
+  refreshUI();
+}
+function npcFinishStep(){
+  const step = npc.steps[npc.stepIdx];
+  const client = state.clients.find(function(c){ return c.id === npc.clientId; });
+  if (!client){ npcDiscardDrink(); return; }
+  if (step.type === "item" && npc.drink){
+    npc.drink.added[step.id] = true;
+    if (step.id === "ice") playSound("ice");
+    else if (["gin","campari","vermouth","tequila","triplesec","rum","prosecco","aperol","soda"].indexOf(step.id) >= 0) playSound("pour");
+    else if (step.id !== "glass") playSound("add");
+    updateDrinkVisualFor(npc.drink);
+  } else if (step.type === "tech" && npc.drink){
+    npc.drink.techniqueDone = true;
+    npc.drink.visual.spoon.visible = false;
+    npc.drink.visual.muddler.visible = false;
+    playSound("ding");
+    updateDrinkVisualFor(npc.drink);
+  } else if (step.type === "serve"){
+    npcServe(client);
+    return;
+  }
+  npc.stepIdx++;
+  npc.state = "toStation";
+  refreshUI();
+}
+function npcServe(client){
+  const st = scoreDrink(client, 0);
+  const bonus = npc.hadBlock ? 0 : 15;
+  if (bonus) state.totalScore += bonus;
+  const bonusTxt = bonus ? " " + t().noBlockBonus(bonus) : "";
+  client.servedDrink = npc.drink ? npc.drink.visual : null;
+  npc.drink = null;
+  npc.clientId = null;
+  npc.state = "idle";
+  if (client.kind === "table"){
+    client.pendingScore = st.score; client.pendingTip = st.tip;
+    if (client.passSlot < 0) client.passSlot = freePassSlot();
+    const slot = passSlotPos(client.passSlot);
+    if (client.servedDrink){
+      client.servedDrink.group.position.set(slot.x, slot.y, slot.z);
+      client.servedDrink.group.rotation.set(0, 0, 0);
+    }
+    client.orderState = "ready";
+    if (waiter) waiter.pickupDelay = Math.max(waiter.pickupDelay, 0.45);
+    playSound("ding");
+    toast(t().npcPlaced(RECIPES[client.recipeId].name, client.table + 1) + bonusTxt);
+  } else {
+    client.score = st.score; client.tip = st.tip;
+    state.totalTips += st.tip;
+    state.served++; state.servedBar++; state.resolved++;
+    if (client.servedDrink){
+      client.servedDrink.group.position.set(SEAT_X[client.seat], 1.15, -0.95);
+      client.servedDrink.group.rotation.set(0, 0, 0);
+    }
+    client.state = "served";
+    client.leaveTimer = 2.4;
+    client.label.visible = false;
+    playSound("success");
+    toast(t().npcServed(client.name, st.tip) + bonusTxt);
+    if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
+    maybeSpawnSpill();
+    checkShiftEnd();
+  }
+  refreshUI();
+}
+function updateNPC(dt, time){
+  if (!npc || state.mode !== "barback" || state.choosing) return;
+  const g = npc.person.group;
+  npc.label.position.set(g.position.x, 2.42, g.position.z);
+  const client = state.clients.find(function(c){ return c.id === npc.clientId; });
+  if (npc.clientId !== null && (!client || client.state === "leaving" || client.state === "done")){
+    npcDiscardDrink(); /* cliente perdeu a paciencia a meio: recomeca com calma */
+    refreshUI();
+  }
+  if (state.finished){
+    npc.person.armL.rotation.x *= 0.9; npc.person.armR.rotation.x *= 0.9;
+    return;
+  }
+  if (npc.state === "idle"){
+    g.position.y = Math.sin(time * 1.7) * 0.012;
+    npc.person.legL.rotation.x = 0; npc.person.legR.rotation.x = 0;
+    npc.person.armL.rotation.x += (-0.2 - npc.person.armL.rotation.x) * Math.min(1, dt * 8);
+    npc.person.armR.rotation.x += (-0.2 - npc.person.armR.rotation.x) * Math.min(1, dt * 8);
+    const distHome = Math.hypot(g.position.x - NPC_HOME.x, g.position.z - NPC_HOME.z);
+    if (distHome > 0.15){
+      walkAlong(npc.person, [{ x: NPC_HOME.x, z: NPC_HOME.z }], 2.1, dt, npc.walkPhase);
+    } else {
+      let diff = Math.PI - g.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      g.rotation.y += diff * Math.min(1, dt * 6);
+    }
+    npcDecide();
+  } else if (npc.state === "blocked"){
+    g.position.y = 0;
+    npc.person.legL.rotation.x = 0; npc.person.legR.rotation.x = 0;
+    npc.person.armR.rotation.x = -2.35 + Math.sin(time * 5) * 0.32; /* a acenar ao barback */
+    npc.person.armL.rotation.x = -0.3;
+    if (npc.blockedStock && state.stocks[npc.blockedStock] > 0){
+      state.blockedSecs += Math.max(0, (state.elapsed || 0) - npc.blockSince);
+      npc.blockedStock = null;
+      npc.label.visible = false;
+      npcBeginStep();
+    }
+  } else if (npc.state === "toStation"){
+    const step = npc.steps[npc.stepIdx];
+    const c2 = state.clients.find(function(c){ return c.id === npc.clientId; });
+    if (!step || !c2){ npcDiscardDrink(); refreshUI(); return; }
+    const target = npcStepTarget(step, c2);
+    const arrived = walkAlong(npc.person, [target], 2.35, dt, npc.walkPhase);
+    const swing = Math.sin(npc.walkPhase.v) * 0.45;
+    npc.person.armL.rotation.x = swing;
+    npc.person.armR.rotation.x = npc.drink ? -1.0 : -swing;
+    if (arrived){
+      g.position.y = 0;
+      npc.person.legL.rotation.x = 0; npc.person.legR.rotation.x = 0;
+      npc.faceRot = target.z < -3 ? Math.PI : 0;
+      g.rotation.y = npc.faceRot;
+      npcBeginStep();
+    }
+  } else if (npc.state === "acting"){
+    const step = npc.steps[npc.stepIdx];
+    npc.timer -= dt;
+    npc.person.armL.rotation.x = -0.35;
+    if (step && step.type === "tech" && npc.drink){
+      const v = npc.drink.visual;
+      if (step.id === "shake"){
+        npc.person.armR.rotation.x = -1.5 + Math.sin(time * 30) * 0.4;
+        if (Math.random() < dt * 7) playSound("shake");
+      } else if (step.id === "stir"){
+        npc.person.armR.rotation.x = -1.1;
+        v.spoon.visible = true;
+        v.spoon.rotation.y += dt * 9;
+        if (Math.random() < dt * 3) playSound("stir");
+      } else {
+        npc.person.armR.rotation.x = -1.1 + Math.abs(Math.sin(time * 7)) * 0.25;
+        v.muddler.visible = true;
+        v.muddler.position.y = v.liquidBase + 0.02 + Math.abs(Math.sin(time * 7)) * 0.07;
+        if (Math.random() < dt * 3) playSound("muddle");
+      }
+    } else {
+      npc.person.armR.rotation.x = -1.15; /* a verter / pousar */
+    }
+    if (npc.timer <= 0) npcFinishStep();
+  }
+  /* copo na mao do bartender NPC */
+  if (npc.drink && npc.drink.visual){
+    const fwd = { x: Math.sin(g.rotation.y), z: Math.cos(g.rotation.y) };
+    const side = { x: fwd.z, z: -fwd.x };
+    const vg = npc.drink.visual.group;
+    vg.position.set(g.position.x + fwd.x * 0.42 - side.x * 0.3,
+      0.92 + g.position.y, g.position.z + fwd.z * 0.42 - side.z * 0.3);
+    const step = npc.steps[npc.stepIdx];
+    if (npc.state === "acting" && step && step.type === "tech" && step.id === "shake"){
+      vg.position.y += Math.abs(Math.sin(time * 16)) * 0.13;
+      vg.rotation.z = Math.sin(time * 30) * 0.2;
+    } else vg.rotation.z = 0;
+  }
+}
+
+/* ---------- acoes do barback (so apoio/logistica) ---------- */
+function barbackAction(){
+  const near = state.nearStation;
+  if (!near) return;
+  ensureAudio();
+  if (!state.startedAt) state.startedAt = performance.now();
+  const parts = near.split(":");
+  const kind = parts[0], arg = parts[1];
+  if (kind === "handsfull"){
+    toast(t().handsFullHint); playSound("error"); vibrate(35);
+    return;
+  }
+  if (kind === "crate"){
+    if (state.stocks[arg] >= STOCKS[arg].max){
+      toast(t().fullStock(stockName(arg))); playSound("click");
+      return;
+    }
+    setCarry({ type: "supply", stock: arg });
+    playSound("click"); vibrate(20);
+    toast(t().picked(stockName(arg)));
+  } else if (kind === "return"){
+    setCarry(null);
+    playSound("click");
+    toast(t().returned(stockName(arg)));
+  } else if (kind === "deposit"){
+    const before = state.stocks[arg];
+    const wasBlocked = npc && npc.state === "blocked" && npc.blockedStock === arg;
+    const blockDur = wasBlocked ? (state.elapsed || 0) - npc.blockSince : Infinity;
+    const taskAge = taskSince[arg] !== undefined ? (state.elapsed || 0) - taskSince[arg] : Infinity;
+    const fast = (wasBlocked && blockDur < 20) || (before === 0 && taskAge < 20);
+    const pts = 20 + (fast ? 10 : 0);
+    state.stocks[arg] = STOCKS[arg].max;
+    delete taskSince[arg];
+    setCarry(null);
+    state.tasksDone++;
+    state.totalScore += pts;
+    if (state.focusTask === "stock:" + arg || state.focusTask === "deposit:" + arg) state.focusTask = null;
+    playSound(arg === "ice" ? "ice" : "add"); vibrate(25);
+    toast((fast ? t().refilledFast(stockName(arg), pts) : t().refilled(stockName(arg), pts)) +
+      (wasBlocked ? " " + t().bartenderThanks : ""));
+  } else if (kind === "dirty"){
+    const idx = state.dirty.findIndex(function(d){ return d.id === parseInt(arg, 10); });
+    if (idx < 0) return;
+    const d = state.dirty.splice(idx, 1)[0];
+    if (d.visual) scene.remove(d.visual.group);
+    if (d.label) scene.remove(d.label);
+    const count = state.carry && state.carry.type === "dirty" ? state.carry.count + 1 : 1;
+    setCarry({ type: "dirty", count: Math.min(3, count) });
+    state.dirtyCollected++;
+    state.tasksDone++;
+    state.totalScore += 10;
+    playSound("ice"); vibrate(20);
+    toast(t().collected(state.carry.count, 10));
+  } else if (kind === "sink"){
+    const count = state.carry && state.carry.type === "dirty" ? state.carry.count : 0;
+    if (!count) return;
+    state.stocks.glasses = Math.min(STOCKS.glasses.max, state.stocks.glasses + count);
+    if (state.stocks.glasses > 1) delete taskSince.glasses;
+    setCarry(null);
+    state.tasksDone++;
+    state.totalScore += count * 5;
+    if (state.focusTask === "sink" || state.focusTask === "dirty") state.focusTask = null;
+    playSound("pour"); vibrate(25);
+    toast(t().washed(count, count * 5));
+  } else if (kind === "spill"){
+    advanceClean(0.12); /* toque conta um bocadinho; manter premido limpa */
+    return;
+  }
+  refreshUI();
+}
+function barbackNearAction(){
+  const px = player.position.x, pz = player.position.z;
+  const carry = state.carry;
+  const valid = [], blocked = [];
+  Object.keys(STOCKS).forEach(function(id){
+    const c = STOCKS[id].crate;
+    const d = Math.hypot(px - c.x, pz - c.z);
+    if (d >= 1.0) return;
+    if (!carry) valid.push({ id: "crate:" + id, w: d });
+    else if (carry.type === "supply" && carry.stock === id) valid.push({ id: "return:" + id, w: d });
+    else blocked.push({ id: "handsfull", w: d });
+  });
+  if (carry && carry.type === "supply"){
+    const p = STATION_POS[STOCKS[carry.stock].deposit];
+    const d = Math.hypot(px - p.x, pz - p.z);
+    if (d < 0.68) valid.push({ id: "deposit:" + carry.stock, w: d * 0.5 });
+  }
+  if (state.dirty.length){
+    let nearest = null, best = Infinity;
+    state.dirty.forEach(function(dd){
+      const d = Math.hypot(px - dd.x, pz - dd.z);
+      if (d < best){ best = d; nearest = dd; }
+    });
+    if (best < 1.35){
+      if (!carry || (carry.type === "dirty" && carry.count < 3))
+        valid.push({ id: "dirty:" + nearest.id, w: best });
+      else blocked.push({ id: "handsfull", w: best });
+    }
+  }
+  if (carry && carry.type === "dirty"){
+    const d = Math.hypot(px - SINK_POS.x, pz - SINK_POS.z);
+    if (d < 0.95) valid.push({ id: "sink", w: d * 0.5 });
+  }
+  if (state.spill){
+    const d = Math.hypot(px - state.spill.x, pz - state.spill.z);
+    if (d < 0.85){
+      if (!carry) valid.push({ id: "spill", w: d * 0.8 });
+      else blocked.push({ id: "handsfull", w: d });
+    }
+  }
+  const pool = valid.length ? valid : blocked;
+  if (!pool.length) return null;
+  pool.sort(function(a, b){ return a.w - b.w; });
+  return pool[0].id;
+}
+function barbackActionLabel(near){
+  const parts = near.split(":");
+  if (parts[0] === "crate") return t().pickUp(stockName(parts[1]));
+  if (parts[0] === "return") return t().putBack(stockName(parts[1]));
+  if (parts[0] === "deposit") return t().restockAct(stockName(parts[1]));
+  if (parts[0] === "dirty") return t().collectDirty;
+  if (parts[0] === "sink") return t().washAct;
+  if (parts[0] === "spill") return t().cleanAct;
+  return t().handsFull;
+}
+function updateBarbackStations(time){
+  const near = state.finished || state.choosing ? null : barbackNearAction();
+  state.nearStation = near;
+  const tasks = computeTasks();
+  const top = tasks[0] || null;
+  Object.keys(stationRings).forEach(function(id){
+    const ring = stationRings[id];
+    const isDeposit = state.carry && state.carry.type === "supply" &&
+      STOCKS[state.carry.stock].deposit === id;
+    if (isDeposit && !state.finished){
+      ring.visible = true;
+      const sc = 1 + Math.sin(time * 5) * 0.16;
+      ring.scale.set(sc, sc, 1);
+      ring.material.color.setHex(0x2ee6b8);
+      ring.material.opacity = 0.95;
+    } else ring.visible = false;
+  });
+  if (passRing) passRing.visible = false;
+  const showGuide = state.help && top && !state.finished && !state.choosing;
+  if (taskRing){
+    taskRing.visible = !!showGuide;
+    if (showGuide){
+      taskRing.position.x = top.target.x;
+      taskRing.position.z = top.target.z;
+      const sc = 1.1 + Math.sin(time * 5) * 0.18;
+      taskRing.scale.set(sc, sc, 1);
+      taskRing.material.color.setHex(top.pri === 0 ? 0xe05555 : 0xffb347);
+    }
+  }
+  if (showGuide){
+    arrow.visible = true;
+    arrow.position.set(top.target.x, 2.5 + Math.sin(time * 4) * 0.13, top.target.z);
+  } else arrow.visible = false;
+  const btn = $("actionBtn");
+  if (near){
+    btn.style.display = "block";
+    btn.textContent = barbackActionLabel(near);
+    btn.classList.toggle("wrong", near === "handsfull");
+  } else btn.style.display = "none";
+  const showClean = near === "spill" && !!state.spill;
+  $("techWrap").style.display = showClean ? "block" : "none";
+  if (showClean) $("techLbl").textContent = t().cleaning;
+  $("techFill").style.width = Math.round(state.cleanProgress * 100) + "%";
 }
 
 /* ---------- lógica de preparação (guia flexível) ---------- */
@@ -1554,7 +2489,8 @@ function isTechniqueStation(id){ return id === "stir" || id === "shaker" || id =
 function stationTechnique(id){ return id === "shaker" ? "shake" : id; }
 
 function doAction(){
-  if (state.finished || !state.ready) return;
+  if (state.finished || !state.ready || state.choosing) return;
+  if (state.mode === "barback"){ barbackAction(); return; }
   ensureAudio();
   if (!state.startedAt) state.startedAt = performance.now();
   const near = state.nearStation;
@@ -1652,9 +2588,9 @@ function advanceTechnique(amount){
     refreshUI();
   }
 }
-function scoreDrink(c){
+function scoreDrink(c, mistakes){
   const patienceFrac = Math.max(0, c.patience / c.maxPatience);
-  let score = 100 - state.drink.mistakes * 4;
+  let score = 100 - (mistakes === undefined ? state.drink.mistakes : mistakes) * 4;
   if (patienceFrac < 0.25) score -= 5;
   score = Math.max(40, Math.min(100, score));
   let tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : score >= 55 ? 2 : 1;
@@ -1739,9 +2675,16 @@ function checkShiftEnd(){
   if (state.resolved >= state.queue.length && !state.finished){
     state.finished = true;
     const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
-    $("panelTitle").textContent = t().panelTitle;
     $("panelScore").textContent = t().score(state.totalScore);
-    $("panelBody").innerHTML = t().panelBody(state.served, state.queue.length, state.totalTips, secs, state.missed, state.mistakes, state.servedBar, state.servedTable);
+    if (state.mode === "barback"){
+      $("panelTitle").textContent = t().bbPanelTitle;
+      $("panelBody").innerHTML = t().bbPanelBody(state.served, state.queue.length, state.tasksDone,
+        state.dirtyCollected, state.blocks, Math.round(state.blockedSecs), state.totalTips / 2, secs, state.missed);
+    } else {
+      $("panelTitle").textContent = t().panelTitle;
+      $("panelBody").innerHTML = t().panelBody(state.served, state.queue.length, state.totalTips, secs, state.missed, state.mistakes, state.servedBar, state.servedTable);
+    }
+    refreshUI();
     setTimeout(function(){ $("panel").style.display = "flex"; }, 1400);
     playSound("success");
   }
@@ -1749,7 +2692,21 @@ function checkShiftEnd(){
 function restart(orders){
   state.clients.slice().forEach(removeClient);
   discardDrink();
-  state.finished = false; state.startedAt = null; state.currentId = null;
+  clearDirty();
+  clearSpill();
+  setCarry(null);
+  Object.keys(STOCKS).forEach(function(id){ state.stocks[id] = STOCKS[id].start; delete taskSince[id]; });
+  state.tasksDone = 0; state.dirtyCollected = 0; state.blocks = 0; state.blockedSecs = 0;
+  state.focusTask = null; state.elapsed = 0; lastBbSig = null;
+  if (npc){
+    npcDiscardDrink();
+    npc.person.group.position.set(NPC_HOME.x, 0, NPC_HOME.z);
+    npc.person.group.rotation.y = Math.PI;
+    npc.person.group.visible = state.mode === "barback";
+  }
+  state.finished = false;
+  state.startedAt = state.mode === "barback" ? performance.now() : null;
+  state.currentId = null;
   if (orders && orders.length){
     state.queue = orders.map(function(o){
       return typeof o === "string" ? { recipeId: o, kind: "bar", spawned: false }
@@ -1766,11 +2723,12 @@ function restart(orders){
     waiter.person.group.rotation.y = Math.PI;
   }
   state.techProgress = 0; state.techHolding = false; state.spawnTimer = 2.2;
-  if (player){ player.position.set(0, 0, -2.65); player.rotation.y = Math.PI; }
+  const startX = state.mode === "barback" ? -4.35 : 0;
+  if (player){ player.position.set(startX, 0, -2.65); player.rotation.y = Math.PI; }
   if (camTarget && camLook){
     const portrait = window.innerWidth < window.innerHeight;
-    camTarget.set(0, portrait ? 7.2 : 5.6, portrait ? 4.95 : 3.75);
-    camLook.set(0, portrait ? 0.45 : 0.2, portrait ? -3.4 : -4.6);
+    camTarget.set(startX * 0.86, portrait ? 7.2 : 5.6, portrait ? 4.95 : 3.75);
+    camLook.set(startX * 0.94, portrait ? 0.45 : 0.2, portrait ? -3.4 : -4.6);
   }
   $("panel").style.display = "none";
   $("techFill").style.width = "0%";
@@ -1778,6 +2736,41 @@ function restart(orders){
   refreshUI();
 }
 $("restartBtn").addEventListener("click", function(){ playSound("click"); restart(); });
+function chooseRole(role){
+  if (role !== "bartender" && role !== "barback") return;
+  state.mode = role;
+  state.choosing = false;
+  $("rolePanel").style.display = "none";
+  $("panel").style.display = "none";
+  if (playerBartender) playerBartender.group.visible = role === "bartender";
+  if (playerBarback) playerBarback.group.visible = role === "barback";
+  const active = role === "barback" ? playerBarback : playerBartender;
+  if (active){ player = active.group; playerParts = active; }
+  if (npc) npc.person.group.visible = role === "barback";
+  lastBbSig = null;
+  playSound("click");
+  restart();
+  toast(role === "barback" ? t().roleBarbackDesc : t().roleBartenderDesc);
+  refreshUI();
+}
+function openRolePanel(){
+  state.choosing = true;
+  $("rolePanel").style.display = "flex";
+  refreshUI();
+}
+$("roleBartenderBtn").addEventListener("click", function(){ chooseRole("bartender"); });
+$("roleBarbackBtn").addEventListener("click", function(){ chooseRole("barback"); });
+$("roleBtn").addEventListener("click", function(){ playSound("click"); openRolePanel(); });
+$("roleAgainBtn").addEventListener("click", function(){
+  playSound("click"); $("panel").style.display = "none"; openRolePanel();
+});
+$("roleCloseBtn").addEventListener("click", function(){
+  if (!state.mode) return;
+  state.choosing = false;
+  $("rolePanel").style.display = "none";
+  playSound("click");
+  refreshUI();
+});
 
 /* ---------- controlos ---------- */
 window.addEventListener("keydown", function(e){
@@ -1785,7 +2778,7 @@ window.addEventListener("keydown", function(e){
   ensureAudio();
   if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
   if ((e.key === " " || e.key.toLowerCase() === "e") && !e.repeat){
-    if (state.nearStation && isTechniqueStation(state.nearStation)){
+    if (state.nearStation && (isTechniqueStation(state.nearStation) || state.nearStation === "spill")){
       if (!state.startedAt) state.startedAt = performance.now();
       state.techHolding = true;
       doAction();
@@ -1819,7 +2812,7 @@ window.addEventListener("keyup", function(e){
   btn.addEventListener("pointerdown", function(e){
     e.preventDefault();
     ensureAudio();
-    if (state.nearStation && isTechniqueStation(state.nearStation)){
+    if (state.nearStation && (isTechniqueStation(state.nearStation) || state.nearStation === "spill")){
       if (!state.startedAt) state.startedAt = performance.now();
       state.techHolding = true;
     }
@@ -1867,8 +2860,8 @@ function updatePlayer(dt, time){
     walkPhase += dt * 10;
   }
   const swing = moving ? Math.sin(walkPhase) * 0.55 : 0;
-  playerParts.armL.rotation.x += ((moving ? swing : 0) - playerParts.armL.rotation.x) * Math.min(1, dt * 14);
-  const carry = !!state.drink;
+  const carry = !!state.drink || !!(state.mode === "barback" && state.carry);
+  playerParts.armL.rotation.x += ((carry ? -0.95 : moving ? swing : 0) - playerParts.armL.rotation.x) * Math.min(1, dt * 14);
   const shaking = state.techHolding && state.drink && RECIPES[state.drink.recipeId].technique === "shake" &&
     state.nearStation === "shaker" && !state.drink.techniqueDone;
   const armRTarget = carry ? -1.05 : (moving ? -swing : 0);
@@ -1877,7 +2870,7 @@ function updatePlayer(dt, time){
   playerParts.legL.rotation.x = moving ? Math.sin(walkPhase) * 0.5 : 0;
   playerParts.legR.rotation.x = moving ? -Math.sin(walkPhase) * 0.5 : 0;
   player.position.y = moving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0;
-  if (carry && state.drink.visual){
+  if (state.drink && state.drink.visual){
     const fwd = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
     const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
     const g = state.drink.visual.group;
@@ -1887,6 +2880,13 @@ function updatePlayer(dt, time){
       g.position.y += Math.abs(Math.sin(time * 17)) * 0.14;
       g.rotation.z = Math.sin(time * 34) * 0.22;
     } else g.rotation.z = 0;
+  }
+  if (state.mode === "barback" && state.carry && state.carry.visual){
+    const fwd2 = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+    const cg = state.carry.visual;
+    cg.position.copy(player.position).add(fwd2.multiplyScalar(0.46));
+    cg.position.y = 0.78 + player.position.y;
+    cg.rotation.y = player.rotation.y;
   }
   return moving;
 }
@@ -1917,6 +2917,7 @@ function isWrongStation(stationId){
   return r.items.indexOf(stationId) < 0;
 }
 function updateStations(time){
+  if (state.mode === "barback"){ updateBarbackStations(time); return; }
   const c = currentClient();
   let nearest = null, best = 0.58;
   Object.keys(STATION_POS).forEach(function(id){
@@ -2012,6 +3013,11 @@ function updateStations(time){
 }
 let techSoundTimer = 0;
 function updateTechnique(dt, time){
+  if (state.mode === "barback"){
+    if (state.techHolding && state.nearStation === "spill" && state.spill && !state.carry)
+      advanceClean(dt / 1.6);
+    return;
+  }
   const c = currentClient();
   if (!c || !state.drink || state.drink.techniqueDone) return;
   const tech = RECIPES[c.recipeId].technique;
@@ -2048,7 +3054,8 @@ function updateCamera(dt){
   camTarget.z += (tz - camTarget.z) * kp;
   camLook.x += (player.position.x * 0.94 - camLook.x) * kl;
   camLook.y += ((portrait ? 0.45 : 0.2) - camLook.y) * kl;
-  camLook.z += (player.position.z - (portrait ? 0.75 : 1.95) - camLook.z) * kl;
+  const lookNorth = portrait ? 0.75 : (state.mode === "barback" ? 2.45 : 1.95);
+  camLook.z += (player.position.z - lookNorth - camLook.z) * kl;
   camera.position.copy(camTarget);
   camera.lookAt(camLook);
   if (playerMarker){
@@ -2084,15 +3091,23 @@ function init(){
   buildBar();
   buildStations();
 
-  const bartender = buildPerson({ skin: 0xe8b48c, shirt: 0xffffff, pants: 0x23202b, hair: 0x2a1a10,
+  playerBartender = buildPerson({ skin: 0xe8b48c, shirt: 0xffffff, pants: 0x23202b, hair: 0x2a1a10,
     apron: true, apronColor: 0x7a1f2b, bowtie: true, scale: 1.1 });
-  player = bartender.group; playerParts = bartender;
-  player.position.set(0, 0, -2.65); player.rotation.y = Math.PI;
-  scene.add(player);
+  playerBartender.group.position.set(0, 0, -2.65); playerBartender.group.rotation.y = Math.PI;
+  scene.add(playerBartender.group);
+  /* barback distinguivel: t-shirt escura, avental de ganga, bone ao contrario */
+  playerBarback = buildPerson({ skin: 0xc98a5e, shirt: 0x3a3f4a, pants: 0x23202b, hair: 0x17120e,
+    apron: true, apronColor: 0x2e4a6b, cap: 0x1c1426, scale: 1.08 });
+  playerBarback.group.position.set(-4.35, 0, -2.65); playerBarback.group.rotation.y = Math.PI;
+  playerBarback.group.visible = false;
+  scene.add(playerBarback.group);
+  player = playerBartender.group; playerParts = playerBartender;
   /* destaque discreto: luz quente sobre o bartender + anel de latao no chao */
-  const heroLight = new THREE.PointLight(0xffd9a8, 0.55, 5);
-  heroLight.position.set(0, 2.7, 0.9);
-  player.add(heroLight);
+  [playerBartender, playerBarback].forEach(function(p){
+    const heroLight = new THREE.PointLight(0xffd9a8, 0.55, 5);
+    heroLight.position.set(0, 2.7, 0.9);
+    p.group.add(heroLight);
+  });
   playerMarker = new THREE.Group();
   const shadowBlob = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false }));
@@ -2106,12 +3121,15 @@ function init(){
   playerMarker.position.set(0, 0, -2.65);
   scene.add(playerMarker);
   buildWaiter();
+  buildBarbackProps();
+  buildNPC();
 
   onResize();
   window.addEventListener("resize", onResize);
   state.ready = true;
-  restart();
-  refreshUI();
+  const roleParam = new URLSearchParams(location.search).get("role");
+  if (roleParam === "bartender" || roleParam === "barback") chooseRole(roleParam);
+  else { openRolePanel(); refreshUI(); }
 
   let elapsed = 0, patienceTimer = 0, frames = 0, fpsStart = performance.now();
   renderer.setAnimationLoop(function(){
@@ -2120,11 +3138,15 @@ function init(){
     frames++;
     const fpsNow = performance.now();
     if (fpsNow - fpsStart >= 1000){ state.fps = Math.round(frames * 1000 / (fpsNow - fpsStart)); frames = 0; fpsStart = fpsNow; }
-    updatePlayer(dt, elapsed);
-    updateClients(dt, elapsed);
-    updateWaiter(dt, elapsed);
-    updateStations(elapsed);
-    updateTechnique(dt, elapsed);
+    if (!state.choosing){
+      state.elapsed = (state.elapsed || 0) + dt;
+      updatePlayer(dt, elapsed);
+      updateClients(dt, elapsed);
+      updateWaiter(dt, elapsed);
+      updateNPC(dt, elapsed);
+      updateStations(elapsed);
+      updateTechnique(dt, elapsed);
+    }
     patienceTimer -= dt;
     if (patienceTimer <= 0){ updatePatienceBars(); patienceTimer = 0.15; }
     updateCamera(dt);
@@ -2154,6 +3176,13 @@ window.__proto3d = {
   teleport: function(x, z){ if (player){ player.position.x = x; player.position.z = z; } },
   goToStation: function(id){
     if (id === "pass"){ player.position.x = PASS_PLAYER.x; player.position.z = PASS_PLAYER.z; return; }
+    if (id === "sink"){ player.position.x = 4.65; player.position.z = SINK_POS.z; return; }
+    if (id.indexOf("crate:") === 0){
+      const c = STOCKS[id.slice(6)].crate;
+      if (c.z < -4){ player.position.x = Math.min(c.x, 4.65); player.position.z = -3.45; }
+      else { player.position.x = c.x + 0.62; player.position.z = c.z; }
+      return;
+    }
     if (id.indexOf("serve") === 0){ player.position.x = SEAT_X[parseInt(id.slice(5), 10)]; player.position.z = -2.15; return; }
     const p = STATION_POS[id];
     if (p && player){ player.position.x = p.x; player.position.z = p.z; }
@@ -2207,6 +3236,30 @@ window.__proto3d = {
     const c = state.clients.find(function(x){ return x.id === id; });
     if (c) c.patience = secs;
   },
+  mode: function(){ return state.mode; },
+  chooseRole: chooseRole,
+  stocks: function(){ return Object.assign({}, state.stocks); },
+  setStock: function(id, n){ state.stocks[id] = n; refreshUI(); },
+  tasks: function(){
+    return computeTasks().map(function(x){ return { id: x.id, pri: x.pri, label: x.label }; });
+  },
+  npc: function(){
+    if (!npc) return null;
+    const g = npc.person.group;
+    return { state: npc.state, blockedStock: npc.blockedStock, clientId: npc.clientId,
+      hadBlock: npc.hadBlock, visible: g.visible,
+      pos: { x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100 } };
+  },
+  carry: function(){
+    return state.carry ? { type: state.carry.type, stock: state.carry.stock || null,
+      count: state.carry.count || null } : null;
+  },
+  dirty: function(){
+    return state.dirty.map(function(d){ return { id: d.id, x: Math.round(d.x * 100) / 100, z: Math.round(d.z * 100) / 100 }; });
+  },
+  spill: function(){ return state.spill ? { x: state.spill.x, z: state.spill.z, station: state.spill.station } : null; },
+  forceSpill: function(){ if (!state.spill) spawnSpill(); },
+  nearAction: function(){ return state.nearStation; },
   fps: function(){ return state.fps; },
   triangles: function(){ return renderer ? renderer.info.render.triangles : 0; }
 };
