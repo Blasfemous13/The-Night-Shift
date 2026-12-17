@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1d4d"/>
+      <stop offset=".55" stop-color="#1a1024"/>
+      <stop offset="1" stop-color="#0b0710"/>
+    </linearGradient>
+    <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2ca70"/>
+      <stop offset="1" stop-color="#c96a2e"/>
+    </linearGradient>
+    <mask id="moonCut">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="408" cy="96" r="46" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(.78) translate(-256 -256)">
+    <circle cx="382" cy="112" r="52" fill="#f2ca70" mask="url(#moonCut)"/>
+    <g fill="#f8f0e8">
+      <path d="M92 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+      <path d="M150 160l3.5 10 10 3.5-10 3.5-3.5 10-3.5-10-10-3.5 10-3.5z" opacity=".8"/>
+      <circle cx="96" cy="210" r="4" opacity=".7"/>
+      <circle cx="428" cy="230" r="4" opacity=".7"/>
+    </g>
+    <path d="M126 196h260c0 74-52 122-112 130h-36c-60-8-112-56-112-130z" fill="#cfe6f5" fill-opacity=".14" stroke="#cfe6f5" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M142 214h228c-6 52-44 90-96 98h-36c-52-8-90-46-96-98z" fill="url(#drink)"/>
+    <ellipse cx="256" cy="214" rx="114" ry="10" fill="#ffe3a3"/>
+    <path d="M306 208q26-34 52-38" fill="none" stroke="#67d996" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="300" cy="216" r="24" fill="#c92a42"/>
+    <circle cx="291" cy="207" r="7" fill="#ffb3c0"/>
+    <path d="M256 326v74" stroke="#cfe6f5" stroke-width="12" stroke-linecap="round"/>
+    <path d="M186 424h140" stroke="#cfe6f5" stroke-width="14" stroke-linecap="round"/>
+    <rect x="86" y="448" width="340" height="10" rx="5" fill="#bd70e8" opacity=".55"/>
+  </g>
+</svg>
