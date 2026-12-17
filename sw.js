@@ -1,7 +1,7 @@
 /* The Night Shift — offline cache for the installed PWA.
    Bump CACHE when shipping a new build so players get the update. */
-const CACHE = "tns-v8.7.8";
-const ASSETS = ["./", "./index.html", "./prototipo3d.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+const CACHE = "tns-v8.7.9";
+const ASSETS = ["./", "./index.html", "./prototipo3d.html", "./vendor/three.min.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
