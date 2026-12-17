@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Night Shift — 3D Prototype</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift: walk the bar, serve several guests, build Negroni, Margarita, Mojito and Aperol Spritz.">
+<meta name="description" content="Experimental 3D prototype of The Night Shift: walk the bar, serve counter and table guests with an autonomous waiter, build Negroni, Margarita, Mojito and Aperol Spritz.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -25,14 +25,18 @@
     border-radius:99px;padding:2px 7px;color:#e6d7f2}
   #checklist span.done{background:#274d2e;border-color:#7fd08a;color:#c9f2cf}
   #checklist span.next{border-color:#ffb347;color:#ffd9a0}
-  #clients{display:flex;gap:6px;justify-content:center;margin-top:7px}
-  .clientCard{flex:1;max-width:190px;background:rgba(255,255,255,.06);border:1px solid #54406b;
+  #clients{display:flex;gap:5px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+  .clientCard{flex:1 1 29%;min-width:98px;max-width:190px;background:rgba(255,255,255,.06);border:1px solid #54406b;
     border-radius:12px;padding:4px 8px 6px;cursor:pointer;text-align:left;color:#f5ead9;font-family:inherit}
   .clientCard.sel{border-color:#ffb347;background:rgba(255,179,71,.14)}
   .clientCard .nm{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .clientCard .dr{font-size:11.5px;color:#cdb9d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .patience{height:6px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}
   .patience i{display:block;height:100%;background:#7fd08a;border-radius:99px}
+  #waiterStatus{margin-top:6px;font-size:12.5px;font-weight:800;color:#a8e6cf;background:rgba(31,122,109,.22);
+    border:1px solid #1f7a6d;border-radius:99px;padding:3px 10px;display:inline-block}
+  .clientCard.table{border-color:#1f7a6d}
+  .clientCard.table.sel{border-color:#ffb347}
   .patience i.low{background:#e05555}
   .patience i.mid{background:#ffb347}
   #topbar{top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:6px}
@@ -82,6 +86,7 @@
     #objective .sub{display:none}
     #checklist span{font-size:10.5px;padding:2px 6px}
     .clientCard .dr{display:none}
+    #waiterStatus{font-size:11px;padding:2px 8px;margin-top:4px}
     #joy{width:100px;height:100px}
     #actionBtn{width:94px;height:94px;font-size:13px}
     #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
@@ -108,6 +113,7 @@
   <div class="sub" id="objSub"></div>
   <div id="checklist"></div>
   <div id="clients"></div>
+  <div><span id="waiterStatus">🍽️ …</span></div>
 </div>
 
 <div class="hud" id="toast" aria-live="polite"></div>
@@ -142,8 +148,9 @@
 "use strict";
 /* The Night Shift — protótipo 3D expandido (Three.js, cena 100% por código).
    Página separada: não altera o jogo 2D. 4 cocktails (mexido, agitado, macerado,
-   montado), vários clientes com paciência, turno de 6 pedidos, guia flexível
-   com ajuda opcional, sons WebAudio. Receitas/especificações do jogo 2D (IBA). */
+   montado), turno misto de 8 pedidos (balcão + mesas), empregado de mesa NPC
+   autónomo (tira pedidos, deixa tickets na zona de serviço, levanta e serve),
+   guia flexível com ajuda opcional, sons WebAudio. Receitas do jogo 2D (IBA). */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -205,6 +212,10 @@ const STATION_POS = {
   stir:{x:1.6,z:-2.15}, shaker:{x:2.4,z:-2.15}, muddle:{x:3.2,z:-2.15}
 };
 const SEAT_X = [-1.8, 0, 1.8];
+const TABLE_POS = [{x:-3.9,z:2.2},{x:0.2,z:2.7},{x:4.0,z:2.1}];
+const PASS_POS = { x: 0.35, z: -1.2 };        /* zona de serviço no balcão */
+const PASS_PLAYER = { x: 0.35, z: -2.15 };    /* onde o bartender pousa */
+const PASS_WAITER = { x: 0.35, z: 0.42 };     /* onde o empregado espera/levanta */
 const GUEST_NAMES = ["Inês","Marco","Sofia","Tomás","Rita","João","Lena","Diogo"];
 const GUEST_LOOKS = [
   { skin:0xc98a5e, shirt:0x7a3b4f, pants:0x333a4a, hair:0x17120e, scale:1.0 },
@@ -219,7 +230,7 @@ const GUEST_LOOKS = [
 const STR = {
   en: {
     kicker: function(done, total, score, tips){ return "Shift " + done + "/" + total + " · ⭐ " + score + " · Tips €" + tips.toFixed(2); },
-    hint: "Joystick or WASD to move. Ingredients in any order — technique last (Mojito: muddle the mint first).",
+    hint: "Joystick or WASD to move. Counter + table guests: table drinks go to the pass for the waiter. Ingredients in any order — technique last.",
     order: function(name, recipeId){ const r = RECIPES[recipeId]; return name + ": “" + r.artEn[0].toUpperCase() + r.artEn.slice(1) + " " + r.name + ", please!”"; },
     waiting: "Waiting for the next guest…",
     spec: {
@@ -252,10 +263,31 @@ const STR = {
     helpOff:"Help off: recipe only, no glowing station. Good luck, bartender!",
     soundOn:"Sound on 🔊", soundOff:"Sound off 🔇",
     patience:"Patience",
+    table:function(n){ return "Table " + n; },
+    barSeat:"Counter",
+    pass:"Pass",
+    placePass:"Place at the pass",
+    readyPass:function(recipeId, n){ return RECIPES[recipeId].name + " ready — place it at the pass for the waiter (Table " + n + ")! 🍽️"; },
+    placedPass:function(recipeId, n){ return RECIPES[recipeId].name + " at the pass — the waiter will take it to Table " + n + ". ✓"; },
+    ticketIn:function(n, recipeId){ const r = RECIPES[recipeId]; return "🎟️ Ticket in: Table " + n + " wants " + r.artEn + " " + r.name + "."; },
+    waiterTaking:function(n){ return "🍽️ Waiter: taking Table " + n + "'s order…"; },
+    waiterToPass:"🍽️ Waiter: bringing the ticket to the pass…",
+    waiterWaiting:"🍽️ Waiter: waiting at the pass",
+    waiterServing:function(n){ return "🍽️ Waiter: serving Table " + n + "…"; },
+    waiterIdle:"🍽️ Waiter: ready at the pass",
+    waiterReturning:"🍽️ Waiter: returning to the pass…",
+    stAwait:"waiter on the way",
+    stTaking:"taking the order",
+    stTicket:"🎟️ awaiting production",
+    stReady:"ready at the pass",
+    stServing:"being served",
+    notOrderedYet:function(n){ return "The waiter hasn't taken Table " + n + "'s order yet."; },
+    servedTable:function(n, name, tip){ return "Table " + n + " served — " + name + " smiles! Tip €" + tip.toFixed(2) + " 💶"; },
+    arrivedTable:function(name, n){ return name + " sat at Table " + n + " — the waiter will take the order."; },
     panelTitle:"Shift over! 🌙",
     score: function(s){ return "⭐ " + s; },
-    panelBody: function(served, total, tips, secs, missed, mistakes){
-      return "Cocktails served: <b>" + served + "/" + total + "</b>" +
+    panelBody: function(served, total, tips, secs, missed, mistakes, barServed, tableServed){
+      return "Cocktails served: <b>" + served + "/" + total + "</b> (counter " + barServed + " · tables " + tableServed + ")" +
         (missed ? " · Guests lost: " + missed : " · Nobody left thirsty!") +
         "<br>Tips: <b>€" + tips.toFixed(2) + "</b> · Time: " + Math.floor(secs/60) + "m " + (secs%60) + "s" +
         (mistakes ? "<br>Gentle detours: " + mistakes : "<br>Flawless service!");
@@ -266,7 +298,7 @@ const STR = {
   },
   pt: {
     kicker: function(done, total, score, tips){ return "Turno " + done + "/" + total + " · ⭐ " + score + " · Gorjetas €" + tips.toFixed(2).replace(".", ","); },
-    hint: "Joystick ou WASD para andar. Ingredientes em qualquer ordem — técnica no fim (Mojito: macera a hortelã primeiro).",
+    hint: "Joystick ou WASD para andar. Balcão + mesas: as bebidas das mesas vão para a zona de serviço e o empregado leva-as. Ingredientes em qualquer ordem — técnica no fim.",
     order: function(name, recipeId){ const r = RECIPES[recipeId]; return name + ": «" + r.artPt[0].toUpperCase() + r.artPt.slice(1) + " " + r.name + ", por favor!»"; },
     waiting: "À espera do próximo cliente…",
     spec: {
@@ -299,10 +331,31 @@ const STR = {
     helpOff:"Ajuda desligada: só a receita, sem estação a brilhar. Boa sorte, bartender!",
     soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇",
     patience:"Paciência",
+    table:function(n){ return "Mesa " + n; },
+    barSeat:"Balcão",
+    pass:"Zona de serviço",
+    placePass:"Pôr na zona de serviço",
+    readyPass:function(recipeId, n){ const r = RECIPES[recipeId]; return r.name + (r.femPt ? " pronta" : " pronto") + " — põe na zona de serviço para o empregado levantar (Mesa " + n + ")! 🍽️"; },
+    placedPass:function(recipeId, n){ return RECIPES[recipeId].name + " na zona de serviço — o empregado leva à Mesa " + n + ". ✓"; },
+    ticketIn:function(n, recipeId){ const r = RECIPES[recipeId]; return "🎟️ Pedido novo: a Mesa " + n + " quer " + r.artPt + " " + r.name + "."; },
+    waiterTaking:function(n){ return "🍽️ Empregado: a tirar o pedido da Mesa " + n + "…"; },
+    waiterToPass:"🍽️ Empregado: a trazer o pedido ao balcão…",
+    waiterWaiting:"🍽️ Empregado: à espera na zona de serviço",
+    waiterServing:function(n){ return "🍽️ Empregado: a servir a Mesa " + n + "…"; },
+    waiterIdle:"🍽️ Empregado: pronto junto ao balcão",
+    waiterReturning:"🍽️ Empregado: a voltar ao balcão…",
+    stAwait:"empregado a caminho",
+    stTaking:"a tirar o pedido",
+    stTicket:"🎟️ à espera de produção",
+    stReady:"pronto a levantar",
+    stServing:"a servir",
+    notOrderedYet:function(n){ return "O empregado ainda não tirou o pedido da Mesa " + n + "."; },
+    servedTable:function(n, name, tip){ return "Mesa " + n + " servida — " + name + " sorri! Gorjeta €" + tip.toFixed(2).replace(".", ",") + " 💶"; },
+    arrivedTable:function(name, n){ return name + " sentou-se na Mesa " + n + " — o empregado vai tirar o pedido."; },
     panelTitle:"Fim do turno! 🌙",
     score: function(s){ return "⭐ " + s; },
-    panelBody: function(served, total, tips, secs, missed, mistakes){
-      return "Cocktails servidos: <b>" + served + "/" + total + "</b>" +
+    panelBody: function(served, total, tips, secs, missed, mistakes, barServed, tableServed){
+      return "Cocktails servidos: <b>" + served + "/" + total + "</b> (balcão " + barServed + " · mesas " + tableServed + ")" +
         (missed ? " · Clientes perdidos: " + missed : " · Ninguém ficou com sede!") +
         "<br>Gorjetas: <b>€" + tips.toFixed(2).replace(".", ",") + "</b> · Tempo: " + Math.floor(secs/60) + "m " + (secs%60) + "s" +
         (mistakes ? "<br>Desvios gentis: " + mistakes : "<br>Serviço impecável!");
@@ -388,11 +441,12 @@ function playSound(name){
 function vibrate(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
 /* ---------- estado do turno ---------- */
-const TOTAL_ORDERS = 6;
+const TOTAL_ORDERS = 8;
 const state = {
   ready:false, finished:false, startedAt:null, nearStation:null,
   clients:[], currentId:null, drink:null,
   queue:[], spawned:0, resolved:0, served:0, missed:0,
+  servedBar:0, servedTable:0, missedBar:0, missedTable:0, timeScale:1,
   totalScore:0, totalTips:0, mistakes:0,
   techProgress:0, techHolding:false, spawnTimer:0, endTimer:null,
   help:true, fps:0
@@ -400,26 +454,43 @@ const state = {
 try { state.help = localStorage.getItem("tns_proto3d_help") !== "0"; } catch (e) {}
 let nextClientId = 1;
 
-function shuffledQueue(){
-  const first = ["negroni","margarita","mojito","aperol"];
-  for (let i = first.length - 1; i > 0; i--){
+function shuffleArr(a){
+  for (let i = a.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
-    const tmp = first[i]; first[i] = first[j]; first[j] = tmp;
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
   }
+  return a;
+}
+/* turno misto: 8 pedidos, 4 ao balcão + 4 às mesas; os 4 cocktails garantidos */
+function shuffledQueue(){
+  const recipes = shuffleArr(["negroni","margarita","mojito","aperol"]);
   const all = Object.keys(RECIPES);
-  while (first.length < TOTAL_ORDERS) first.push(all[Math.floor(Math.random() * all.length)]);
-  return first;
+  while (recipes.length < TOTAL_ORDERS) recipes.push(all[Math.floor(Math.random() * all.length)]);
+  const kinds = ["bar","table"].concat(shuffleArr(["bar","bar","bar","table","table","table"]));
+  return recipes.map(function(recipeId, i){ return { recipeId: recipeId, kind: kinds[i], spawned: false }; });
 }
 function queueFromUrl(){
   try {
-    const q = new URLSearchParams(location.search).get("orders");
+    const params = new URLSearchParams(location.search);
+    const plan = params.get("plan");
+    if (plan){
+      const entries = plan.split(",").map(function(s){
+        const parts = s.trim().split(":");
+        return { kind: parts[0] === "table" ? "table" : "bar", recipeId: parts[1], spawned: false };
+      }).filter(function(e){ return RECIPES[e.recipeId]; });
+      return entries.length ? entries : null;
+    }
+    const q = params.get("orders");
     if (!q) return null;
     const ids = q.split(",").map(function(s){ return s.trim(); }).filter(function(s){ return RECIPES[s]; });
-    return ids.length ? ids : null;
+    return ids.length ? ids.map(function(recipeId){ return { recipeId: recipeId, kind: "bar", spawned: false }; }) : null;
   } catch (e) { return null; }
 }
+function producible(c){
+  return c && c.state === "seated" && (c.kind === "bar" || c.orderState === "ticket");
+}
 function currentClient(){
-  return state.clients.find(function(c){ return c.id === state.currentId && c.state === "seated"; }) || null;
+  return state.clients.find(function(c){ return c.id === state.currentId && producible(c); }) || null;
 }
 function drinkReady(){
   const d = state.drink;
@@ -447,7 +518,7 @@ function suggestedStation(){
   const next = r.items.find(function(id){ return !d.added[id]; });
   if (next) return next;
   if (r.technique && !d.techniqueDone) return r.technique === "shake" ? "shaker" : r.technique;
-  return "serve" + c.seat;
+  return c.kind === "table" ? "pass" : "serve" + c.seat;
 }
 
 /* ---------- UI ---------- */
@@ -474,7 +545,7 @@ function refreshUI(){
     $("checklist").innerHTML = "";
   } else if (c){
     const r = RECIPES[c.recipeId];
-    $("objText").textContent = t().order(c.name, c.recipeId);
+    $("objText").textContent = (c.kind === "table" ? "🎟️ " + t().table(c.table + 1) + " · " : "") + t().order(c.name, c.recipeId);
     $("objSub").textContent = t().spec[c.recipeId];
     const sug = state.help ? suggestedStation() : null;
     const chips = r.items.map(function(id){
@@ -488,28 +559,47 @@ function refreshUI(){
       chips.push('<span class="' + (done ? "done" : tid === sug ? "next" : "") + '">' +
         (done ? "✓ " : "") + TECHNIQUES[r.technique][lang] + "</span>");
     }
-    chips.push('<span class="' + (drinkReady() ? "next" : "") + '">' + (lang === "pt" ? "Servir" : "Serve") + "</span>");
+    chips.push('<span class="' + (drinkReady() ? "next" : "") + '">' +
+      (c.kind === "table" ? "🍽️ " + t().pass : (lang === "pt" ? "Servir" : "Serve")) + "</span>");
     $("checklist").innerHTML = chips.join("");
   } else {
     $("objText").textContent = t().waiting;
     $("objSub").textContent = t().hint;
     $("checklist").innerHTML = "";
   }
-  /* cartões dos clientes com paciência */
+  /* cartões dos clientes (balcão + mesas) com paciência e estado do pedido */
   const seated = state.clients.filter(function(x){ return x.state === "seated" || x.state === "entering"; });
   $("clients").innerHTML = seated.map(function(x){
     const pct = Math.max(0, Math.min(100, x.patience / x.maxPatience * 100));
     const cls = pct < 25 ? "low" : pct < 50 ? "mid" : "";
-    return '<button type="button" class="clientCard' + (x.id === state.currentId ? " sel" : "") +
-      '" data-client="' + x.id + '" aria-label="' + x.name + " · " + RECIPES[x.recipeId].name + " · " + t().patience + '">' +
-      '<div class="nm">' + x.name + "</div>" +
-      '<div class="dr">🍸 ' + RECIPES[x.recipeId].name + "</div>" +
+    const where = x.kind === "table" ? "🪑 " + t().table(x.table + 1) : "🍸 " + t().barSeat;
+    const whereShort = x.kind === "table" ? "🪑" + (x.table + 1) : "🍸";
+    const status = x.kind === "table"
+      ? (x.orderState === "await" ? t().stAwait : x.orderState === "taking" ? t().stTaking
+        : x.orderState === "ticket" ? t().stTicket : x.orderState === "ready" ? t().stReady : t().stServing)
+      : RECIPES[x.recipeId].name;
+    return '<button type="button" class="clientCard' + (x.kind === "table" ? " table" : "") + (x.id === state.currentId ? " sel" : "") +
+      '" data-client="' + x.id + '" aria-label="' + where + " · " + x.name + " · " + RECIPES[x.recipeId].name + " · " + t().patience + '">' +
+      '<div class="nm">' + whereShort + " " + x.name + "</div>" +
+      '<div class="dr">🍸 ' + RECIPES[x.recipeId].name + (x.kind === "table" ? " · " + status : "") + "</div>" +
       '<div class="patience"><i class="' + cls + '" data-patience="' + x.id + '" style="width:' + pct + '%"></i></div></button>';
   }).join("");
+  $("waiterStatus").textContent = waiterStatusText();
   Array.prototype.forEach.call($("clients").querySelectorAll("[data-client]"), function(btn){
     btn.addEventListener("click", function(){ selectClient(parseInt(btn.getAttribute("data-client"), 10)); });
   });
   refreshLabels();
+}
+function waiterStatusText(){
+  if (!waiter) return t().waiterIdle;
+  const target = state.clients.find(function(x){ return x.id === waiter.targetId; });
+  const n = target && target.kind === "table" ? target.table + 1 : 0;
+  if (waiter.state === "toTable" || waiter.state === "taking") return t().waiterTaking(n);
+  if (waiter.state === "toPass") return t().waiterToPass;
+  if (waiter.state === "toTableServe" || waiter.state === "serving") return t().waiterServing(n);
+  if (waiter.state === "returning") return t().waiterReturning;
+  const pending = state.clients.some(function(x){ return x.kind === "table" && x.orderState === "ticket"; });
+  return pending ? t().waiterWaiting : t().waiterIdle;
 }
 function updatePatienceBars(){
   state.clients.forEach(function(x){
@@ -523,6 +613,7 @@ function updatePatienceBars(){
 function selectClient(id){
   const c = state.clients.find(function(x){ return x.id === id && x.state === "seated"; });
   if (!c || c.id === state.currentId) return;
+  if (!producible(c)){ toast(t().notOrderedYet(c.table + 1)); playSound("click"); return; }
   if (state.drink){ toast(t().locked); playSound("error"); return; }
   state.currentId = id;
   playSound("click");
@@ -583,6 +674,7 @@ function loadThree(i){
 let renderer, scene, camera, clock;
 let player, playerParts = {};
 let stationRings = {}, stationLabels = {}, arrow, shakerProp, muddlerProp, spoonProp;
+let waiter = null, passLabel = null, passRing = null;
 const colliders = [];
 const keys = {};
 const joyVec = { x: 0, y: 0 };
@@ -653,8 +745,12 @@ function refreshLabels(){
     stationLabels[id].material.opacity = (!c || relevant[id]) ? 1 : 0.32;
   });
   state.clients.forEach(function(x){
-    if (x.label) x.label.userData.draw("🍸 " + RECIPES[x.recipeId].name);
+    if (x.label) x.label.userData.draw(x.kind === "table"
+      ? "🪑" + (x.table + 1) + " 🍸 " + RECIPES[x.recipeId].name
+      : "🍸 " + RECIPES[x.recipeId].name);
   });
+  if (passLabel) passLabel.userData.draw("🍽️ " + t().pass);
+  if (waiter && waiter.label) waiter.label.userData.draw(waiterStatusText().replace("🍽️ ", "🍽️ "));
 }
 function bottle(x, y, z, color, h, parent){
   const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g);
@@ -703,10 +799,11 @@ function buildBar(){
     cyl(0.3, 0.3, 0.09, 0x8e3b46, x, 0.78, -0.15);
     cyl(0.05, 0.05, 0.74, 0x2b2b33, x, 0.37, -0.15);
     cyl(0.24, 0.26, 0.05, 0x2b2b33, x, 0.03, -0.15);
+    addCollider(x, -0.15, 0.55, 0.55);
   });
 
-  [[-3.9, 2.4], [0.2, 3.0], [4.0, 2.3]].forEach(function(p){
-    const x = p[0], z = p[1];
+  TABLE_POS.forEach(function(p, ti){
+    const x = p.x, z = p.z;
     cyl(0.62, 0.62, 0.07, 0x6e4a2f, x, 0.76, z, scene, 20);
     cyl(0.06, 0.06, 0.73, 0x2b2b33, x, 0.37, z);
     cyl(0.34, 0.38, 0.05, 0x2b2b33, x, 0.03, z);
@@ -720,6 +817,9 @@ function buildBar(){
     });
     cyl(0.045, 0.055, 0.12, 0xf5ead9, x, 0.86, z);
     ball(0.035, 0xffc46b, x, 0.96, z);
+    const num = makeLabel("🪑 " + (ti + 1), 0.55);
+    num.position.set(x, 1.45, z);
+    scene.add(num);
   });
 
   [-2.4, 0, 2.4].forEach(function(x){
@@ -779,8 +879,25 @@ function buildStations(){
   muddlerProp = new THREE.Group(); muddlerProp.position.set(3.2, counterY + 0.04, -1.2); scene.add(muddlerProp);
   cyl(0.045, 0.055, 0.1, 0x8a5a3b, 0, 0.05, 0, muddlerProp, 12);
   cyl(0.028, 0.04, 0.2, 0xa06a42, 0, 0.19, 0, muddlerProp, 12);
-  ball(0.11, 0xf39c12, 0.62, counterY + 0.11, -1.05);
+  ball(0.11, 0xf39c12, 1.05, counterY + 0.11, -1.35);
   ball(0.11, 0xf39c12, -0.35, counterY + 0.11, -1.32);
+  /* zona de serviço (pass): tapete de latão, rail de tickets, etiqueta */
+  box(1.25, 0.035, 0.72, 0x1f7a6d, PASS_POS.x, counterY + 0.018, PASS_POS.z);
+  box(1.25, 0.02, 0.06, 0xd9b36a, PASS_POS.x, counterY + 0.04, PASS_POS.z - 0.33);
+  box(1.25, 0.02, 0.06, 0xd9b36a, PASS_POS.x, counterY + 0.04, PASS_POS.z + 0.33);
+  cyl(0.02, 0.02, 0.34, 0xd9b36a, PASS_POS.x - 0.55, counterY + 0.17, PASS_POS.z - 0.3, scene, 8);
+  cyl(0.02, 0.02, 0.34, 0xd9b36a, PASS_POS.x + 0.55, counterY + 0.17, PASS_POS.z - 0.3, scene, 8);
+  const rail = cyl(0.018, 0.018, 1.14, 0xd9b36a, PASS_POS.x, counterY + 0.34, PASS_POS.z - 0.3, scene, 8);
+  rail.rotation.z = Math.PI / 2;
+  passLabel = makeLabel("🍽️ " + t().pass, 0.62);
+  passLabel.position.set(PASS_POS.x, 1.95, PASS_POS.z);
+  scene.add(passLabel);
+  passRing = new THREE.Mesh(geo("ring", function(){ return new THREE.RingGeometry(0.3, 0.42, 28); }),
+    new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
+  passRing.rotation.x = -Math.PI / 2;
+  passRing.position.set(PASS_PLAYER.x, 0.03, PASS_PLAYER.z);
+  passRing.visible = false;
+  scene.add(passRing);
 
   Object.keys(STATION_POS).forEach(function(id){
     const p = STATION_POS[id];
@@ -812,8 +929,10 @@ function buildPerson(opts){
   box(0.17, 0.62, 0.2, pants, 0, -0.31, 0, legR);
   box(0.19, 0.09, 0.3, 0x241a2e, 0, -0.58, 0.04, legR);
   const torso = box(0.52, 0.66, 0.3, shirt, 0, 0.95, 0, g);
-  if (opts.apron) box(0.46, 0.62, 0.05, 0x2e2a33, 0, 0.88, 0.16, g);
+  if (opts.vest) box(0.54, 0.5, 0.32, opts.vest, 0, 1.02, 0, g);
+  if (opts.apron) box(0.46, 0.62, 0.05, opts.apronColor || 0x2e2a33, 0, 0.88, 0.16, g);
   if (opts.bowtie) box(0.16, 0.08, 0.05, 0xc0392b, 0, 1.24, 0.16, g);
+  if (opts.bun) ball(0.13, hair, 0, 1.78, -0.14, g);
   const armL = new THREE.Group(); armL.position.set(-0.33, 1.22, 0); g.add(armL);
   box(0.14, 0.56, 0.16, shirt, 0, -0.24, 0, armL);
   ball(0.085, skin, 0, -0.56, 0, armL);
@@ -931,20 +1050,105 @@ function updateDrinkVisual(){
   v.garnish.visible = drinkReady();
 }
 
+/* ---------- navegação simples por waypoints (sem atravessar balcão/mesas) ---------- */
+function segmentClear(ax, az, bx, bz){
+  const dist = Math.hypot(bx - ax, bz - az);
+  const steps = Math.max(2, Math.ceil(dist / 0.12));
+  for (let i = 1; i < steps; i++){
+    const x = ax + (bx - ax) * i / steps, z = az + (bz - az) * i / steps;
+    for (let j = 0; j < colliders.length; j++){
+      const c = colliders[j], m = 0.2;
+      if (x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m) return false;
+    }
+  }
+  return true;
+}
+function tableStand(i){ const tpos = TABLE_POS[i]; return { x: tpos.x + 0.55, z: tpos.z - 1.0 }; }
+function tableChair(i){ const tpos = TABLE_POS[i]; return { x: tpos.x, z: tpos.z + 0.95 }; }
+function tableApproach(i){ const tpos = TABLE_POS[i]; return { x: tpos.x, z: tpos.z + 1.5 }; }
+function navNodes(){
+  const nodes = [{ x: PASS_WAITER.x, z: PASS_WAITER.z }, { x: 5.55, z: 0.9 }];
+  [-4.7, -3.9, -1.85, 0.2, 2.1, 4.0, 5.15].forEach(function(x){ nodes.push({ x: x, z: 1.25 }); });
+  [-5.45, -3.9, -1.85, 0.2, 2.1, 4.0].forEach(function(x){ nodes.push({ x: x, z: 4.15 }); });
+  nodes.push({ x: 5.55, z: 2.6 }); nodes.push({ x: 5.55, z: 4.15 }); nodes.push({ x: -5.45, z: 1.25 });
+  TABLE_POS.forEach(function(_, i){ nodes.push(tableStand(i)); nodes.push(tableApproach(i)); });
+  return nodes;
+}
+function findPath(from, to){
+  const nodes = [{ x: from.x, z: from.z }].concat(navNodes(), [{ x: to.x, z: to.z }]);
+  const n = nodes.length, goal = n - 1;
+  const dist = new Array(n).fill(Infinity), prev = new Array(n).fill(-1), done = new Array(n).fill(false);
+  dist[0] = 0;
+  for (let iter = 0; iter < n; iter++){
+    let u = -1, best = Infinity;
+    for (let i = 0; i < n; i++) if (!done[i] && dist[i] < best){ best = dist[i]; u = i; }
+    if (u < 0 || u === goal) break;
+    done[u] = true;
+    for (let v = 0; v < n; v++){
+      if (v === u || done[v]) continue;
+      if (!segmentClear(nodes[u].x, nodes[u].z, nodes[v].x, nodes[v].z)) continue;
+      const w = Math.hypot(nodes[v].x - nodes[u].x, nodes[v].z - nodes[u].z);
+      if (dist[u] + w < dist[v]){ dist[v] = dist[u] + w; prev[v] = u; }
+    }
+  }
+  if (dist[goal] === Infinity) return [{ x: to.x, z: to.z }];
+  const path = [];
+  let cur = goal;
+  while (cur > 0){ path.unshift({ x: nodes[cur].x, z: nodes[cur].z }); cur = prev[cur]; }
+  return path;
+}
+/* anda ao longo de waypoints; devolve true quando chegou ao fim */
+function walkAlong(person, waypoints, speed, dt, walkPhaseRef){
+  const g = person.group;
+  const target = waypoints[0];
+  if (!target) return true;
+  const dx = target.x - g.position.x, dz = target.z - g.position.z;
+  const dist = Math.hypot(dx, dz);
+  const step = speed * dt;
+  if (dist <= Math.max(step, 0.03)){
+    g.position.x = target.x; g.position.z = target.z;
+    waypoints.shift();
+    return waypoints.length === 0;
+  }
+  g.position.x += dx / dist * step;
+  g.position.z += dz / dist * step;
+  const targetRot = Math.atan2(dx, dz);
+  let diff = targetRot - g.rotation.y;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  g.rotation.y += diff * Math.min(1, dt * 10);
+  walkPhaseRef.v += dt * 9;
+  g.position.y = Math.abs(Math.sin(walkPhaseRef.v)) * 0.04;
+  const swing = Math.sin(walkPhaseRef.v) * 0.5;
+  person.legL.rotation.x = swing;
+  person.legR.rotation.x = -swing;
+  return false;
+}
+
 /* ---------- clientes ---------- */
 function freeSeat(){
   for (let i = 0; i < SEAT_X.length; i++){
-    if (!state.clients.some(function(c){ return c.seat === i && c.state !== "done"; })) return i;
+    if (!state.clients.some(function(c){ return c.kind === "bar" && c.seat === i && c.state !== "done"; })) return i;
+  }
+  return -1;
+}
+function freeTable(){
+  for (let i = 0; i < TABLE_POS.length; i++){
+    if (!state.clients.some(function(c){ return c.kind === "table" && c.table === i && c.state !== "done"; })) return i;
   }
   return -1;
 }
 function spawnClient(){
-  if (state.spawned >= state.queue.length) return null;
-  const seat = freeSeat();
-  if (seat < 0) return null;
-  const recipeId = state.queue[state.spawned];
+  const entry = state.queue.find(function(e){
+    return !e.spawned && (e.kind === "table" ? freeTable() >= 0 : freeSeat() >= 0);
+  });
+  if (!entry) return null;
+  entry.spawned = true;
+  const recipeId = entry.recipeId, kind = entry.kind;
   const idx = state.spawned;
   state.spawned++;
+  const seat = kind === "bar" ? freeSeat() : -1;
+  const table = kind === "table" ? freeTable() : -1;
   const look = GUEST_LOOKS[idx % GUEST_LOOKS.length];
   const person = buildPerson(look);
   person.group.position.set(5.55, 0, 0.9);
@@ -953,14 +1157,21 @@ function spawnClient(){
   const label = makeLabel("🍸 " + RECIPES[recipeId].name, 0.85);
   label.visible = false;
   scene.add(label);
-  const maxPatience = 95 + (idx % 3) * 12;
+  /* mesas: paciência mais generosa (o empregado tem de ir e vir) */
+  const maxPatience = kind === "table" ? 150 + (idx % 3) * 15 : 95 + (idx % 3) * 12;
+  const dest = kind === "table" ? tableApproach(table) : { x: SEAT_X[seat], z: 0.75 };
+  const waypoints = findPath({ x: 5.55, z: 0.9 }, dest);
+  if (kind === "table") waypoints.push(tableChair(table));
+  else waypoints.push({ x: SEAT_X[seat], z: -0.15 });
   const client = {
     id: nextClientId++, name: GUEST_NAMES[idx % GUEST_NAMES.length],
-    recipeId: recipeId, seat: seat, state: "entering",
+    recipeId: recipeId, kind: kind, seat: seat, table: table, state: "entering",
+    orderState: kind === "table" ? "await" : "ticket",
     patience: maxPatience, maxPatience: maxPatience,
-    person: person, label: label, walkPhase: Math.random() * 6,
-    waypoints: [{ x: SEAT_X[seat], z: 0.75 }, { x: SEAT_X[seat], z: -0.15 }],
-    leaveTimer: null, celebrate: false, servedDrink: null, score: null, tip: null
+    person: person, label: label, walkPhase: { v: Math.random() * 6 },
+    waypoints: waypoints,
+    leaveTimer: null, celebrate: false, servedDrink: null, score: null, tip: null,
+    ticketMesh: null, passSlot: -1, pendingScore: null, pendingTip: null
   };
   state.clients.push(client);
   refreshUI();
@@ -970,6 +1181,7 @@ function removeClient(c){
   scene.remove(c.person.group);
   scene.remove(c.label);
   if (c.servedDrink) scene.remove(c.servedDrink.group);
+  if (c.ticketMesh){ scene.remove(c.ticketMesh); c.ticketMesh = null; }
   c.state = "done";
   state.clients = state.clients.filter(function(x){ return x !== c; });
 }
@@ -978,8 +1190,13 @@ function clientLeaves(c, happy){
   c.state = "leaving";
   c.celebrate = !!happy;
   c.label.visible = false;
+  if (c.ticketMesh){ scene.remove(c.ticketMesh); c.ticketMesh = null; }
   c.person.legL.rotation.x = 0; c.person.legR.rotation.x = 0;
-  c.waypoints = [{ x: SEAT_X[c.seat], z: 0.75 }, { x: 5.55, z: 0.9 }];
+  if (c.kind === "table"){
+    c.waypoints = [tableApproach(c.table)].concat(findPath(tableApproach(c.table), { x: 5.55, z: 0.9 }));
+  } else {
+    c.waypoints = [{ x: SEAT_X[c.seat], z: 0.75 }, { x: 5.55, z: 0.9 }];
+  }
   if (state.currentId === c.id){
     state.currentId = null;
     pickNextCurrent();
@@ -988,7 +1205,7 @@ function clientLeaves(c, happy){
 }
 function pickNextCurrent(){
   if (state.currentId && currentClient()) return;
-  const next = state.clients.find(function(c){ return c.state === "seated"; });
+  const next = state.clients.find(function(c){ return producible(c); });
   state.currentId = next ? next.id : null;
 }
 function updateClients(dt, time){
@@ -996,58 +1213,51 @@ function updateClients(dt, time){
   state.clients.slice().forEach(function(c){
     const g = c.person.group;
     if (c.state === "entering" || c.state === "leaving"){
-      const target = c.waypoints[0];
-      if (!target){
+      const arrived = walkAlong(c.person, c.waypoints, 2.05, dt, c.walkPhase);
+      const swing = Math.sin(c.walkPhase.v) * 0.5;
+      c.person.armL.rotation.x = swing;
+      c.person.armR.rotation.x = c.celebrate ? -2.4 + Math.sin(time * 6) * 0.3 : -swing;
+      if (c.servedDrink && c.kind === "bar"){
+        c.servedDrink.group.position.set(g.position.x + Math.sin(g.rotation.y) * 0.42, 0.95, g.position.z + Math.cos(g.rotation.y) * 0.42);
+      }
+      if (arrived){
         if (c.state === "entering"){
           c.state = "seated";
-          g.position.set(SEAT_X[c.seat], 0.32, -0.15);
-          g.rotation.y = Math.PI;
+          if (c.kind === "table"){
+            const chair = tableChair(c.table);
+            g.position.set(chair.x, 0.25, chair.z);
+            g.rotation.y = Math.PI; /* virado para a mesa */
+          } else {
+            g.position.set(SEAT_X[c.seat], 0.32, -0.15);
+            g.rotation.y = Math.PI;
+          }
           c.person.legL.rotation.x = -1.25; c.person.legR.rotation.x = -1.25;
           c.person.armL.rotation.x = -0.7; c.person.armR.rotation.x = -0.7;
           c.label.visible = true;
           playSound("bell");
-          toast(t().arrived(c.name, c.recipeId));
+          toast(c.kind === "table" ? t().arrivedTable(c.name, c.table + 1) : t().arrived(c.name, c.recipeId));
           pickNextCurrent();
           changed = true;
         } else {
           removeClient(c);
           changed = true;
         }
-        return;
-      }
-      const dx = target.x - g.position.x, dz = target.z - g.position.z;
-      const dist = Math.hypot(dx, dz);
-      const step = 2.05 * dt;
-      if (dist <= step){
-        g.position.x = target.x; g.position.z = target.z;
-        c.waypoints.shift();
-      } else {
-        g.position.x += dx / dist * step;
-        g.position.z += dz / dist * step;
-        g.rotation.y = Math.atan2(dx, dz);
-      }
-      g.position.y = Math.abs(Math.sin(c.walkPhase)) * 0.04;
-      c.walkPhase += dt * 9;
-      const swing = Math.sin(c.walkPhase) * 0.5;
-      c.person.armL.rotation.x = swing;
-      c.person.armR.rotation.x = c.celebrate ? -2.4 + Math.sin(time * 6) * 0.3 : -swing;
-      c.person.legL.rotation.x = swing;
-      c.person.legR.rotation.x = -swing;
-      if (c.servedDrink){
-        c.servedDrink.group.position.set(g.position.x + Math.sin(g.rotation.y) * 0.42, 0.95, g.position.z + Math.cos(g.rotation.y) * 0.42);
       }
     } else if (c.state === "seated" || c.state === "served"){
-      g.position.y = 0.32 + Math.sin(time * 1.6 + c.id) * 0.015;
-      c.label.position.set(SEAT_X[c.seat], 2.72, -0.15);
+      const baseY = c.kind === "table" ? 0.25 : 0.32;
+      g.position.y = baseY + Math.sin(time * 1.6 + c.id) * 0.015;
+      if (c.kind === "table") c.label.position.set(TABLE_POS[c.table].x, 2.35, TABLE_POS[c.table].z);
+      else c.label.position.set(SEAT_X[c.seat], 2.72, -0.15);
       if (c.leaveTimer !== null){
         c.leaveTimer -= dt;
         c.person.armR.rotation.x = -2.4 + Math.sin(time * 6) * 0.3;
         if (c.leaveTimer <= 0) clientLeaves(c, true);
-      } else if (!state.finished){
+      } else if (!state.finished && !(c.kind === "table" && (c.orderState === "ready" || c.orderState === "serving"))){
         c.patience -= dt;
         if (c.patience <= 0){
           c.patience = 0;
           state.missed++; state.resolved++;
+          if (c.kind === "table") state.missedTable++; else state.missedBar++;
           playSound("error"); vibrate(70);
           toast(t().leftAngry(c.name));
           if (state.drink && state.drink.clientId === c.id) discardDrink();
@@ -1059,15 +1269,202 @@ function updateClients(dt, time){
     }
   });
   if (changed) refreshUI();
-  /* spawns: manter o balcão vivo */
+  /* spawns: turno misto — até 5 clientes em simultâneo (balcão + mesas) */
   if (!state.finished && state.spawned < state.queue.length){
     const active = state.clients.filter(function(c){ return c.state !== "done"; }).length;
     state.spawnTimer -= dt;
-    if (state.spawnTimer <= 0 && active < SEAT_X.length){
-      if (spawnClient()) state.spawnTimer = active < 1 ? 2.5 : 9;
+    if (state.spawnTimer <= 0 && active < 5){
+      if (spawnClient()) state.spawnTimer = active < 2 ? 3 : 8;
       else state.spawnTimer = 2;
     }
   }
+}
+/* ---------- empregado de mesa NPC (autónomo) ---------- */
+function buildWaiter(){
+  const person = buildPerson({ skin: 0x8a5a3b, shirt: 0xf5ead9, pants: 0x241a2e, hair: 0x17120e,
+    vest: 0x1f7a6d, apron: true, apronColor: 0xf5ead9, bowtie: true, bun: true });
+  person.group.position.set(PASS_WAITER.x, 0, PASS_WAITER.z);
+  person.group.rotation.y = Math.PI; /* virado para o balcão */
+  scene.add(person.group);
+  /* bandeja sempre na mão direita */
+  const tray = new THREE.Group();
+  cyl(0.27, 0.24, 0.025, 0xc0c8ce, 0, 0, 0, tray, 20);
+  cyl(0.27, 0.27, 0.03, 0x1f7a6d, 0, -0.012, 0, tray, 20);
+  scene.add(tray);
+  /* ticket na mão esquerda (visível ao voltar ao balcão) */
+  const ticketHand = box(0.16, 0.22, 0.015, 0xffffff, 0, 0, 0, scene);
+  ticketHand.visible = false;
+  const label = makeLabel("🍽️", 0.8);
+  scene.add(label);
+  waiter = { person: person, tray: tray, ticketHand: ticketHand, label: label,
+    state: "idle", targetId: null, waypoints: [], timer: 0, walkPhase: { v: 0 },
+    carryingId: null, pickupDelay: 0 };
+  return waiter;
+}
+function waiterGo(stateName, dest, targetId){
+  const g = waiter.person.group;
+  waiter.state = stateName;
+  waiter.targetId = targetId;
+  waiter.waypoints = findPath({ x: g.position.x, z: g.position.z }, dest);
+  refreshUI();
+}
+function passSlotPos(slot){
+  return { x: PASS_POS.x - 0.36 + slot * 0.36, y: 1.17, z: PASS_POS.z + 0.08 };
+}
+function freePassSlot(){
+  for (let i = 0; i < 3; i++){
+    if (!state.clients.some(function(c){ return c.passSlot === i && (c.orderState === "ready" || c.orderState === "ticket"); })) return i;
+  }
+  return 0;
+}
+function dropTicket(c){
+  c.orderState = "ticket";
+  c.passSlot = freePassSlot();
+  const slot = passSlotPos(c.passSlot);
+  const mesh = new THREE.Group();
+  const card = box(0.2, 0.26, 0.015, 0xffffff, 0, 0, 0, mesh);
+  card.rotation.x = -0.18;
+  box(0.2, 0.07, 0.017, 0x1f7a6d, 0, 0.09, 0.002, mesh).rotation.x = -0.18;
+  const lbl = makeLabel("🪑" + (c.table + 1) + " " + RECIPES[c.recipeId].name, 0.5);
+  lbl.position.set(0, 0.34, 0);
+  mesh.add(lbl);
+  mesh.position.set(slot.x, 1.52, PASS_POS.z - 0.3);
+  scene.add(mesh);
+  c.ticketMesh = mesh;
+  playSound("bell");
+  toast(t().ticketIn(c.table + 1, c.recipeId));
+  pickNextCurrent();
+}
+function waiterDecide(dt){
+  /* junto ao balcão: 1) levantar bebida pronta 2) tirar próximo pedido 3) esperar */
+  const ready = state.clients.find(function(c){ return c.kind === "table" && c.orderState === "ready" && c.state === "seated"; });
+  if (ready){
+    waiter.pickupDelay -= dt;
+    if (waiter.pickupDelay > 0){ waiter.state = "waiting"; return; }
+    ready.orderState = "serving";
+    waiter.carryingId = ready.id;
+    if (ready.ticketMesh){ scene.remove(ready.ticketMesh); ready.ticketMesh = null; }
+    playSound("ding");
+    waiterGo("toTableServe", tableStand(ready.table), ready.id);
+    return;
+  }
+  const awaiting = state.clients.find(function(c){ return c.kind === "table" && c.orderState === "await" && c.state === "seated"; });
+  if (awaiting){ waiterGo("toTable", tableStand(awaiting.table), awaiting.id); return; }
+  const pending = state.clients.some(function(c){ return c.kind === "table" && c.orderState === "ticket"; });
+  waiter.state = pending ? "waiting" : "idle";
+  waiter.targetId = null;
+}
+function updateWaiter(dt, time){
+  if (!waiter) return;
+  const g = waiter.person.group;
+  const target = state.clients.find(function(c){ return c.id === waiter.targetId; });
+  const speed = 2.35;
+  /* alvo desapareceu (paciência) a meio do ciclo: abortar com calma */
+  if ((waiter.state === "toTable" || waiter.state === "taking" || waiter.state === "toPass") &&
+      (!target || target.state === "leaving" || target.state === "done")){
+    waiter.ticketHand.visible = false;
+    waiterGo("returning", PASS_WAITER, null);
+  }
+  if (waiter.state === "idle" || waiter.state === "waiting"){
+    g.position.y = Math.sin(time * 1.8) * 0.012;
+    waiter.person.legL.rotation.x = 0; waiter.person.legR.rotation.x = 0;
+    waiter.person.armL.rotation.x += (-0.25 - waiter.person.armL.rotation.x) * Math.min(1, dt * 8);
+    const targetRot = Math.PI;
+    let diff = targetRot - g.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    g.rotation.y += diff * Math.min(1, dt * 6);
+    if (!state.finished) waiterDecide(dt);
+  } else if (waiter.state === "taking"){
+    waiter.timer -= dt;
+    waiter.person.armL.rotation.x = -0.9 + Math.sin(time * 7) * 0.12; /* a escrever */
+    if (waiter.timer <= 0 && target){
+      waiter.ticketHand.visible = true;
+      waiterGo("toPass", PASS_WAITER, target.id);
+    }
+  } else if (waiter.state === "serving"){
+    waiter.timer -= dt;
+    waiter.person.armR.rotation.x = -1.15;
+    if (waiter.timer <= 0 && target){
+      finishTableServe(target);
+      waiterGo("returning", PASS_WAITER, null);
+    }
+  } else {
+    const arrived = walkAlong(waiter.person, waiter.waypoints, speed, dt, waiter.walkPhase);
+    const swing = Math.sin(waiter.walkPhase.v) * 0.45;
+    waiter.person.armL.rotation.x = waiter.ticketHand.visible ? -0.85 : swing;
+    if (arrived){
+      g.position.y = 0;
+      waiter.person.legL.rotation.x = 0; waiter.person.legR.rotation.x = 0;
+      if (waiter.state === "toTable" && target){
+        waiter.state = "taking";
+        waiter.timer = 2.1;
+        target.orderState = "taking";
+        const tp = TABLE_POS[target.table];
+        g.rotation.y = Math.atan2(tp.x - g.position.x, tp.z - g.position.z);
+        playSound("click");
+        refreshUI();
+      } else if (waiter.state === "toPass"){
+        waiter.ticketHand.visible = false;
+        if (target && target.state === "seated" && target.orderState === "taking") dropTicket(target);
+        waiter.state = "waiting";
+        waiter.targetId = null;
+        waiter.pickupDelay = 0.45;
+        refreshUI();
+      } else if (waiter.state === "toTableServe" && target){
+        waiter.state = "serving";
+        waiter.timer = 1.5;
+        const tp = TABLE_POS[target.table];
+        g.rotation.y = Math.atan2(tp.x - g.position.x, tp.z - g.position.z);
+        refreshUI();
+      } else if (waiter.state === "returning"){
+        waiter.state = "idle";
+        waiter.targetId = null;
+        waiter.pickupDelay = 0.45;
+        refreshUI();
+      }
+    }
+  }
+  /* braço da bandeja + posição da bandeja/bebida/ticket/etiqueta */
+  const carrying = waiter.carryingId !== null;
+  const armTarget = carrying || waiter.state === "serving" ? -1.3 : -0.55;
+  waiter.person.armR.rotation.x += (armTarget - waiter.person.armR.rotation.x) * Math.min(1, dt * 10);
+  const fwd = { x: Math.sin(g.rotation.y), z: Math.cos(g.rotation.y) };
+  const side = { x: fwd.z, z: -fwd.x };
+  waiter.tray.position.set(g.position.x + fwd.x * 0.34 - side.x * 0.3, 1.06 + g.position.y, g.position.z + fwd.z * 0.34 - side.z * 0.3);
+  if (carrying){
+    const c = state.clients.find(function(x){ return x.id === waiter.carryingId; });
+    if (c && c.servedDrink){
+      c.servedDrink.group.position.set(waiter.tray.position.x, waiter.tray.position.y + 0.03, waiter.tray.position.z);
+      c.servedDrink.group.rotation.set(0, g.rotation.y, 0);
+    }
+  }
+  if (waiter.ticketHand.visible){
+    waiter.ticketHand.position.set(g.position.x + fwd.x * 0.36 + side.x * 0.3, 1.05 + g.position.y, g.position.z + fwd.z * 0.36 + side.z * 0.3);
+    waiter.ticketHand.rotation.y = g.rotation.y;
+  }
+  waiter.label.position.set(g.position.x, 2.35, g.position.z);
+}
+function finishTableServe(c){
+  const tp = TABLE_POS[c.table];
+  if (c.servedDrink){
+    c.servedDrink.group.position.set(tp.x, 0.8, tp.z + 0.3);
+    c.servedDrink.group.rotation.set(0, 0, 0);
+  }
+  waiter.carryingId = null;
+  c.score = c.pendingScore; c.tip = c.pendingTip;
+  state.totalScore += c.pendingScore || 0;
+  state.totalTips += c.pendingTip || 0;
+  state.served++; state.servedTable++; state.resolved++;
+  c.state = "served";
+  c.orderState = "served";
+  c.leaveTimer = 3.2;
+  c.label.visible = false;
+  playSound("success"); vibrate([30, 40, 30]);
+  toast(t().servedTable(c.table + 1, c.name, c.pendingTip || 0));
+  if (state.spawned < state.queue.length) state.spawnTimer = Math.min(state.spawnTimer, 3.5);
+  checkShiftEnd();
+  refreshUI();
 }
 function discardDrink(){
   if (state.drink && state.drink.visual) scene.remove(state.drink.visual.group);
@@ -1093,6 +1490,10 @@ function doAction(){
   const c = currentClient();
   if (near.indexOf("serve") === 0){
     serveAt(parseInt(near.slice(5), 10));
+    return;
+  }
+  if (near === "pass"){
+    placeAtPass();
     return;
   }
   if (!c) return;
@@ -1128,7 +1529,7 @@ function doAction(){
   vibrate(18);
   updateDrinkVisual();
   if (drinkReady()){
-    toast(t().ready(c.recipeId, c.name)); playSound("ding");
+    toast(c.kind === "table" ? t().readyPass(c.recipeId, c.table + 1) : t().ready(c.recipeId, c.name)); playSound("ding");
   } else {
     toast(t().added(itemLabel(near)));
   }
@@ -1174,10 +1575,51 @@ function advanceTechnique(amount){
     state.techHolding = false;
     updateDrinkVisual();
     playSound("ding"); vibrate(35);
-    if (drinkReady()) toast(t().ready(c.recipeId, c.name));
+    if (drinkReady()) toast(c.kind === "table" ? t().readyPass(c.recipeId, c.table + 1) : t().ready(c.recipeId, c.name));
     else toast(t().techniqueDone[tech]);
     refreshUI();
   }
+}
+function scoreDrink(c){
+  const patienceFrac = Math.max(0, c.patience / c.maxPatience);
+  let score = 100 - state.drink.mistakes * 4;
+  if (patienceFrac < 0.25) score -= 5;
+  score = Math.max(40, Math.min(100, score));
+  let tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : score >= 55 ? 2 : 1;
+  tip += Math.round(patienceFrac * 2) / 2;
+  return { score: score, tip: tip };
+}
+function placeAtPass(){
+  const c = currentClient();
+  if (!state.drink || !c || c.kind !== "table"){
+    if (c) toast(t().notReady(missingItems().map(function(id){
+      return id === "glass" ? glassLabel(RECIPES[c.recipeId]) : itemLabel(id);
+    }).join(", ")));
+    return;
+  }
+  if (!drinkReady()){
+    toast(t().notReady(missingItems().map(function(id){
+      return id === "glass" ? glassLabel(RECIPES[c.recipeId]) : itemLabel(id);
+    }).join(", ")));
+    playSound("error");
+    return;
+  }
+  const st = scoreDrink(c);
+  c.pendingScore = st.score; c.pendingTip = st.tip;
+  if (c.passSlot < 0) c.passSlot = freePassSlot();
+  const slot = passSlotPos(c.passSlot);
+  c.servedDrink = state.drink.visual;
+  c.servedDrink.group.position.set(slot.x, slot.y, slot.z);
+  c.servedDrink.group.rotation.set(0, 0, 0);
+  state.drink = null;
+  state.techProgress = 0;
+  c.orderState = "ready";
+  if (waiter) waiter.pickupDelay = Math.max(waiter.pickupDelay, 0.45);
+  playSound("ding"); vibrate(25);
+  toast(t().placedPass(c.recipeId, c.table + 1));
+  state.currentId = null;
+  pickNextCurrent();
+  refreshUI();
 }
 function serveAt(seat){
   const c = currentClient();
@@ -1198,16 +1640,12 @@ function serveAt(seat){
     playSound("error");
     return;
   }
-  const patienceFrac = Math.max(0, c.patience / c.maxPatience);
-  let score = 100 - state.drink.mistakes * 4;
-  if (patienceFrac < 0.25) score -= 5;
-  score = Math.max(40, Math.min(100, score));
-  let tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : score >= 55 ? 2 : 1;
-  tip += Math.round(patienceFrac * 2) / 2; /* bónus de rapidez até €1 */
+  const st = scoreDrink(c);
+  const score = st.score, tip = st.tip;
   c.score = score; c.tip = tip;
   state.totalScore += score;
   state.totalTips += tip;
-  state.served++; state.resolved++;
+  state.served++; state.servedBar++; state.resolved++;
   /* copo pousado no balcão, depois o cliente leva-o ao sair */
   c.servedDrink = state.drink.visual;
   c.servedDrink.group.position.set(SEAT_X[seat], 1.15, -0.95);
@@ -1231,7 +1669,7 @@ function checkShiftEnd(){
     const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
     $("panelTitle").textContent = t().panelTitle;
     $("panelScore").textContent = t().score(state.totalScore);
-    $("panelBody").innerHTML = t().panelBody(state.served, state.queue.length, state.totalTips, secs, state.missed, state.mistakes);
+    $("panelBody").innerHTML = t().panelBody(state.served, state.queue.length, state.totalTips, secs, state.missed, state.mistakes, state.servedBar, state.servedTable);
     setTimeout(function(){ $("panel").style.display = "flex"; }, 1400);
     playSound("success");
   }
@@ -1240,9 +1678,21 @@ function restart(orders){
   state.clients.slice().forEach(removeClient);
   discardDrink();
   state.finished = false; state.startedAt = null; state.currentId = null;
-  state.queue = (orders && orders.length) ? orders.slice() : (queueFromUrl() || shuffledQueue());
+  if (orders && orders.length){
+    state.queue = orders.map(function(o){
+      return typeof o === "string" ? { recipeId: o, kind: "bar", spawned: false }
+        : { recipeId: o.recipeId, kind: o.kind || "bar", spawned: false };
+    });
+  } else state.queue = queueFromUrl() || shuffledQueue();
   state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
+  state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
+  if (waiter){
+    waiter.state = "idle"; waiter.targetId = null; waiter.waypoints = [];
+    waiter.carryingId = null; waiter.ticketHand.visible = false; waiter.pickupDelay = 0;
+    waiter.person.group.position.set(PASS_WAITER.x, 0, PASS_WAITER.z);
+    waiter.person.group.rotation.y = Math.PI;
+  }
   state.techProgress = 0; state.techHolding = false; state.spawnTimer = 2.2;
   if (player){ player.position.set(0, 0, -2.65); player.rotation.y = Math.PI; }
   $("panel").style.display = "none";
@@ -1368,6 +1818,7 @@ function actionLabelFor(stationId){
   const c = currentClient();
   if (!c) return "";
   const r = RECIPES[c.recipeId];
+  if (stationId === "pass") return t().placePass;
   if (stationId.indexOf("serve") === 0){
     const guest = state.clients.find(function(x){ return x.seat === parseInt(stationId.slice(5), 10) && x.state === "seated"; });
     return t().serveAct(guest ? guest.name : c.name);
@@ -1383,6 +1834,7 @@ function isWrongStation(stationId){
   const c = currentClient();
   if (!c) return false;
   const r = RECIPES[c.recipeId];
+  if (stationId === "pass") return c.kind !== "table" || !drinkReady();
   if (stationId.indexOf("serve") === 0) return !drinkReady() || parseInt(stationId.slice(5), 10) !== c.seat;
   if (isTechniqueStation(stationId)) return r.technique !== stationTechnique(stationId);
   return r.items.indexOf(stationId) < 0;
@@ -1404,6 +1856,8 @@ function updateStations(time){
     if (d < serveBest){ serveBest = d; serveNear = "serve" + seat; }
   });
   if (serveNear && (drinkReady() || !nearest)) nearest = serveNear;
+  const passDist = Math.hypot(player.position.x - PASS_PLAYER.x, player.position.z - PASS_PLAYER.z);
+  if (c && c.kind === "table" && passDist < 0.8 && (drinkReady() || !nearest)) nearest = "pass";
   state.nearStation = state.finished ? null : nearest;
 
   const sug = (state.help && c && !state.finished) ? suggestedStation() : null;
@@ -1435,7 +1889,18 @@ function updateStations(time){
       ring.material.opacity = 0.65;
     } else ring.visible = false;
   });
-  if (sug && STATION_POS[sug]){
+  if (passRing){
+    const showPass = !state.finished && ((state.help && sug === "pass") || nearest === "pass");
+    passRing.visible = !!showPass;
+    if (showPass){
+      const ps = 1.15 + Math.sin(time * 5) * 0.18;
+      passRing.scale.set(ps, ps, 1);
+    }
+  }
+  if (sug === "pass"){
+    arrow.visible = true;
+    arrow.position.set(PASS_POS.x, 2.5 + Math.sin(time * 4) * 0.13, PASS_POS.z);
+  } else if (sug && STATION_POS[sug]){
     const p = STATION_POS[sug];
     arrow.visible = true;
     arrow.position.set(p.x, 2.35 + Math.sin(time * 4) * 0.13, p.z > -3 ? -1.2 : -4.02);
@@ -1495,20 +1960,20 @@ function updateTechnique(dt, time){
 function updateCamera(dt){
   const aspect = window.innerWidth / window.innerHeight;
   const portrait = aspect < 1;
-  const off = portrait ? { y: 6.8, z: 7.6 } : { y: 5.5, z: 6.3 };
+  const off = portrait ? { y: 9.3, z: 9.7 } : { y: 6.8, z: 7.9 };
   const tx = Math.max(-3.6, Math.min(3.6, player.position.x * 0.72));
   const tz = Math.min(7.1, player.position.z + off.z);
   camTarget.x += (tx - camTarget.x) * Math.min(1, dt * 4);
   camTarget.y += (off.y - camTarget.y) * Math.min(1, dt * 4);
   camTarget.z += (tz - camTarget.z) * Math.min(1, dt * 4);
   camera.position.copy(camTarget);
-  camera.lookAt(player.position.x * 0.85, 0.7, player.position.z - 1.15);
+  camera.lookAt(player.position.x * 0.82, 0.4, player.position.z + 0.85);
 }
 function onResize(){
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = w / h < 1 ? 60 : 50;
+  camera.fov = w / h < 1 ? 63 : 52;
   camera.updateProjectionMatrix();
 }
 
@@ -1535,6 +2000,7 @@ function init(){
   player = bartender.group; playerParts = bartender;
   player.position.set(0, 0, -2.65); player.rotation.y = Math.PI;
   scene.add(player);
+  buildWaiter();
 
   onResize();
   window.addEventListener("resize", onResize);
@@ -1544,13 +2010,14 @@ function init(){
 
   let elapsed = 0, patienceTimer = 0, frames = 0, fpsStart = performance.now();
   renderer.setAnimationLoop(function(){
-    const dt = Math.min(clock.getDelta(), 0.2);
+    const dt = Math.min(clock.getDelta(), 0.2) * state.timeScale;
     elapsed += dt;
     frames++;
     const fpsNow = performance.now();
     if (fpsNow - fpsStart >= 1000){ state.fps = Math.round(frames * 1000 / (fpsNow - fpsStart)); frames = 0; fpsStart = fpsNow; }
     updatePlayer(dt, elapsed);
     updateClients(dt, elapsed);
+    updateWaiter(dt, elapsed);
     updateStations(elapsed);
     updateTechnique(dt, elapsed);
     patienceTimer -= dt;
@@ -1569,6 +2036,7 @@ window.__proto3d = {
   playerPos: function(){ return player ? { x: player.position.x, z: player.position.z } : null; },
   teleport: function(x, z){ if (player){ player.position.x = x; player.position.z = z; } },
   goToStation: function(id){
+    if (id === "pass"){ player.position.x = PASS_PLAYER.x; player.position.z = PASS_PLAYER.z; return; }
     if (id.indexOf("serve") === 0){ player.position.x = SEAT_X[parseInt(id.slice(5), 10)]; player.position.z = -2.15; return; }
     const p = STATION_POS[id];
     if (p && player){ player.position.x = p.x; player.position.z = p.z; }
@@ -1586,14 +2054,28 @@ window.__proto3d = {
   drinkReady: drinkReady,
   current: function(){
     const c = currentClient();
-    return c ? { id: c.id, name: c.name, recipeId: c.recipeId, seat: c.seat, patience: c.patience } : null;
+    return c ? { id: c.id, name: c.name, recipeId: c.recipeId, kind: c.kind, seat: c.seat, table: c.table, patience: c.patience } : null;
   },
   clients: function(){
     return state.clients.map(function(c){
-      return { id: c.id, name: c.name, recipeId: c.recipeId, seat: c.seat, state: c.state,
+      return { id: c.id, name: c.name, recipeId: c.recipeId, kind: c.kind, seat: c.seat, table: c.table,
+        state: c.state, orderState: c.orderState,
         patience: Math.round(c.patience * 10) / 10, maxPatience: c.maxPatience, score: c.score, tip: c.tip };
     });
   },
+  waiter: function(){
+    if (!waiter) return null;
+    const g = waiter.person.group;
+    const target = state.clients.find(function(c){ return c.id === waiter.targetId; });
+    return { state: waiter.state, targetId: waiter.targetId,
+      targetTable: target && target.kind === "table" ? target.table : -1,
+      carryingId: waiter.carryingId,
+      pos: { x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100 },
+      statusText: waiterStatusText() };
+  },
+  tablePos: TABLE_POS,
+  passPos: PASS_POS,
+  setTimeScale: function(v){ state.timeScale = Math.max(0.1, Math.min(8, v || 1)); },
   drink: function(){
     return state.drink ? { recipeId: state.drink.recipeId, added: Object.assign({}, state.drink.added),
       techniqueDone: state.drink.techniqueDone, mistakes: state.drink.mistakes, ready: drinkReady() } : null;
