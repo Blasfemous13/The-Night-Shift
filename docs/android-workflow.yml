@@ -1,0 +1,166 @@
+name: Android build
+
+# Builds the Capacitor Android app in CI: a debug APK (installable, for
+# internal testers) and a release AAB. The AAB is UNSIGNED until the upload
+# keystore secrets are configured (see ANDROID.md, "Assinatura em CI");
+# Google Play only accepts an AAB signed with the upload key.
+#
+# The android/ project is generated here on every run (it is not committed:
+# it is 100% generated from capacitor.config.json and contains binary icon
+# PNGs). If android/ is ever committed, this workflow uses it as-is instead.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (integer, must increase on every Play upload)"
+        required: true
+        default: "1"
+      version_name:
+        description: "versionName (shown to users, e.g. 8.7.8)"
+        required: true
+        default: "8.7.8"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "icon.svg"
+      - "icon-maskable.svg"
+      - "package.json"
+      - "capacitor.config.json"
+      - "scripts/sync-www.mjs"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ inputs.version_code || '1' }}
+      VERSION_NAME: ${{ inputs.version_name || '8.7.8' }}
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Capacitor 7 requires JDK 21. The ubuntu runner already ships the
+      # Android SDK (ANDROID_HOME) with licenses accepted.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Sync web game into www/
+        run: npm run sync:www
+
+      - name: Generate or sync Android project
+        run: |
+          if [ -d android ]; then
+            npx cap sync android
+          else
+            npx cap add android
+          fi
+
+      # Best effort: replace the default Capacitor launcher icons with PNGs
+      # rendered from icon.svg. Skips quietly if rsvg-convert is unavailable;
+      # final store icons should still be generated properly (see ANDROID.md).
+      - name: Launcher icons from icon.svg (best effort)
+        run: |
+          if ! command -v rsvg-convert >/dev/null 2>&1; then
+            echo "::warning::rsvg-convert not available; keeping default Capacitor icons"
+            exit 0
+          fi
+          for spec in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
+            set -- $spec
+            dir="android/app/src/main/res/mipmap-$1"
+            [ -d "$dir" ] || continue
+            rsvg-convert -w "$2" -h "$2" icon.svg -o "$dir/ic_launcher.png"
+            rsvg-convert -w "$2" -h "$2" icon.svg -o "$dir/ic_launcher_round.png"
+            if [ -f "$dir/ic_launcher_foreground.png" ]; then
+              rsvg-convert -w "$3" -h "$3" icon.svg -o "$dir/ic_launcher_foreground.png"
+            fi
+          done
+          echo "Launcher icons rendered from icon.svg"
+
+      - name: Set version and (if secrets exist) release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, re, sys
+
+          path = "android/app/build.gradle"
+          gradle = open(path).read()
+
+          code = os.environ["VERSION_CODE"].strip()
+          name = os.environ["VERSION_NAME"].strip()
+          if not code.isdigit():
+              sys.exit(f"version_code must be an integer, got {code!r}")
+          gradle, n = re.subn(r"versionCode\s+\d+", f"versionCode {code}", gradle, count=1)
+          if n == 0:
+              sys.exit("versionCode not found in android/app/build.gradle")
+          gradle, n = re.subn(r'versionName\s+"[^"]*"', f'versionName "{name}"', gradle, count=1)
+          if n == 0:
+              sys.exit("versionName not found in android/app/build.gradle")
+          print(f"Version set: versionCode={code} versionName={name}")
+
+          keystore_b64 = os.environ.get("ANDROID_KEYSTORE_BASE64", "").strip()
+          if keystore_b64:
+              # Keystore exists only on this runner; it is never committed.
+              with open("android/app/upload-keystore.jks", "wb") as f:
+                  f.write(base64.b64decode(keystore_b64))
+              gradle, n = re.subn(
+                  r"(release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  gradle, count=1)
+              if n == 0:
+                  sys.exit("release buildType not found in android/app/build.gradle")
+              signing = (
+                  "    signingConfigs {\n"
+                  "        release {\n"
+                  "            storeFile file('upload-keystore.jks')\n"
+                  "            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')\n"
+                  "            keyAlias System.getenv('ANDROID_KEY_ALIAS')\n"
+                  "            keyPassword System.getenv('ANDROID_KEY_PASSWORD')\n"
+                  "        }\n"
+                  "    }\n"
+              )
+              gradle, n = re.subn(r"(\s*)buildTypes\s*\{", "\n" + signing + r"\1buildTypes {", gradle, count=1)
+              if n == 0:
+                  sys.exit("buildTypes not found in android/app/build.gradle")
+              print("Release signing configured from secrets (signed AAB)")
+          else:
+              print("::warning::No ANDROID_KEYSTORE_BASE64 secret: AAB will be UNSIGNED (not uploadable to Play). Debug APK is still installable.")
+
+          open(path, "w").write(gradle)
+          PY
+
+      - name: Build debug APK and release AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease --stacktrace
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-night-shift-android-${{ env.VERSION_NAME }}-${{ env.VERSION_CODE }}
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
