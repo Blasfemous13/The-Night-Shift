@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0912">
 <title>The Night Shift — Final Test Build</title>
@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-
 .title{font-weight:900;font-size:22px;letter-spacing:-.4px}.sub{font-size:11px;color:var(--muted);margin-top:2px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.stat{background:#1d1524;border:1px solid var(--line);border-radius:9px;text-align:center;padding:5px;font-size:9px;color:var(--muted)}.stat b{display:block;color:var(--text);font-size:14px;margin-top:1px}.xp{height:7px;background:#2d2235;border-radius:20px;overflow:hidden;margin-top:6px}.xp i{display:block;height:100%;background:linear-gradient(90deg,#7442a0,#d78cf0)}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:40;max-width:900px;margin:auto;background:#120c18F5;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}
-nav button{border:0;background:none;color:#9d92a7;font-size:8px;border-radius:8px;padding:4px 1px}nav button b{display:block;font-size:18px;line-height:19px}nav button.on{background:#2d1d38;color:#fff}
+nav button{border:0;background:none;color:#9d92a7;font-size:10px;border-radius:8px;padding:4px 1px}nav button b{display:block;font-size:18px;line-height:19px}nav button.on{background:#2d1d38;color:#fff}
 main{padding:13px}.panel{background:linear-gradient(180deg,#1c1523,#15101b);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:11px;box-shadow:0 7px 28px #0004}
 h2{font-size:18px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px}.small{font-size:12px}.tiny{font-size:10px}.muted{color:var(--muted)}.gold{color:var(--gold)}.good{color:var(--good)}.bad{color:var(--bad)}.blue{color:var(--blue)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:9px}.wrap{display:flex;flex-wrap:wrap;gap:7px}.primary{border:0;background:linear-gradient(135deg,#9e57c9,#704296);border-radius:10px;padding:11px 13px;font-weight:800}.secondary{border:1px solid #4b3a55;background:#291e30;border-radius:9px;padding:9px 11px}.secondary:disabled,.primary:disabled{opacity:.4}
@@ -25,12 +25,12 @@ h2{font-size:18px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px}.small{font
 .ticketGrid{display:grid;gap:7px}.ticket{border:1px solid #46354e;background:#201726;border-radius:11px;padding:9px;text-align:left;width:100%}.ticket.active{outline:2px solid var(--a);background:#2b1d35}.ticket.urgent{border-color:var(--bad)}.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#35253d;font-size:25px}.customer{display:flex;gap:9px;align-items:center}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.actions button{min-height:58px;border:1px solid #493850;background:#281e2f;border-radius:10px;font-size:10px}.actions span{display:block;font-size:22px}.selected{outline:2px solid var(--a);background:#35233f!important}
 .chips{display:flex;gap:5px;flex-wrap:wrap}.chip{padding:6px 8px;border-radius:8px;background:#2a1f31;border:1px solid #46364e;font-size:10px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}.tabs button{border:1px solid #493850;background:#281e2f;border-radius:8px;padding:8px 2px;font-size:9px}.tabs button.on{background:#6f4097}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}.tabs button{border:1px solid #493850;background:#281e2f;border-radius:8px;padding:8px 2px;font-size:10px}.tabs button.on{background:#6f4097}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.search{width:100%;padding:10px;border-radius:9px;border:1px solid #4b3b55;background:#241a2d;color:white;margin-bottom:8px}.locked{opacity:.45}
 .progress{height:9px;background:#302532;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:var(--a)}
 .choice{border:1px solid #46354f;background:#281e30;border-radius:10px;padding:10px;text-align:center}.choice.on{outline:2px solid var(--a);background:#36233f}
 .modal{position:fixed;inset:0;z-index:80;background:#000c;display:grid;place-items:center;padding:15px}.modal .panel{width:100%;max-width:540px;max-height:90vh;overflow:auto}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2b2033;border:1px solid #6b5079;padding:10px 14px;border-radius:11px;z-index:90;max-width:92%;box-shadow:0 10px 30px #0009}
+#toastStack{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:92%;pointer-events:none}.toast{background:#2b2033;border:1px solid #6b5079;padding:10px 14px;border-radius:11px;max-width:100%;box-shadow:0 10px 30px #0009;text-align:center}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .bigResult{text-align:center;padding:12px}.bigResult .icon{font-size:54px}.score{font-size:30px;font-weight:900}.line{height:1px;background:var(--line);margin:10px 0}
 input{outline:none}
 
@@ -60,10 +60,10 @@ radial-gradient(circle at 50% 65%,#3a253f 0,#17101d 42%,#0c0810 100%);border:1px
 @keyframes pour{0%{transform:rotate(-24deg) translateY(5px)}50%{transform:rotate(-24deg) translateY(-3px)}100%{transform:rotate(-24deg) translateY(5px)}}
 @keyframes iceDrop{0%{transform:translateY(-30px)}100%{transform:translateY(35px)}}
 .prepTools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.prepTools button{border:1px solid #493650;background:#281d30;border-radius:10px;padding:8px 3px;font-size:9px;min-height:54px}
+.prepTools button{border:1px solid #493650;background:#281d30;border-radius:10px;padding:8px 3px;font-size:10px;min-height:54px}
 .prepTools button.selected{outline:2px solid var(--a);background:#36233f;transform:translateY(-1px)} .prepTools button b{font-size:8px;color:#e7c25f}
 .prepIngredients{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.prepIngredients button{border:1px solid #493650;background:#281d30;border-radius:10px;padding:8px 3px;font-size:9px;min-height:56px}
+.prepIngredients button{border:1px solid #493650;background:#281d30;border-radius:10px;padding:8px 3px;font-size:10px;min-height:56px}
 .prepIngredients button:disabled{opacity:.35}
 .prepBuild{display:flex;gap:5px;overflow-x:auto;padding:7px 0;min-height:37px}
 .prepBuild .chip{white-space:nowrap}
@@ -75,7 +75,7 @@ radial-gradient(circle at 50% 65%,#3a253f 0,#17101d 42%,#0c0810 100%);border:1px
 </head>
 <body><div id="app"></div>
 <script>
-const GAME_VERSION="8.5.0";
+const GAME_VERSION="8.5.1";
 const DRINKS=[
 {id:1,name:"Old Fashioned",cat:"Classic",tech:"Stir",glass:"Rocks",ice:"Large cube",garnish:"Orange zest",need:["Rocks Glass","Ice","Bourbon","Bitters","Sugar","Orange"],pay:18,xp:14,notes:"IBA: 45 ml bourbon or rye, 1 sugar cube, a few dashes of Angostura bitters, splash of water. Dissolve the sugar with the bitters, add spirit and ice, stir gently; garnish with orange zest.",unlock:1},
 {id:2,name:"Margarita",cat:"Sour",tech:"Shake",glass:"Coupe",ice:"Shaken",garnish:"Salt rim + lime wedge",need:["Coupe","Ice","Tequila","Triple Sec","Lime","Salt"],pay:20,xp:16,notes:"IBA: 50 ml tequila (100% agave), 20 ml triple sec, 15 ml fresh lime juice. Shake with ice, strain into a chilled coupe with a salt rim; garnish with a lime wedge.",unlock:1},
@@ -345,7 +345,7 @@ function avatarSVG(raw,size){
  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Bartender avatar" style="display:inline-block;vertical-align:middle">${backHair}${torso}<rect x="45" y="56" width="10" height="14" rx="4" fill="${skin}"/><circle cx="33" cy="40" r="4" fill="${skin}"/><circle cx="67" cy="40" r="4" fill="${skin}"/><ellipse cx="50" cy="39" rx="17" ry="19" fill="${skin}"/>${beardSvg}${hairSvg}<path d="M39 34 Q43 32 46 34 M54 34 Q57 32 61 34" stroke="${hair}" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="43" cy="39" r="1.9" fill="#222"/><circle cx="57" cy="39" r="1.9" fill="#222"/>${lashes}<path d="M50 41 L49 46 Q50 47 52 46" stroke="#00000044" stroke-width="1.3" fill="none" stroke-linecap="round"/>${blush}<path d="M44 51 Q50 55 56 51" stroke="${lips}" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 }
 function fresh(){return{
-tab:"home",guide:"recipes",guideSearch:"",version:GAME_VERSION,
+tab:"home",guide:"recipes",guideSearch:"",version:GAME_VERSION,profileCreated:false,
 lvl:1,xp:0,money:35,rep:0,shift:0,served:0,perfect:0,
 points:0,active:0,orders:[],event:null,eventQueue:[],seen:[],prep:null,claimedEvents:[],
 skills:{speed:1,mixology:1,knowledge:1,charm:1,perception:1,management:1},
@@ -357,27 +357,95 @@ own:false,ownName:"The Night Shift",staff:[],business:{price:1,quality:1,comfort
 settings:{sound:true,fastMode:false}
 }}
 let S=(()=>{try{let d=JSON.parse(localStorage.getItem("tns_final_test"));return d&&typeof d==="object"&&!Array.isArray(d)?d:fresh()}catch(e){return fresh()}})();
-let gameStarted=false,lastServeAt=0,custDraft=null;
+let gameStarted=false,lastServeAt=0,custDraft=null,suppressToasts=false,audioCtx=null;
+function esc(v){return String(v===null||v===undefined?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openModal(cls,html){document.querySelectorAll(".modal."+cls).forEach(m=>m.remove());let x=document.createElement("div");x.className="modal "+cls;x.setAttribute("role","dialog");x.setAttribute("aria-modal","true");x.innerHTML=html;document.body.appendChild(x);return x}
 const save=()=>localStorage.setItem("tns_final_test",JSON.stringify(S));
-function fastModeSelfTest(){
- const old=S.settings.fastMode;
- S.settings.fastMode=true;
- const fast=1;
- S.settings.fastMode=false;
- const normal=2+Math.min(2,Math.floor(S.lvl/8));
- S.settings.fastMode=old;
- return fast<normal;
-}
 
-function migrate(){let f=fresh();for(const k in f)if(S[k]===undefined)S[k]=f[k];if(!S.skills)S.skills=f.skills;if(!S.people||typeof S.people!=="object")S.people={};if(!Array.isArray(S.claimedEvents))S.claimedEvents=[];if(!Array.isArray(S.eventQueue))S.eventQueue=[];if(!Array.isArray(S.orders))S.orders=[];if(!Array.isArray(S.recipes))S.recipes=[1,2];S.recipes=S.recipes.filter(id=>DRINKS.some(d=>d.id===id));if(!S.recipes.length)S.recipes=[1];DRINKS.forEach(d=>{if(S.lvl>=d.unlock&&S.skills&&S.skills.knowledge>=2&&!S.recipes.includes(d.id))S.recipes.push(d.id)});S.orders=S.orders.filter(o=>DRINKS.some(d=>d.id===o.drink));if(S.active>=S.orders.length)S.active=Math.max(0,S.orders.length-1);Object.values(S.people).forEach(p=>{if(p&&p.favorites)delete p.favorites.Highball});if(!S.settings)S.settings=f.settings;S.character=normalizeCharacter(S.character);if(S.prep){let o=S.orders.find(x=>x.id===S.prep.orderId);if(!o||o.done||o.drink!==S.prep.drink)S.prep=null;else if(S.prep.stage==="perform"){S.prep.stage="technique";S.prep.techProgress=0}}save()}
+function migrate(){
+ let f=fresh();
+ if(!S||typeof S!=="object"||Array.isArray(S))S=f;
+ const num=(v,d,min,max)=>{v=Number(v);if(!Number.isFinite(v))return d;if(min!==undefined)v=Math.max(min,v);if(max!==undefined)v=Math.min(max,v);return v};
+ const int=(v,d,min,max)=>Math.round(num(v,d,min,max));
+ const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+ for(const k in f)if(S[k]===undefined)S[k]=f[k];
+ S.version=GAME_VERSION;
+ S.profileCreated=!!S.profileCreated;
+ S.tab=["home","shift","career","people","guide","bar","own"].includes(S.tab)?S.tab:"home";
+ S.guide=["recipes","tech","basics","known"].includes(S.guide)?S.guide:"recipes";
+ S.guideSearch=typeof S.guideSearch==="string"?S.guideSearch:"";
+ S.lvl=int(S.lvl,1,1);S.xp=num(S.xp,0,0);S.money=num(S.money,35,0);S.rep=num(S.rep,0,0);
+ S.shift=int(S.shift,0,0);S.served=int(S.served,0,0);S.perfect=int(S.perfect,0,0);S.points=int(S.points,0,0);
+ S.bar=BARS[S.bar]?int(S.bar,0,0,BARS.length-1):0;
+ S.skills=obj(S.skills);
+ ["speed","mixology","knowledge","charm","perception","management"].forEach(k=>S.skills[k]=int(S.skills[k],1,1,99));
+ S.people=obj(S.people);
+ Object.keys(S.people).forEach(id=>{
+  let d=obj(S.people[id]);
+  d.rel=num(d.rel,0,0,100);d.visits=int(d.visits,0,0);d.regular=!!d.regular;
+  d.favorites=obj(d.favorites);delete d.favorites.Highball;
+  d.known=Array.isArray(d.known)?d.known.filter(x=>typeof x==="string"):[];
+  S.people[id]=d;
+ });
+ if(!Array.isArray(S.recipes))S.recipes=[1,2];
+ S.recipes=[...new Set(S.recipes.filter(id=>DRINKS.some(d=>d.id===id)))];
+ if(!S.recipes.length)S.recipes=[1];
+ DRINKS.forEach(d=>{if(S.lvl>=d.unlock&&S.skills.knowledge>=2&&!S.recipes.includes(d.id))S.recipes.push(d.id)});
+ S.seen=Array.isArray(S.seen)?S.seen.filter(x=>typeof x==="string"):[];
+ S.claimedEvents=Array.isArray(S.claimedEvents)?S.claimedEvents.filter(x=>typeof x==="string"):[];
+ S.discoveries=Array.isArray(S.discoveries)?S.discoveries:[];
+ const canonEvent=e=>Array.isArray(e)?EVENTS.find(x=>x[1]===e[1]):undefined;
+ S.event=canonEvent(S.event)||null;
+ if(S.event&&S.claimedEvents.includes("event:"+S.event[1]))S.event=null;
+ S.eventQueue=Array.isArray(S.eventQueue)?S.eventQueue.map(canonEvent).filter(e=>e&&!S.claimedEvents.includes("event:"+e[1])&&(!S.event||e[1]!==S.event[1])):[];
+ S.eventQueue=[...new Map(S.eventQueue.map(e=>[e[1],e])).values()];
+ if(!S.event&&S.eventQueue.length)S.event=S.eventQueue.shift();
+ if(!Array.isArray(S.orders))S.orders=[];
+ S.orders=S.orders.filter(o=>o&&typeof o==="object"&&DRINKS.some(d=>d.id===o.drink)&&PEOPLE.some(p=>p.id===o.person));
+ S.orders.forEach(o=>{
+  if(typeof o.id!=="string"||!o.id)o.id="o"+Date.now()+Math.random();
+  o.patience=num(o.patience,78,0,100);
+  o.build=Array.isArray(o.build)?o.build.filter(x=>ING.includes(x)):[];
+  o.done=!!o.done;o.left=!!o.left;o.prepared=!!o.prepared;o.talked=!!o.talked;o.readGuest=!!o.readGuest;
+  if(o.mult!==undefined)o.mult=num(o.mult,1,.1,10);
+  if(o.prepScore!==undefined)o.prepScore=num(o.prepScore,0,0,100);
+ });
+ S.active=S.orders.length?int(S.active,0,0,S.orders.length-1):0;
+ S.up=obj(S.up);["ice","tools","glass"].forEach(k=>S.up[k]=!!S.up[k]);
+ S.business=obj(S.business);
+ S.business.price=num(S.business.price,1,1,1.8);
+ S.business.quality=int(S.business.quality,1,1,10);
+ S.business.comfort=int(S.business.comfort,1,1,10);
+ S.own=!!S.own;
+ S.ownName=typeof S.ownName==="string"&&S.ownName.trim()?S.ownName:"The Night Shift";
+ S.staff=Array.isArray(S.staff)?S.staff.filter(x=>x&&typeof x==="object").map(x=>({name:typeof x.name==="string"&&x.name?x.name:"Bartender",role:typeof x.role==="string"&&x.role?x.role:"Bartender",lv:int(x.lv,1,1)})):[];
+ S.settings=obj(S.settings);
+ S.settings.sound=typeof S.settings.sound==="boolean"?S.settings.sound:true;
+ S.settings.fastMode=typeof S.settings.fastMode==="boolean"?S.settings.fastMode:false;
+ S.character=normalizeCharacter(S.character);
+ if(S.prep){
+  let p=S.prep,o=(p&&typeof p==="object")?S.orders.find(x=>x.id===p.orderId):null;
+  if(!o||o.done||o.drink!==p.drink)S.prep=null;
+  else{
+   let d=drinkById(p.drink);
+   p.added=Array.isArray(p.added)?[...new Set(p.added.filter(x=>d.need.includes(x)))]:[];
+   p.stage=["ingredients","tool","technique","perform","finish"].includes(p.stage)?p.stage:"ingredients";
+   if(p.stage==="perform"){p.stage="technique";p.techProgress=0}
+   if(!PREP_TOOLS.some(t=>t.id===p.tool))p.tool=null;
+   if(!PREP_TECHS.some(t=>t.id===p.technique))p.technique=null;
+   p.techProgress=num(p.techProgress,0,0,100);p.techGood=num(p.techGood,0,0,100);
+  }
+ }
+ save()
+}
 migrate();
 const xpNeed=()=>80+S.lvl*35;
 const rank=()=>S.lvl<4?"Barback":S.lvl<8?"Junior Bartender":S.lvl<16?"Bartender":S.lvl<24?"Senior Bartender":S.lvl<30?"Guest Bartender":"Bar Owner";
 const currentBar=()=>BARS[S.bar];
 const drinkById=id=>DRINKS.find(d=>d.id===id);
 const personById=id=>PEOPLE.find(p=>p.id===id);
-function sound(freq=440,dur=.06){if(!S.settings.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.stop(c.currentTime+dur)}catch(e){}}
-function toast(t){let x=document.createElement("div");x.className="toast";x.textContent=t;document.body.appendChild(x);setTimeout(()=>x.remove(),2300)}
+function sound(freq=440,dur=.06){if(!S.settings.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audioCtx)audioCtx=new C();let c=audioCtx;if(c.state==="suspended"&&c.resume)c.resume();let o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.stop(c.currentTime+dur)}catch(e){}}
+function toast(t){if(suppressToasts)return;let stack=document.getElementById("toastStack");if(!stack){stack=document.createElement("div");stack.id="toastStack";stack.setAttribute("aria-live","polite");document.body.appendChild(stack)}let x=document.createElement("div");x.className="toast";x.textContent=t;stack.appendChild(x);setTimeout(()=>x.remove(),2300)}
 function gain(x,m,r){S.xp+=x;S.money+=m;S.rep+=r;while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lvl++;S.points+=3;sound(740,.12);toast("Level up! +3 skill points — "+rank());unlock()}save()}
 function unlock(){
  BARS.forEach(b=>{if(S.lvl>=b.lvl&&!S.seen.includes("bar"+b.id)){S.seen.push("bar"+b.id);toast("New venue unlocked: "+b.name)}});
@@ -388,22 +456,40 @@ function unlock(){
  save()
 }
 function nav(t){S.tab=t;render()}
-function hasSavedGame(){try{let raw=localStorage.getItem("tns_final_test");if(!raw)return false;let d=JSON.parse(raw);return !!d&&(d.lvl>1||d.served>0||d.money!==35||d.shift>0||d.own)}catch(e){return false}}
+function hasSavedGame(){try{
+ let raw=localStorage.getItem("tns_final_test");if(!raw)return false;
+ let d=JSON.parse(raw);if(!d||typeof d!=="object"||Array.isArray(d))return false;
+ if(d.profileCreated)return true;
+ if(d.lvl>1||d.xp>0||d.served>0||d.perfect>0||(typeof d.money==="number"&&d.money!==35)||d.rep>0||d.shift>0||d.points>0||d.own||d.bar>0)return true;
+ if(Array.isArray(d.orders)&&d.orders.length)return true;
+ if(Array.isArray(d.recipes)&&d.recipes.length>2)return true;
+ if(d.people&&typeof d.people==="object"&&Object.keys(d.people).length)return true;
+ if(Array.isArray(d.seen)&&d.seen.some(x=>x!=="bar0"))return true;
+ if(Array.isArray(d.claimedEvents)&&d.claimedEvents.length)return true;
+ if(d.up&&(d.up.ice||d.up.tools||d.up.glass))return true;
+ if(Array.isArray(d.staff)&&d.staff.length)return true;
+ if(d.business&&(d.business.price!==1&&d.business.price!==undefined||d.business.quality>1||d.business.comfort>1))return true;
+ if(d.skills&&typeof d.skills==="object"&&Object.values(d.skills).some(v=>v>1))return true;
+ if(d.settings&&(d.settings.sound===false||d.settings.fastMode===true))return true;
+ let c=(d.character&&typeof d.character==="object")?d.character:{},f=fresh().character;
+ if(["name","gender","skinTone","hairStyle","hairColor","beard","outfit","outfitColor","skin"].some(k=>c[k]!==undefined&&c[k]!==f[k]))return true;
+ if(d.ownName&&d.ownName!=="The Night Shift")return true;
+ return false}catch(e){return false}}
 function startNewGame(){if(hasSavedGame()&&!confirm("Start a new game? This replaces the current local save."))return;S=fresh();migrate();save();render();customize(true)}
 function continueGame(){if(hasSavedGame()){migrate();save();render()}else{toast("No saved game found.")}}
-function showTutorial(){let x=document.createElement("div");x.className="modal";x.innerHTML='<div class="panel"><div class="tiny gold">THE NIGHT SHIFT</div><h2>📖 Tutorial</h2><div class="card"><b>Work shifts</b><p class="small muted">Serve customers, make cocktails and build your reputation.</p></div><div class="card"><b>Prepare drinks</b><p class="small muted">Add ingredients, choose equipment and choose a mixing technique. Correct choices score higher.</p></div><div class="card"><b>Build your career</b><p class="small muted">Earn XP, unlock skills and meet guests who can become regulars.</p></div><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>';document.body.appendChild(x)}
-function showCredits(){let x=document.createElement("div");x.className="modal";x.innerHTML='<div class="panel" style="text-align:center"><div>'+drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),84)+'</div><h2>The Night Shift</h2><p class="muted">A bartender career simulation.</p><div class="line"></div><p class="small">Independent game project.</p><p class="tiny muted">'+GAME_VERSION+'</p><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>';document.body.appendChild(x)}
+function showTutorial(){openModal("tutorialModal",'<div class="panel"><div class="tiny gold">THE NIGHT SHIFT</div><h2>📖 Tutorial</h2><div class="card"><b>Work shifts</b><p class="small muted">Serve customers, make cocktails and build your reputation.</p></div><div class="card"><b>Prepare drinks</b><p class="small muted">Add ingredients, choose equipment and choose a mixing technique. Correct choices score higher.</p></div><div class="card"><b>Build your career</b><p class="small muted">Earn XP, unlock skills and meet guests who can become regulars.</p></div><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>')}
+function showCredits(){openModal("creditsModal",'<div class="panel" style="text-align:center"><div>'+drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),84)+'</div><h2>The Night Shift</h2><p class="muted">A bartender career simulation.</p><div class="line"></div><p class="small">Independent game project.</p><p class="tiny muted">'+GAME_VERSION+'</p><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>')}
 function titleScreen(){let saved=hasSavedGame();document.getElementById("app").innerHTML='<div class="menuScreen"><div class="menuLogo"><div class="menuGlass">${drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),96)}</div><h1>THE NIGHT SHIFT</h1><p>THE BAR NEVER SLEEPS</p><div class="menuButtons"><button class="menuBtn primary" onclick="startNewGame()">START GAME</button><button class="menuBtn secondary" '+(saved?"":"disabled")+' onclick="continueGame()">CONTINUE GAME</button><button class="menuBtn secondary" onclick="showTutorial()">TUTORIAL</button><button class="menuBtn secondary" onclick="showCredits()">CREDITS</button><button class="menuBtn secondary" onclick="toast(\'You can close this browser tab.\')">EXIT</button></div><div class="tiny muted" style="margin-top:18px">Build '+GAME_VERSION+'</div></div></div>'}
 function render(){
  gameStarted=true;
  if(S.prep){renderPreparation();if(S.event)eventModal();return}
  let pct=Math.min(100,S.xp/xpNeed()*100);
- document.getElementById("app").innerHTML=`<header><div class="title">${drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),26)} The Night Shift</div><div class="sub">${rank()} • ${S.own?S.ownName:currentBar().name}</div><div class="stats"><div class="stat">LEVEL<b>${S.lvl}</b></div><div class="stat">XP<b>${S.xp}/${xpNeed()}</b></div><div class="stat">💰<b>€${S.money}</b></div><div class="stat">⭐<b>${S.rep}</b></div></div><div class="xp"><i style="width:${pct}%"></i></div></header><main>${page()}</main><nav>${[["home","🏠","Home"],["shift",drinkSVG(DRINKS.find(d=>d.name==="Negroni"),22),"Shift"],["career","📈","Career"],["people","👥","People"],["guide","📚","Guide"],["bar","🏪","Venues"],["own","🏗️","My Bar"]].map(x=>`<button class="${S.tab===x[0]?"on":""}" onclick="nav('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`;
+ document.getElementById("app").innerHTML=`<header><div class="title">${drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),26)} The Night Shift</div><div class="sub">${rank()} • ${S.own?esc(S.ownName):currentBar().name}</div><div class="stats"><div class="stat">LEVEL<b>${S.lvl}</b></div><div class="stat">XP<b>${S.xp}/${xpNeed()}</b></div><div class="stat">💰<b>€${S.money}</b></div><div class="stat">⭐<b>${S.rep}</b></div></div><div class="xp"><i style="width:${pct}%"></i></div></header><main>${page()}</main><nav>${[["home","🏠","Home"],["shift",drinkSVG(DRINKS.find(d=>d.name==="Negroni"),22),"Shift"],["career","📈","Career"],["people","👥","People"],["guide","📚","Guide"],["bar","🏪","Venues"],["own","🏗️","My Bar"]].map(x=>`<button class="${S.tab===x[0]?"on":""}" aria-label="${x[2]}"${S.tab===x[0]?' aria-current="page"':""} onclick="nav('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`;
  if(S.event)eventModal()
 }
 function page(){return({home,shift,career,people,guide,bar:venues,own:mybar}[S.tab]||home)()}
-function home(){let regs=Object.values(S.people).filter(x=>x.regular).length;return`<div class="panel"><div class="hero"><div class="bottles">${["Whisky","Campari","Gin","Aperol","Tequila","Rum"].map(x=>iconSVG(x,40)).join("")}</div><div class="shelf"></div><div class="guest">🧑🏻</div><div class="guest2">👩🏽</div><div class="you">${avatarSVG(S.character,72)}</div><div class="counter"></div></div><h2>${S.own?S.ownName:currentBar().name}</h2><p class="muted">${S.own?"Your own establishment. Your rules, your menu, your regulars — opening night was just the beginning.":currentBar().desc}</p><div class="row"><span>Shift ${S.orders.some(o=>!o.done)?S.shift:S.shift+1}</span>${S.orders.some(o=>!o.done)?'<button class="primary" onclick="nav(\'shift\')">Resume Shift</button>':'<button class="primary" onclick="startShift()">Start Shift</button>'}</div></div>
-<div class="panel"><div class="row"><h2 style="margin:0">${S.character.name}</h2><span class="gold">${S.points} skill points</span></div><p class="small muted">Served ${S.served} • Perfect ${S.perfect} • Regulars ${regs}</p><div class="grid3"><div class="card"><b>Known recipes</b><div>${S.recipes.length}/${DRINKS.length}</div></div><div class="card"><b>Relationships</b><div>${Object.keys(S.people).length}/${PEOPLE.length}</div></div><div class="card"><b>Career</b><div>${rank()}</div></div></div></div>
+function home(){let regs=Object.values(S.people).filter(x=>x.regular).length;return`<div class="panel"><div class="hero"><div class="bottles">${["Whisky","Campari","Gin","Aperol","Tequila","Rum"].map(x=>iconSVG(x,40)).join("")}</div><div class="shelf"></div><div class="guest">🧑🏻</div><div class="guest2">👩🏽</div><div class="you">${avatarSVG(S.character,72)}</div><div class="counter"></div></div><h2>${S.own?esc(S.ownName):currentBar().name}</h2><p class="muted">${S.own?"Your own establishment. Your rules, your menu, your regulars — opening night was just the beginning.":currentBar().desc}</p><div class="row"><span>Shift ${S.orders.some(o=>!o.done)?S.shift:S.shift+1}</span>${S.orders.some(o=>!o.done)?'<button class="primary" onclick="nav(\'shift\')">Resume Shift</button>':'<button class="primary" onclick="startShift()">Start Shift</button>'}</div></div>
+<div class="panel"><div class="row"><h2 style="margin:0">${esc(S.character.name)}</h2><span class="gold">${S.points} skill points</span></div><p class="small muted">Served ${S.served} • Perfect ${S.perfect} • Regulars ${regs}</p><div class="grid3"><div class="card"><b>Known recipes</b><div>${S.recipes.length}/${DRINKS.length}</div></div><div class="card"><b>Relationships</b><div>${Object.keys(S.people).length}/${PEOPLE.length}</div></div><div class="card"><b>Career</b><div>${rank()}</div></div></div></div>
 <div class="panel"><h2>Quick access</h2><div class="wrap"><button class="secondary" onclick="nav('guide')">📚 Recipes</button><button class="secondary" onclick="nav('people')">👥 Regulars</button><button class="secondary" onclick="nav('career')">📈 Skills</button><button class="secondary" onclick="settings()">⚙️ Settings</button></div></div>`}
 function startShift(){
  let pending=S.orders.filter(o=>!o.done);
@@ -414,33 +500,46 @@ function startShift(){
  S.active=0;S.tab="shift";save();sound(520,.08);render()
 }
 function makeOrder(n){
- let available=S.recipes.filter(id=>S.lvl>=drinkById(id).unlock);
- let did=available[Math.floor(Math.random()*available.length)];
+ let available=S.recipes.filter(id=>drinkById(id)&&S.lvl>=drinkById(id).unlock);
+ if(!available.length)available=[1];
+ const usedDrinks=S.orders.map(o=>o.drink),usedPeople=S.orders.map(o=>o.person);
+ let drinkPool=available.filter(id=>!usedDrinks.includes(id));
+ if(!drinkPool.length)drinkPool=available.filter(id=>id!==usedDrinks[usedDrinks.length-1]);
+ if(!drinkPool.length)drinkPool=available;
+ let did=drinkPool[Math.floor(Math.random()*drinkPool.length)];
  let regulars=PEOPLE.filter(p=>S.people[p.id]?.regular);
  let pool=regulars.length&&Math.random()<.62?regulars:PEOPLE;
+ let freshPool=pool.filter(p=>!usedPeople.includes(p.id));
+ if(!freshPool.length)freshPool=PEOPLE.filter(p=>!usedPeople.includes(p.id));
+ if(freshPool.length)pool=freshPool;
  let p=pool[Math.floor(Math.random()*pool.length)];
  let base=78+(S.skills.perception-1)*3+(S.own?Math.max(0,(S.business.comfort-1))*2:0);
  return{id:"o"+Date.now()+Math.random(),drink:did,person:p.id,patience:Math.min(100,base-(n*5)),build:[],done:false,dialog:false,started:Date.now(),mult:S.own?S.business.price:currentBar().mult}
 }
 function shift(){
  if(!S.orders.length)return`<div class="panel"><h2>Ready for service?</h2><p class="muted">A full shift has multiple tickets, conversations and time pressure.</p><button class="primary" onclick="startShift()">Open the bar</button></div>`;
- let o=S.orders[S.active],d=drinkById(o.drink),p=personById(o.person);
+ let o=S.orders[S.active];
  if(!o)return`<div class="panel"><button class="primary" onclick="startShift()">Start shift</button></div>`;
+ let d=drinkById(o.drink),p=personById(o.person);
  let rel=S.people[p.id]?.rel||0;
  return`<div class="panel"><div class="row"><b>Live ticket board</b><span class="gold">${S.orders.filter(x=>!x.done).length} active</span></div><div class="ticketGrid">${S.orders.map((x,i)=>{let pp=personById(x.person),dd=drinkById(x.drink);return`<button class="ticket ${i===S.active?"active ":""}${x.patience<25&&!x.done?"urgent":""}" onclick="selectTicket(${i})"><div class="row"><span>${pp.emoji} <b>${pp.name}</b>${S.people[pp.id]?.regular?" • ⭐":""}</span><span id="pat-${i}">${x.done?(x.left?"✗":"✓"):Math.max(0,Math.round(x.patience))+"%"}</span></div><div class="tiny muted ticketDrink">${drinkSVG(dd,24)} ${dd.name}</div></button>`}).join("")}</div></div>
-<div class="panel"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b>${S.people[p.id]?.regular?` <span class="tag">REGULAR</span>`:""}<div class="small muted">${p.bio}</div></div></div><div class="row" style="margin-top:8px"><span class="small">Patience</span><span id="patNum" class="${o.patience<25?"bad":"gold"}">${Math.max(0,Math.round(o.patience))}%</span></div><div class="meter"><i id="patMeter" style="width:${Math.min(100,Math.max(0,o.patience))}%"></i></div><p style="font-size:16px">“${S.people[p.id]?.regular&&rel>50?"Good to see you again. ":""}I'll have a <b>${d.name}</b>.”</p><div class="wrap"><button class="secondary" onclick="dialogue('${p.id}')">💬 Talk</button><button class="secondary" onclick="nav('guide')">📚 Guide</button><button class="secondary" onclick="askClue('${p.id}')">👀 Read guest</button></div><h3>Make the ${d.name}</h3><div class="actions">${ING.map(x=>`<button class="${o.build.includes(x)?"selected":""}" onclick="pick('${x.replace(/'/g,"\\\\'")}')"><span>${iconSVG(x,32)}</span>${x}</button>`).join("")}</div><h3>Build</h3><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${iconSVG(x,18)} ${x}</span>`).join("")||"<span class='muted tiny'>Nothing yet</span>"}</div><div class="wrap" style="margin-top:10px">${o.prepared?`<button class="primary" onclick="serveOrder()">${drinkSVG(d,22)} Serve ${d.name}</button>`:`<button class="primary" onclick="openPreparation()">Make Cocktail</button>`}<button class="secondary" onclick="clearBuild()">Clear</button></div></div>`
+<div class="panel"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b>${S.people[p.id]?.regular?` <span class="tag">REGULAR</span>`:""}<div class="small muted">${p.bio}</div></div></div><div class="row" style="margin-top:8px"><span class="small">Patience</span><span id="patNum" class="${o.patience<25?"bad":"gold"}">${Math.max(0,Math.round(o.patience))}%</span></div><div class="meter"><i id="patMeter" style="width:${Math.min(100,Math.max(0,o.patience))}%"></i></div>${o.done?`<p style="font-size:16px">${o.left?"✗ <b>"+p.name+"</b> left without being served.":"✓ <b>"+d.name+"</b> served to <b>"+p.name+"</b>."}</p><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${iconSVG(x,18)} ${x}</span>`).join("")}</div><div class="wrap" style="margin-top:10px">${S.orders.some(x=>!x.done)?`<button class="primary" onclick="selectTicket(${S.orders.findIndex(x=>!x.done)})">Next guest</button>`:`<button class="primary" onclick="shiftSummary()">Shift summary</button>`}</div>`
+ :`<p style="font-size:16px">“${S.people[p.id]?.regular&&rel>50?"Good to see you again. ":""}I'll have a <b>${d.name}</b>.”</p><div class="wrap"><button class="secondary" onclick="dialogue('${p.id}')">💬 Talk</button><button class="secondary" onclick="nav('guide')">📚 Guide</button><button class="secondary" onclick="askClue('${p.id}')">👀 Read guest</button></div><h3>Make the ${d.name}</h3><div class="actions">${ING.map(x=>`<button class="${o.build.includes(x)?"selected":""}" onclick="pick('${x.replace(/'/g,"\\\\'")}')"><span>${iconSVG(x,32)}</span>${x}</button>`).join("")}</div><h3>Build</h3><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${iconSVG(x,18)} ${x}</span>`).join("")||"<span class='muted tiny'>Nothing yet</span>"}</div><div class="wrap" style="margin-top:10px">${o.prepared?`<button class="primary" onclick="serveOrder()">${drinkSVG(d,22)} Serve ${d.name}</button>`:`<button class="primary" onclick="openPreparation()">Make Cocktail</button>`}<button class="secondary" onclick="clearBuild()">Clear</button></div>`}</div>`
 }
 function pick(x){let o=S.orders[S.active];if(!o||o.done)return;o.build.push(x);let drain=Math.max(1,(S.up.ice?2:3)-Math.floor((S.skills.speed-1)/3));o.patience=Math.max(0,o.patience-drain);sound(330,.025);save();if(checkPatience(o))return;render()}
 function clearBuild(){let o=S.orders[S.active];if(!o||o.done)return;o.build=[];save();render()}
 function selectTicket(i){S.active=i;save();render()}
-function askClue(id){let p=personById(id),d=S.people[id]||{rel:0},o=S.orders[S.active];if(o&&o.person===id&&o.readGuest){toast("You have already read "+p.name+" this visit.");return}let clue=p.prefs[Math.floor(Math.random()*p.prefs.length)];if(S.skills.perception>=2){toast(p.name+" seems to prefer "+clue+" drinks.");d.rel=Math.min(100,(d.rel||0)+1);if(d.rel>=35)d.regular=true;S.people[id]=d;if(o&&o.person===id)o.readGuest=true;save()}else toast("You notice very little. Invest in Perception to read guests better.")}
+function askClue(id){let p=personById(id),d=S.people[id]||{rel:0},o=S.orders[S.active];if(!o||o.done||o.person!==id)return;if(o&&o.person===id&&o.readGuest){toast("You have already read "+p.name+" this visit.");return}let clue=p.prefs[Math.floor(Math.random()*p.prefs.length)];if(S.skills.perception>=2){toast(p.name+" seems to prefer "+clue+" drinks.");d.rel=Math.min(100,(d.rel||0)+1);if(d.rel>=35)d.regular=true;S.people[id]=d;if(o&&o.person===id)o.readGuest=true;save()}else toast("You notice very little. Invest in Perception to read guests better.")}
 function dialogue(id){
- let p=personById(id),x=document.createElement("div");x.className="modal";x.innerHTML=`<div class="panel"><h2>Talk to ${p.name}</h2><p class="muted">${p.bio}</p><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','night')">Ask about their night</button></div><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','taste')">Ask what they usually like</button></div><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','life')">Ask a personal question</button></div><button class="secondary" onclick="closeSettingsModal()">Close</button></div>`;document.body.appendChild(x)
+ let p=personById(id),o=S.orders[S.active];
+ if(!p||!o||o.done||o.person!==id)return;
+ openModal("dialogueModal",`<div class="panel"><h2>Talk to ${p.name}</h2><p class="muted">${p.bio}</p><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','night')">Ask about their night</button></div><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','taste')">Ask what they usually like</button></div><div class="card"><button class="secondary" style="width:100%" onclick="talk('${id}','life')">Ask a personal question</button></div><button class="secondary" onclick="this.closest('.modal').remove()">Close</button></div>`)
 }
 function talk(id,type){
  let p=personById(id),d=S.people[id]||{rel:0,visits:0,regular:false,favorites:{},known:[]},o=S.orders[S.active];
- document.querySelector(".modal")?.remove();
- if(o&&o.person===id&&o.talked){toast(p.name+" wants their drink now — one good conversation per visit.");render();return}
+ document.querySelector(".dialogueModal")?.remove();
+ if(!o||o.done||o.person!==id)return;
+ if(o.talked){toast(p.name+" wants their drink now — one good conversation per visit.");render();return}
  let amount=(type==="taste"?5:3)+(S.skills.charm>=5?1:0)+(S.skills.charm>=10?1:0);
  d.rel=Math.min(100,(d.rel||0)+amount);if(d.rel>=35&&!d.regular){d.regular=true;toast(p.name+" became a regular! ❤️")}
  if(!d.known)d.known=[];if(type==="taste"&&!d.known.includes(p.prefs[0]))d.known.push(p.prefs[0]);
@@ -491,6 +590,7 @@ function prepAddIngredient(name){
  if(checkPatience(o))return;
  renderPreparation();
 }
+function prepUndoIngredient(){let p=S.prep;if(!p||p.stage!=="ingredients"||!p.added.length)return;let removed=p.added.pop();sound(300,.04);save();renderPreparation();toast("Removed "+removed)}
 function prepStage(stage){if(!S.prep)return;S.prep.stage=stage;save();renderPreparation()}
 function prepChooseTool(id){
  let p=S.prep,o=S.orders[S.active];
@@ -585,13 +685,13 @@ function renderPreparation(){
      return '<button'+disabled+' onclick="prepAddIngredient(\''+x.replace(/'/g,"\\'")+'\')"><span>'+iconSVG(x,34)+'</span>'+x+((d.optional||[]).includes(x)?'<br><span class="tiny muted">optional</span>':"")+'</button>';
    }).join("");
    let chips=p.added.map(function(x,i){return '<span class="chip">'+(i+1)+'. '+iconSVG(x,18)+' '+x+'</span>';}).join("");
-   content='<h3>Add ingredients</h3><div class="prepIngredients">'+buttons+'</div><div class="prepBuild">'+(chips||"<span class='tiny muted'>Nothing added yet</span>")+'</div>';
+   content='<h3>Add ingredients</h3><div class="prepIngredients">'+buttons+'</div><div class="prepBuild">'+(chips||"<span class='tiny muted'>Nothing added yet</span>")+'</div><div class="wrap" style="margin-bottom:8px"><button class="secondary" '+(p.added.length?"":"disabled")+' onclick="prepUndoIngredient()">↩ Undo last ingredient</button></div>';
    const requiredCount=d.need.filter(x=>!(d.optional||[]).includes(x)).length;
    if(p.added.filter(x=>!(d.optional||[]).includes(x)).length>=requiredCount)content+='<button class="primary" onclick="prepStage(\'tool\')">Choose equipment</button>';
  }else if(stage==="tool"){
    let buttons=PREP_TOOLS.map(function(t){return '<button class="'+(p.tool===t.id?"selected":"")+'" onclick="prepChooseTool(\''+t.id+'\')">'+toolSVG(t.id,36)+t.name+(t.id===correct.tool?'<br><b>★ Recommended</b>':"")+'</button>';}).join("");
    content='<h3>Equipment</h3><div class="prepTools">'+buttons+'</div>';
-   content+=p.tool?'<button class="primary" onclick="prepStage(\'technique\')">Choose technique</button>':'<div class="tiny muted">You can choose any tool. The wrong choice will affect drink quality.</div>';
+   content+='<div class="wrap" style="margin-top:8px"><button class="secondary" onclick="prepStage(\'ingredients\')">← Ingredients</button>'+(p.tool?'<button class="primary" onclick="prepStage(\'technique\')">Choose technique</button>':'<span class="tiny muted">You can choose any tool. The wrong choice will affect drink quality.</span>')+'</div>';
  }else if(stage==="technique"){
    let buttons=PREP_TECHS.map(function(t){let rec=(t.id===d.tech||d.tech.includes(t.id));return '<button class="'+(p.technique===t.id?"selected":"")+'" onclick="prepChooseTechnique(\''+t.id+'\')">'+techSVG(t.id,36)+t.name+(rec?'<br><b>★ Recommended</b>':"")+'</button>';}).join("");
    content='<h3>Mixing technique</h3><div class="prepTools">'+buttons+'</div>';
@@ -604,7 +704,7 @@ function renderPreparation(){
  }
  let stageIcon=stage==="ingredients"?drinkSVG(d,124):stage==="tool"?toolIcon:(selectedTech?techSVG(selectedTech.id,118):toolSVG(correct.tool,118));
  let appHtml='<div class="panel prepStation"><div class="prepHeader"><div><h2 style="margin:0">'+drinkSVG(d,34)+' '+d.name+'</h2><div class="tiny muted">Recipe recommends: '+correct.name+' • '+d.tech+'</div></div><span class="tag">'+stage.toUpperCase()+'</span></div><div class="stationStage"><div class="barCounter"></div><div id="prepTool" class="tool">'+stageIcon+'</div><div class="bottleAnim">'+iconSVG("Whisky",56)+'</div><div class="iceAnim">'+iconSVG("Ice",38)+'</div><div class="bartenderAnim">'+avatarSVG(S.character,64)+'</div></div><div class="prepHint">'+stageText+'</div>'+content+'<div class="wrap" style="margin-top:10px"><button class="secondary" onclick="cancelPreparation()">Cancel</button></div></div>';
- document.getElementById("app").innerHTML='<header><div class="title">'+drinkSVG(DRINKS.find(x=>x.name==="Dry Martini"),26)+' The Night Shift</div><div class="sub">'+rank()+' • '+(S.own?S.ownName:currentBar().name)+'</div></header><main>'+appHtml+'</main>';
+ document.getElementById("app").innerHTML='<header><div class="title">'+drinkSVG(DRINKS.find(x=>x.name==="Dry Martini"),26)+' The Night Shift</div><div class="sub">'+rank()+' • '+(S.own?esc(S.ownName):currentBar().name)+'</div></header><main>'+appHtml+'</main>';
 }
 function serveOrder(){
  let o=S.orders[S.active];if(!o||o.done||!o.prepared)return;
@@ -638,23 +738,24 @@ function serveOrder(){
  let next=S.orders.findIndex(x=>!x.done);if(next>=0){S.active=next;render()}else{shiftSummary()}
 }
 function shiftSummary(){
- let x=document.createElement("div");x.className="modal";let perfect=S.orders.filter(o=>o.perfectDrink).length;
- x.innerHTML=`<div class="panel"><div class="bigResult"><div class="icon">🌙</div><h2>Shift complete</h2><div class="score">${perfect}/${S.orders.length}</div><div class="muted">perfect drinks</div></div><div class="grid2"><div class="card"><b>Guests</b><div>${S.orders.length}</div></div><div class="card"><b>Regulars</b><div>${Object.values(S.people).filter(p=>p.regular).length}</div></div></div><button class="primary" onclick="finishShift()">Close shift</button></div>`;document.body.appendChild(x)
+ let perfect=S.orders.filter(o=>o.perfectDrink).length;
+ openModal("summaryModal",`<div class="panel"><div class="bigResult"><div class="icon">🌙</div><h2>Shift complete</h2><div class="score">${perfect}/${S.orders.length}</div><div class="muted">perfect drinks</div></div><div class="grid2"><div class="card"><b>Guests</b><div>${S.orders.length}</div></div><div class="card"><b>Regulars</b><div>${Object.values(S.people).filter(p=>p.regular).length}</div></div></div><button class="primary" onclick="finishShift()">Close shift</button></div>`);
+
 }
 function finishShift(){
  S.orders=[];
  save();
- closeTopModal();
+ document.querySelector(".summaryModal")?.remove();
  S.tab="home";
  render();
  toast("Shift closed • progress saved");
 }
 function career(){
  let desc={speed:"Faster tickets and better patience.",mixology:"Higher quality rewards.",knowledge:"Unlocks recipes and reveals clues.",charm:"Better tips and relationship gains.",perception:"Better guest preference clues.",management:"Improves business systems."};
- return`<div class="panel"><h2>Character</h2><div style="text-align:center">${avatarSVG(S.character,130)}</div><div class="row"><b>${S.character.name}</b><span>${rank()}</span></div><button class="secondary" style="margin-top:8px" onclick="customize()">Customize bartender</button></div><div class="panel"><div class="row"><h2 style="margin:0">Skill points</h2><span class="gold">${S.points}</span></div>${Object.entries(S.skills).map(([k,v])=>`<div class="card"><div class="row"><b>${k[0].toUpperCase()+k.slice(1)}</b><span>Lv ${v}</span></div><div class="small muted">${desc[k]}</div><button class="secondary" style="margin-top:6px" ${S.points<1?"disabled":""} onclick="spend('${k}')">Spend 1 point</button></div>`).join("")}</div><div class="panel"><h2>Career ladder</h2>${[["Barback",1],["Junior Bartender",4],["Bartender",8],["Senior Bartender",16],["Guest Bartender",24],["Bar Owner",30]].map(x=>`<div class="card ${S.lvl<x[1]?"locked":""}"><b>${S.lvl>=x[1]?"✓":"🔒"} ${x[0]}</b><div class="tiny muted">Level ${x[1]}</div></div>`).join("")}</div>`
+ return`<div class="panel"><h2>Character</h2><div style="text-align:center">${avatarSVG(S.character,130)}</div><div class="row"><b>${esc(S.character.name)}</b><span>${rank()}</span></div><button class="secondary" style="margin-top:8px" onclick="customize()">Customize bartender</button></div><div class="panel"><div class="row"><h2 style="margin:0">Skill points</h2><span class="gold">${S.points}</span></div>${Object.entries(S.skills).map(([k,v])=>`<div class="card"><div class="row"><b>${k[0].toUpperCase()+k.slice(1)}</b><span>Lv ${v}</span></div><div class="small muted">${desc[k]}</div><button class="secondary" style="margin-top:6px" ${S.points<1?"disabled":""} onclick="spend('${k}')">Spend 1 point</button></div>`).join("")}</div><div class="panel"><h2>Career ladder</h2>${[["Barback",1],["Junior Bartender",4],["Bartender",8],["Senior Bartender",16],["Guest Bartender",24],["Bar Owner",30]].map(x=>`<div class="card ${S.lvl<x[1]?"locked":""}"><b>${S.lvl>=x[1]?"✓":"🔒"} ${x[0]}</b><div class="tiny muted">Level ${x[1]}</div></div>`).join("")}</div>`
 }
 function spend(k){if(S.points>0){S.points--;S.skills[k]++;unlock();save();render()}}
-function closeTopModal(){document.querySelector(".modal")?.remove()}
+function closeTopModal(){let m=document.querySelectorAll(".modal");if(m.length)m[m.length-1].remove()}
 function custSet(key,value){
  if(!custDraft)return;
  custDraft[key]=value;
@@ -672,7 +773,7 @@ function custOptions(key,options,swatch){
 function customizeBody(){
  const d=custDraft;
  return `<div style="text-align:center;background:#1d1428;border:1px solid #3b2d44;border-radius:14px;padding:8px">${avatarSVG(d,150)}<div class="tiny muted">${d.gender==="f"?"Female":"Male"} bartender</div></div>
- <h3>Name</h3><input id="nm" value="${d.name}" oninput="custDraft.name=this.value" style="width:100%;padding:10px;border-radius:9px;border:1px solid #4b3b55;background:#241a2d;color:white">
+ <h3>Name</h3><input id="nm" aria-label="Bartender name" value="${esc(d.name)}" oninput="custDraft.name=this.value" style="width:100%;padding:10px;border-radius:9px;border:1px solid #4b3b55;background:#241a2d;color:white">
  <h3>Bartender</h3>${custOptions("gender",[["m","♂ Male"],["f","♀ Female"]])}
  <h3>Skin tone</h3>${custOptions("skinTone",SKIN_TONES.map(x=>[x,x]),true)}
  <h3>Hairstyle</h3>${custOptions("hairStyle",HAIR_STYLES)}
@@ -689,30 +790,31 @@ function saveCustomization(){
   S.character.skin=S.character.gender==="f"?"👩🏽":"🧑🏽";
   custDraft=null;
  }
+ S.profileCreated=true;
  save();
- closeTopModal();
+ document.querySelector(".customizeModal")?.remove();
  toast("Bartender saved");
  render();
 }
 function customize(isNew){
  custDraft=normalizeCharacter(S.character);
- let x=document.createElement("div");x.className="modal";
- x.innerHTML=`<div class="panel"><h2>${isNew?"Create your bartender":"Customize bartender"}</h2><div id="custBody">${customizeBody()}</div><div class="wrap" style="margin-top:12px"><button class="primary" onclick="saveCustomization()">${isNew?"Start working":"Save"}</button><button class="secondary" onclick="custDraft=null;closeTopModal()">${isNew?"Use default look":"Cancel"}</button></div></div>`;
- document.body.appendChild(x);
+ openModal("customizeModal",`<div class="panel"><h2>${isNew?"Create your bartender":"Customize bartender"}</h2><div id="custBody">${customizeBody()}</div><div class="wrap" style="margin-top:12px"><button class="primary" onclick="saveCustomization()">${isNew?"Start working":"Save"}</button><button class="secondary" onclick="custDraft=null;document.querySelector('.customizeModal')?.remove()">${isNew?"Use default look":"Cancel"}</button></div></div>`);
 }
 function people(){
- return`<div class="panel"><h2>People & Regulars</h2><p class="small muted">Every guest remembers drinks, conversations and your service. Learn their preferences and they'll become part of your story.</p>${PEOPLE.map(p=>{let d=S.people[p.id]||{rel:0,visits:0,regular:false,favorites:{},known:[]};let fav=Object.entries(d.favorites||{}).sort((a,b)=>b[1]-a[1])[0];return`<div class="card"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b> ${d.regular?'<span class="tag">REGULAR</span>':''}<div class="small muted">${p.bio}</div></div></div><div class="row small" style="margin-top:7px"><span>Relationship</span><span>${d.rel||0}/100</span></div><div class="meter"><i style="width:${d.rel||0}%"></i></div><div class="tiny muted" style="margin-top:6px">Visits: ${d.visits||0}${fav?" • Favorite: "+fav[0]:""}${d.known?.length?" • Learned: "+d.known.join(", "):""}</div><div class="tiny gold" style="margin-top:5px">Likes: ${p.likes.join(" • ")}</div></div>`}).join("")}</div>`
+ return`<div class="panel"><h2>People & Regulars</h2><p class="small muted">Every guest remembers drinks, conversations and your service. Learn their preferences and they'll become part of your story.</p>${PEOPLE.map(p=>{let d=S.people[p.id]||{rel:0,visits:0,regular:false,favorites:{},known:[]};let fav=Object.entries(d.favorites||{}).sort((a,b)=>b[1]-a[1])[0];return`<div class="card"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b> ${d.regular?'<span class="tag">REGULAR</span>':''}<div class="small muted">${p.bio}</div></div></div><div class="row small" style="margin-top:7px"><span>Relationship</span><span>${d.rel||0}/100</span></div><div class="meter"><i style="width:${d.rel||0}%"></i></div><div class="tiny muted" style="margin-top:6px">Visits: ${d.visits||0}${fav?" • Favorite: "+esc(fav[0]):""}${d.known?.length?" • Learned: "+esc(d.known.join(", ")):""}</div><div class="tiny gold" style="margin-top:5px">Likes: ${p.likes.join(" • ")}</div></div>`}).join("")}</div>`
 }
 function guide(){
  return`<div class="panel"><h2>📚 Bartender's Guide</h2><p class="small muted">Recipes, techniques, ingredients, customer advice and career information.</p><p class="tiny gold">Recipe specs follow the IBA where an official spec exists; modern classics credit their creators.</p><div class="tabs">${[["recipes",drinkSVG(DRINKS.find(d=>d.name==="Margarita"),20)+" Recipes"],["tech",techSVG("Shake",20)+" Tech"],["basics","📖 Basics"],["known","🧠 Known"]].map(x=>`<button class="${S.guide===x[0]?"on":""}" onclick="S.guide='${x[0]}';render()">${x[1]}</button>`).join("")}</div>${S.guide==="recipes"?recipes():S.guide==="tech"?techGuide():S.guide==="known"?knownGuide():basicGuide()}</div>`
 }
 function recipes(){
- return`<input class="search" placeholder="Search cocktail, ingredient or technique..." value="${S.guideSearch||""}" oninput="S.guideSearch=this.value;filterRecipes(this.value)"><div id="recipeList">${DRINKS.map(d=>{let known=S.recipes.includes(d.id);return`<div class="card recipeCard" data-search="${(d.name+" "+d.need.join(" ")+" "+d.tech+" "+d.cat).toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><div class="tiny muted">${d.tech} • ${d.glass} • ${d.ice} • ${d.garnish}</div><div class="chips" style="margin-top:6px">${d.need.map(x=>`<span class="chip">${iconSVG(x,20)} ${x}${(d.optional||[]).includes(x)?" (optional)":""}</span>`).join("")}</div><p class="small">${d.notes}</p>${known?'<span class="good tiny">✓ Known recipe</span>':`<span class="bad tiny">🔒 Unlock at level ${d.unlock} + Knowledge</span>`}</div>`}).join("")}</div>`
+ return`<input class="search" aria-label="Search recipes" placeholder="Search cocktail, ingredient or technique..." value="${esc(S.guideSearch||"")}" oninput="S.guideSearch=this.value;filterRecipes(this.value)"><div id="recipeList">${DRINKS.map(d=>{let known=S.recipes.includes(d.id);
+  if(!known)return`<div class="card recipeCard locked" data-search="${(d.name+" "+d.cat+" locked").toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><p class="small muted">Ingredients and spec are revealed when you learn this recipe.</p><span class="bad tiny">🔒 Unlock at level ${d.unlock} + Knowledge 2</span></div>`;
+  return`<div class="card recipeCard" data-search="${(d.name+" "+d.need.join(" ")+" "+d.tech+" "+d.cat).toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><div class="tiny muted">${d.tech} • ${d.glass} • ${d.ice} • ${d.garnish}</div><div class="chips" style="margin-top:6px">${d.need.map(x=>`<span class="chip">${iconSVG(x,20)} ${x}${(d.optional||[]).includes(x)?" (optional)":""}</span>`).join("")}</div><p class="small">${d.notes}</p><span class="good tiny">✓ Known recipe</span></div>`}).join("")}</div>`
 }
 function filterRecipes(q){q=q.toLowerCase();document.querySelectorAll(".recipeCard").forEach(el=>el.style.display=el.dataset.search.includes(q)?"block":"none")}
 function techGuide(){return Object.entries(TECHS).map(([k,v])=>`<div class="card"><b class="recipeTitle">${techSVG(k.split(" + ")[0],30)} ${k}</b><p class="small muted">${v}</p></div>`).join("")}
 function basicGuide(){return`<div class="card"><b>Become a regular's favorite</b><ol class="small"><li>Make their requested drink correctly.</li><li>Talk and learn preferences.</li><li>Remember their usual.</li><li>Use your Perception skill to read clues.</li><li>Surprise them with something that fits their taste.</li></ol></div><div class="card"><b>Recipe discovery</b><p class="small muted">Knowledge and career progress reveal additional cocktails. Guest shifts will eventually introduce exclusive recipes.</p></div><div class="card"><b>Guest shifts</b><p class="small muted">High reputation unlocks story opportunities at other venues. Your performance can unlock new contacts and recipes.</p></div><div class="card"><b>Your own bar</b><p class="small muted">At level 30, with €5,000 and 100 reputation, you can buy a bar, name it, invest in quality and hire staff. It is the career goal, not the end of the game — service continues at your own bar, with your prices, your regulars and your team.</p></div>`}
-function knownGuide(){return`<div class="card"><b>What you've learned</b><p class="small muted">${Object.values(S.people).filter(x=>x.known?.length).length} guests have revealed preferences.</p></div>${PEOPLE.filter(p=>S.people[p.id]?.known?.length).map(p=>`<div class="card"><b>${p.name}</b><div class="tiny gold">${S.people[p.id].known.join(" • ")}</div><div class="tiny muted">${p.secret}</div></div>`).join("")||"<p class='muted small'>Talk to guests to start learning their preferences.</p>"}`}
+function knownGuide(){return`<div class="card"><b>What you've learned</b><p class="small muted">${Object.values(S.people).filter(x=>x.known?.length).length} guests have revealed preferences.</p></div>${PEOPLE.filter(p=>S.people[p.id]?.known?.length).map(p=>`<div class="card"><b>${p.name}</b><div class="tiny gold">${esc(S.people[p.id].known.join(" • "))}</div><div class="tiny muted">${p.secret}</div></div>`).join("")||"<p class='muted small'>Talk to guests to start learning their preferences.</p>"}`}
 function venues(){
  return`<div class="panel"><h2>Venues</h2>${BARS.map(b=>`<div class="card ${S.lvl<b.lvl?"locked":""}"><div class="row"><b>${S.bar===b.id?"📍 ":""}${b.name}</b><span>${S.lvl>=b.lvl?"Unlocked":"Lv "+b.lvl}</span></div><div class="tiny muted">${b.type} — ${b.desc}</div><div class="tiny gold">Reward ×${b.mult}</div>${S.lvl>=b.lvl&&S.bar!==b.id?`<button class="secondary" style="margin-top:6px" onclick="travel(${b.id})">Travel</button>`:""}</div>`).join("")}</div><div class="panel"><h2>Equipment</h2>${[["ice",iconSVG("Ice",24)+" Ice machine",90,"Slower patience loss"],["tools",toolSVG("jigger",24)+" Precision tools",140,"Better quality"],["glass",iconSVG("Coupe",24)+" Premium glassware",220,"10% better tips"]].map(x=>`<div class="card"><div class="row"><b>${x[1]}</b><span>${S.up[x[0]]?"OWNED":"€"+x[2]}</span></div><div class="tiny muted">${x[3]}</div>${!S.up[x[0]]?`<button class="secondary" style="margin-top:6px" ${S.money<x[2]?"disabled":""} onclick="buy('${x[0]}',${x[2]})">Buy</button>`:""}</div>`).join("")}</div>`
 }
@@ -720,9 +822,9 @@ function travel(id){S.bar=id;save();toast("Now working at "+currentBar().name+(S
 function buy(k,c){if(S.money>=c&&!S.up[k]){S.money-=c;S.up[k]=true;save();toast("Upgrade installed");render()}}
 function mybar(){
  if(!S.own)return`<div class="panel"><h2>🏗️ Your own bar</h2><p class="muted">The big goal of your career — and the start of your life as an owner. Opening your bar is a milestone, not the end: shifts, regulars, new recipes and upgrades all continue after opening night.</p><div class="card"><b>Requirements</b><div class="tiny muted">Level 30 • €5,000 • Reputation 100</div></div><button class="primary" ${S.lvl<30||S.money<5000||S.rep<100?"disabled":""} onclick="buyOwn()">Open your bar — €5,000</button></div>`;
- return`<div class="panel"><h2>🏗️ ${S.ownName}</h2><p class="muted">Your own establishment — and the game goes on. Keep working shifts here, grow your regulars, invest and hire. There is no final screen: the bar is yours to run.</p><div class="wrap" style="margin-bottom:8px"><button class="primary" onclick="startShift()">Start a shift at ${S.ownName}</button></div><div class="grid3"><div class="card"><b>Price</b><div>×${S.business.price.toFixed(1)}</div></div><div class="card"><b>Quality</b><div>${S.business.quality}</div></div><div class="card"><b>Comfort</b><div>${S.business.comfort}</div></div></div><h3>Invest</h3>${[["price","Raise prices",800,"Higher revenue; guests expect more."],["quality","Upgrade quality",1200,"Better tips and reputation."],["comfort","Improve comfort",1000,"Regulars are more likely to visit."]].map(x=>`<div class="card"><div class="row"><b>${x[1]}</b><span>€${x[2]}</span></div><div class="tiny muted">${x[3]}</div><button class="secondary" style="margin-top:6px" ${S.money<x[2]?"disabled":""} onclick="ownUpgrade('${x[0]}',${x[2]})">Invest</button></div>`).join("")}<h3>Staff</h3>${S.staff.map(s=>`<div class="card"><div class="row"><b>${s.name}</b><span>Lv ${s.lv}</span></div><div class="tiny muted">${s.role}</div></div>`).join("")||"<p class='muted tiny'>No staff yet.</p>"}<div class="wrap"><button class="secondary" onclick="hire()">Hire bartender — €600</button><button class="secondary" onclick="renameBar()">Rename bar</button></div></div>`
+ return`<div class="panel"><h2>🏗️ ${esc(S.ownName)}</h2><p class="muted">Your own establishment — and the game goes on. Keep working shifts here, grow your regulars, invest and hire. There is no final screen: the bar is yours to run.</p><div class="wrap" style="margin-bottom:8px"><button class="primary" onclick="startShift()">Start a shift at ${esc(S.ownName)}</button></div><div class="grid3"><div class="card"><b>Price</b><div>×${S.business.price.toFixed(1)}</div></div><div class="card"><b>Quality</b><div>${S.business.quality}</div></div><div class="card"><b>Comfort</b><div>${S.business.comfort}</div></div></div><h3>Invest</h3>${[["price","Raise prices",800,"Higher revenue; guests expect more."],["quality","Upgrade quality",1200,"Better tips and reputation."],["comfort","Improve comfort",1000,"Regulars are more likely to visit."]].map(x=>`<div class="card"><div class="row"><b>${x[1]}</b><span>€${x[2]}</span></div><div class="tiny muted">${x[3]}</div><button class="secondary" style="margin-top:6px" ${S.money<x[2]?"disabled":""} onclick="ownUpgrade('${x[0]}',${x[2]})">Invest</button></div>`).join("")}<h3>Staff</h3>${S.staff.map(s=>`<div class="card"><div class="row"><b>${esc(s.name)}</b><span>Lv ${s.lv}</span></div><div class="tiny muted">${esc(s.role)}</div></div>`).join("")||"<p class='muted tiny'>No staff yet.</p>"}<div class="wrap"><button class="secondary" onclick="hire()">Hire bartender — €600</button><button class="secondary" onclick="renameBar()">Rename bar</button></div></div>`
 }
-function buyOwn(){if(S.lvl>=30&&S.money>=5000&&S.rep>=100){S.money-=5000;S.own=true;save();render();let x=document.createElement("div");x.className="modal";x.innerHTML='<div class="panel" style="text-align:center"><div>'+drinkSVG(DRINKS.find(d=>d.name==="French 75"),84)+'</div><h2>You opened your own bar!</h2><p class="muted">The big career goal is yours — '+S.ownName+'. This is a milestone, not the end: shifts, regulars, recipes and upgrades continue, now at your own bar, at your prices.</p><div class="wrap" style="justify-content:center"><button class="primary" onclick="closeTopModal();startShift()">Work the first shift</button><button class="secondary" onclick="closeTopModal();nav(\'own\')">See my bar</button></div></div>';document.body.appendChild(x)}}
+function buyOwn(){if(S.lvl>=30&&S.money>=5000&&S.rep>=100){S.money-=5000;S.own=true;save();render();openModal("ownModal",'<div class="panel" style="text-align:center"><div>'+drinkSVG(DRINKS.find(d=>d.name==="French 75"),84)+'</div><h2>You opened your own bar!</h2><p class="muted">The big career goal is yours — '+esc(S.ownName)+'. This is a milestone, not the end: shifts, regulars, recipes and upgrades continue, now at your own bar, at your prices.</p><div class="wrap" style="justify-content:center"><button class="primary" onclick="this.closest(\'.modal\').remove();startShift()">Work the first shift</button><button class="secondary" onclick="this.closest(\'.modal\').remove();nav(\'own\')">See my bar</button></div></div>');}}
 function ownUpgrade(k,c){if(k==="price"&&S.business.price>=1.8){toast("Prices are already at the maximum (×1.8).");return}if((k==="quality"||k==="comfort")&&S.business[k]>=10){toast("Already at maximum level.");return}if(S.money<c)return;S.money-=c;if(k==="price")S.business.price=Math.min(1.8,Math.round((S.business.price+.2)*10)/10);if(k==="quality")S.business.quality++;if(k==="comfort")S.business.comfort++;save();toast("Business upgraded");render()}
 function hire(){if(S.money>=600){S.money-=600;let names=["Lena","Tom","Jordan","Bea","Sam","Noah"];S.staff.push({name:names[S.staff.length%names.length],role:"Bartender",lv:1});save();toast("New bartender hired");render()}}
 function renameBar(){let n=prompt("Name your bar",S.ownName);if(n){S.ownName=n.trim().slice(0,30)||S.ownName;save();render()}}
@@ -740,45 +842,41 @@ function toggleFastMode(btn){
  btn.setAttribute("aria-pressed",String(S.settings.fastMode));
  toast(S.settings.fastMode?"Fast mode ON":"Fast mode OFF");
 }
-function closeSettingsModal(){
-  const modals=document.querySelectorAll(".modal");
-  if(modals.length){
-    modals[modals.length-1].remove();
-  }
-}
+function closeSettingsModal(){closeTopModal()}
 function settings(){
- let x=document.createElement("div");x.className="modal";x.innerHTML=`<div class="panel"><h2>⚙️ Settings & Test Tools</h2><div class="card"><div class="row"><b>Sound</b><button id="soundToggle" class="secondary" onclick="toggleSound(this)">${S.settings.sound?"ON":"OFF"}</button></div></div><div class="card"><div class="row"><b>Fast mode</b><button id="fastToggle" class="secondary" onclick="toggleFastMode(this)">${S.settings.fastMode?"ON":"OFF"}</button></div><div class="tiny muted">One ticket per shift instead of the full rush.</div></div><div class="card"><b>Build</b><div class="tiny muted">${GAME_VERSION}</div><div class="tiny good">Final QA build • diagnostics expanded</div></div><button class="secondary" onclick="runDiagnostics()">Run diagnostics</button><button class="secondary" onclick="resetSave()">Reset all progress</button><button class="secondary" onclick="closeSettingsModal()">Close</button></div>`;document.body.appendChild(x)
+ openModal("settingsModal",`<div class="panel"><h2>⚙️ Settings & Test Tools</h2><div class="card"><div class="row"><b>Sound</b><button id="soundToggle" class="secondary" aria-pressed="${S.settings.sound}" onclick="toggleSound(this)">${S.settings.sound?"ON":"OFF"}</button></div></div><div class="card"><div class="row"><b>Fast mode</b><button id="fastToggle" class="secondary" aria-pressed="${S.settings.fastMode}" onclick="toggleFastMode(this)">${S.settings.fastMode?"ON":"OFF"}</button></div><div class="tiny muted">One ticket per shift instead of the full rush.</div></div><div class="card"><b>Build</b><div class="tiny muted">${GAME_VERSION}</div><div class="tiny good">Diagnostics run real behaviour checks and restore your save afterwards.</div><div id="diagResults"></div></div><button class="secondary" onclick="runDiagnostics()">Run diagnostics</button><button class="secondary" onclick="resetSave()">Reset all progress</button><button class="secondary" onclick="this.closest('.modal').remove()">Close</button></div>`)
 }
 function runDiagnostics(){
- const required=["render","nav","startShift","makeOrder","pick","serveOrder","shiftSummary","finishShift","customize","saveCustomization","settings","toggleSound","toggleFastMode","closeSettingsModal","closeTopModal","claimEvent","gain","spend","travel","buy","buyOwn","ownUpgrade","hire","renameBar","guide","filterRecipes","dialogue","talk","askClue","resetSave"];
- const fnOK=required.every(n=>typeof window[n]==="function");
- const recipeOK=DRINKS.length===19&&DRINKS.every(d=>d.name&&Array.isArray(d.need)&&d.need.length>=4&&d.tech&&d.glass&&d.ice&&d.garnish&&d.unlock>=1);
- const mojitoOK=(()=>{const d=DRINKS.find(x=>x.name==="Mojito");return !!d&&d.need.includes("Mint")&&d.need.includes("Rum")&&d.need.includes("Lime")&&d.tech.includes("Muddle")})();
- const venueOK=BARS.length===6&&BARS.every(b=>b.name&&b.lvl);
- const peopleOK=PEOPLE.length>=7&&PEOPLE.every(p=>p.id&&p.name&&Array.isArray(p.likes));
- const guideOK=Object.keys(TECHS).length>=6;
- const settingsOK=typeof S.settings.sound==="boolean"&&typeof S.settings.fastMode==="boolean";
- const fastModeOK=typeof fastModeSelfTest==="function"&&fastModeSelfTest();
- const saveOK=!!window.localStorage;
- const eventOK=typeof claimEvent==="function"&&srcHas("claimedEvents")&&srcHas("gain(e[3],e[4],e[5])");
- const checks=[
-  ["Core functions",fnOK],
-  ["Cocktail database",recipeOK],
-  ["Mojito includes mint",mojitoOK],
-  ["Venue data",venueOK],
-  ["Customer data",peopleOK],
-  ["Guide techniques",guideOK],
-  ["Settings state",settingsOK],
-  ["Fast Mode logic",fastModeOK],
-  ["Local save",saveOK],
-  ["Event reward protection",eventOK]
- ];
+ const checks=[];
+ const t=(name,fn)=>{try{checks.push([name,!!fn()])}catch(e){checks.push([name,false])}};
+ const origS=S,origRaw=localStorage.getItem("tns_final_test");
+ suppressToasts=true;
+ try{
+  t("Core functions",()=>["render","nav","startShift","makeOrder","pick","serveOrder","prepUndoIngredient","customize","saveCustomization","settings","claimEvent","gain","spend","travel","buy","buyOwn","ownUpgrade","hire","renameBar","guide","filterRecipes","dialogue","talk","askClue","resetSave","esc","openModal"].every(n=>typeof window[n]==="function"));
+  t("Recipe data integrity",()=>DRINKS.length===19&&DRINKS.every(d=>d.name&&d.need.length>=4&&d.need.every(x=>ING.includes(x))&&(d.optional||[]).every(x=>d.need.includes(x))&&d.unlock>=1&&d.tech&&d.glass));
+  t("Technique timing zones",()=>{const old=S.up.tools;try{S.up.tools=false;const a=techScore(80)===100&&techScore(35)===50&&techScore(100)===40;S.up.tools=true;return a&&techScore(66)===100}finally{S.up.tools=old}});
+  t("User text is escaped",()=>esc('<img src=x onerror="a">')==="&lt;img src=x onerror=&quot;a&quot;&gt;");
+  t("Corrupted save is repaired",()=>{S={orders:"bad",skills:"bad",bar:99,active:-2,people:{nina:"x"},business:{},settings:null,seen:"x",recipes:["x"],event:["bad"],staff:"x",character:"x"};migrate();return Array.isArray(S.orders)&&S.skills.speed===1&&!!BARS[S.bar]&&S.active===0&&typeof S.people.nina==="object"&&S.business.price===1&&Array.isArray(S.seen)&&S.event===null&&Array.isArray(S.staff)&&S.character.name==="Alex"});
+  S=origS;
+  t("Small save is recognised",()=>{let d=fresh();localStorage.setItem("tns_final_test",JSON.stringify(d));const a=!hasSavedGame();d.character.name="Rafa";localStorage.setItem("tns_final_test",JSON.stringify(d));return a&&hasSavedGame()});
+  t("Tickets do not repeat guests",()=>{const old=S.orders;try{S.orders=[];for(let i=0;i<4;i++)S.orders.push(makeOrder(i));return new Set(S.orders.map(o=>o.person)).size===4}finally{S.orders=old}});
+  t("Event queue keeps every event",()=>{S=Object.assign(fresh(),{lvl:15,seen:[],claimedEvents:[],event:null,eventQueue:[]});unlock();const names=[S.event,...S.eventQueue].filter(Boolean).map(e=>e[1]);return names.length===5&&new Set(names).size===5});
+  S=origS;
+  t("Locked recipes hide their spec",()=>{const old=S.recipes;try{S.recipes=[1,2];const html=recipes();const locked=DRINKS.find(d=>d.id===19);return html.includes(locked.name)&&!html.includes(locked.notes)&&!html.includes("Orgeat")}finally{S.recipes=old}});
+  t("Audio context is reused",()=>{const old=S.settings.sound;try{S.settings.sound=true;sound(440,.01);const first=audioCtx;sound(440,.01);return !!first&&audioCtx===first}finally{S.settings.sound=old}});
+  t("Modals do not stack duplicates",()=>{openModal("diagModal",'<div class="panel">x</div>');openModal("diagModal",'<div class="panel">y</div>');const n=document.querySelectorAll(".diagModal").length;document.querySelectorAll(".diagModal").forEach(m=>m.remove());return n===1});
+  t("Save round-trips",()=>{save();const d=JSON.parse(localStorage.getItem("tns_final_test"));return d&&d.lvl===S.lvl&&d.version===GAME_VERSION});
+ }finally{
+  S=origS;suppressToasts=false;
+  if(origRaw===null)localStorage.removeItem("tns_final_test");else localStorage.setItem("tns_final_test",origRaw);
+ }
  const ok=checks.filter(x=>x[1]).length;
+ const box=document.getElementById("diagResults");
+ if(box)box.innerHTML='<div class="tiny" style="margin-top:6px">'+checks.map(x=>(x[1]?"✓ ":"✗ ")+esc(x[0])).join("<br>")+"</div>";
  toast("QA diagnostics: "+ok+"/"+checks.length+" passed");
  const bad=checks.filter(x=>!x[1]);
  if(bad.length)console.error("The Night Shift QA failures:",bad);
 }
-function srcHas(term){return document.documentElement.innerHTML.includes(term)}
 function resetSave(){if(confirm("Delete all The Night Shift progress on this device?")){localStorage.removeItem("tns_final_test");location.reload()}}
 function patienceRate(){
  let rate=.35;
@@ -830,19 +928,26 @@ function claimEvent(){
 }
 function eventModal(){
  if(!S.event||document.querySelector(".eventModal"))return;
- let e=S.event,x=document.createElement("div");x.className="modal eventModal";
- x.innerHTML=`<div class="panel"><div class="tiny gold">STORY EVENT</div><h2>${e[1]}</h2><p>${e[2]}</p><div class="card">Reward: +${e[3]} XP • €${e[4]} • +${e[5]} reputation</div><button class="primary" onclick="claimEvent()">Continue</button></div>`;
- document.body.appendChild(x)
+ let e=S.event;
+ openModal("eventModal",`<div class="panel"><div class="tiny gold">STORY EVENT</div><h2>${e[1]}</h2><p>${e[2]}</p><div class="card">Reward: +${e[3]} XP • €${e[4]} • +${e[5]} reputation</div><button class="primary" onclick="claimEvent()">Continue</button></div>`)
 }
+document.addEventListener("keydown",function(ev){
+ if(ev.key!=="Escape")return;
+ let m=document.querySelectorAll(".modal");if(!m.length)return;
+ let top=m[m.length-1];
+ if(top.classList.contains("eventModal"))return;
+ if(top.classList.contains("customizeModal"))custDraft=null;
+ top.remove();
+});
 window.addEventListener("error",function(ev){
  const app=document.getElementById("app");
  if(app && !app.innerHTML.trim()){
-  app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">A JavaScript error stopped the game from loading.</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+String(ev.message||"Unknown error")+'</div><p style="color:#aaa;font-size:12px">Take a screenshot of this message and send it to the developer.</p></div>';
+  app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">A JavaScript error stopped the game from loading.</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+esc(ev.message||"Unknown error")+'</div><p style="color:#aaa;font-size:12px">Take a screenshot of this message and send it to the developer.</p></div>';
  }
 });
 try{unlock();titleScreen()}catch(err){
  const app=document.getElementById("app");
- if(app)app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">Startup error:</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+String(err&&err.message||err)+'</div></div>';
+ if(app)app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">Startup error:</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+esc(err&&err.message||err)+'</div></div>';
  console.error(err);
 }
 </script></body></html>
