@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Night Shift — 3D Prototype</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift: choose your shift — bartender (counter + tables, autonomous waiter, Negroni, Margarita, Mojito, Aperol Spritz) or barback (keep the NPC bartender stocked: ice, glasses, bottles, dirty glasses).">
+<meta name="description" content="Experimental 3D prototype of The Night Shift with a persistent career: start as barback (keep the NPC bartender stocked), earn promotion to bartender (counter + tables, autonomous waiter), save salary and tips towards opening your own bar. Negroni, Margarita, Mojito and Aperol Spritz. The 2D game stays untouched.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -122,6 +122,48 @@
   .roleBtn .rd{font-size:13.5px;color:#e6d7f2;line-height:1.4;display:block;margin-top:3px}
   #roleBarbackBtn{border-color:#1f7a6d;background:#173a35}
   #roleAgainBtn{background:#3a2145;color:#f5ead9;border:1px solid #6b4a7a!important}
+  #rolePanel .card{max-height:94dvh;overflow-y:auto;text-align:left}
+  #rolePanel .card h1{text-align:center}
+  .careerRole{text-align:center;font-size:21px;font-weight:900;margin:2px 0 8px}
+  .careerRole .sub{display:block;font-size:13px;font-weight:700;color:#cdb9d9;margin-top:2px}
+  .moneyBar{height:16px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid #6b4a7a;overflow:hidden;margin:5px 0 3px}
+  .moneyBar i{display:block;height:100%;background:linear-gradient(90deg,#1f7a6d,#7fd08a);border-radius:99px;transition:width .5s}
+  .moneyLbl{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#e6d7f2}
+  .statGrid{display:flex;gap:7px;margin-top:10px}
+  .statBox{flex:1;background:rgba(255,255,255,.06);border:1px solid #54406b;border-radius:12px;padding:8px 6px;text-align:center}
+  .statBox .v{font-size:17px;font-weight:900;display:block}
+  .statBox .l{font-size:11px;color:#cdb9d9;font-weight:700;display:block;margin-top:1px;line-height:1.25}
+  .careerH{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#e8b4d8;font-weight:800;margin:13px 0 5px}
+  .recipeChips{display:flex;flex-wrap:wrap;gap:5px}
+  .recipeChip{font-size:12.5px;font-weight:800;border-radius:99px;padding:5px 10px;border:1px solid #7fd08a;background:rgba(39,77,46,.55);color:#c9f2cf}
+  .recipeChip.locked{border-color:#54406b;background:rgba(255,255,255,.05);color:#a793bd}
+  .recipeChip .hint{font-weight:700;font-size:11px;opacity:.85}
+  .objectiveBox{background:rgba(255,179,71,.13);border:1px solid #ffb347;border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:800;line-height:1.4;margin-top:12px}
+  .noticeBox{background:rgba(224,85,85,.15);border:1px solid #e05555;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.4;margin-top:10px}
+  .primaryBtn{display:block;width:100%;margin-top:13px;padding:16px;border-radius:16px;border:0;cursor:pointer;
+    background:#ffb347;color:#2b1408;font-size:18px;font-weight:900;font-family:inherit}
+  .primaryBtn:active{transform:scale(.985)}
+  .optRow{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;align-items:center}
+  .optRow .chip{padding:7px 10px;font-size:12.5px}
+  #roleBtn{font-size:12.5px;padding:7px 9px;white-space:nowrap}
+  .optRow .spacer{flex:1}
+  #resetCareerBtn{color:#ffc9c9;border-color:#8e3b3b}
+  .careerBack{display:block;text-align:center;margin-top:12px;color:#cdb9d9;font-weight:700;font-size:14px}
+  #promoPanel,#resetPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
+  #promoPanel .card,#resetPanel .card{background:#241433;border:1px solid #ffb347;border-radius:20px;padding:24px 22px;
+    width:min(92vw,450px);max-height:94dvh;overflow-y:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #resetPanel .card{border-color:#8e3b3b}
+  #promoPanel h1,#resetPanel h1{margin:0 0 8px;font-size:26px}
+  #promoPanel p,#resetPanel p{margin:6px 0;font-size:15.5px;color:#e6d7f2;line-height:1.55}
+  #promoPanel .big{font-size:52px;margin:4px 0}
+  .dangerBtn{display:block;width:100%;margin-top:13px;padding:15px;border-radius:14px;border:0;cursor:pointer;
+    background:#c0392b;color:#fff;font-size:16px;font-weight:900;font-family:inherit}
+  .ghostBtn{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;cursor:pointer;
+    background:#3a2145;color:#f5ead9;border:1px solid #6b4a7a;font-size:16px;font-weight:900;font-family:inherit}
+  .earnBox{background:rgba(255,255,255,.06);border:1px solid #54406b;border-radius:12px;padding:10px 12px;margin-top:10px;text-align:left;font-size:15px;line-height:1.6}
+  .earnBox .row{display:flex;justify-content:space-between;gap:10px}
+  .earnBox .total{border-top:1px solid #54406b;margin-top:5px;padding-top:5px;font-weight:900;color:#ffb347}
+  .promoBanner{background:rgba(255,179,71,.16);border:1px solid #ffb347;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:900;font-size:16px;line-height:1.45}
   @media (max-height:500px){
     #objective{padding:5px 9px 6px;top:calc(48px + env(safe-area-inset-top));width:min(62vw,560px)}
     #checklistBtn{min-height:30px;padding:4px 9px}
@@ -139,6 +181,12 @@
     #joy{width:100px;height:100px}
     #actionBtn{width:94px;height:94px;font-size:13px}
     #toast{bottom:calc(14px + env(safe-area-inset-bottom));width:min(52vw,440px)}
+    #rolePanel .card{padding:14px 16px}
+    #rolePanel h1{font-size:20px}
+    .careerRole{font-size:18px}
+    .primaryBtn{padding:12px;font-size:16px;margin-top:10px}
+    .objectiveBox{margin-top:8px;padding:8px 10px}
+    .careerH{margin-top:9px}
     #techWrap{bottom:calc(62px + env(safe-area-inset-bottom))}
   }
 </style>
@@ -189,12 +237,24 @@
 </div>
 
 <div class="hud" id="rolePanel">
+  <div class="card" id="careerCard"></div>
+</div>
+
+<div class="hud" id="promoPanel">
   <div class="card">
-    <h1 id="roleTitle"></h1>
-    <p id="roleSub"></p>
-    <button class="roleBtn" id="roleBartenderBtn" type="button"><span class="rt" id="roleBartenderT"></span><span class="rd" id="roleBartenderD"></span></button>
-    <button class="roleBtn" id="roleBarbackBtn" type="button"><span class="rt" id="roleBarbackT"></span><span class="rd" id="roleBarbackD"></span></button>
-    <button class="chip" id="roleCloseBtn" type="button" aria-label="Close / Fechar" style="margin-top:14px;display:none">✕</button>
+    <div class="big">🍸🎉</div>
+    <h1 id="promoTitle"></h1>
+    <p id="promoBody"></p>
+    <button class="primaryBtn" id="promoBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="hud" id="resetPanel">
+  <div class="card">
+    <h1 id="resetTitle"></h1>
+    <p id="resetBody"></p>
+    <button class="dangerBtn" id="resetConfirmBtn" type="button"></button>
+    <button class="ghostBtn" id="resetCancelBtn" type="button"></button>
   </div>
 </div>
 
@@ -230,7 +290,23 @@
    esgotam (gelo, copos, gin, Aperol, hortelã, lima) travam o bartender
    se não forem repostos da despensa (parede esquerda), copos sujos
    recolhidos para o lava-copos (parede direita), derrames para limpar.
-   O barback nunca prepara nem serve bebidas. */
+   O barback nunca prepara nem serve bebidas.
+   Cola de carreira (arco do Rafa: barback -> bartender -> poupar -> abrir
+   o proprio bar): save proprio do prototipo (tns_proto3d_career_v1, sem
+   tocar no save do 2D) com posto, turnos, dinheiro, reputacao e receitas.
+   Comeca barback; promocao apos 2 turnos de barback com >= 8 tarefas no
+   total (turnos extra contam ate cumprir). Salario por turno (barback
+   EUR60, bartender EUR90) + gorjetas (partilhadas a metade como barback,
+   inteiras como bartender) acumulam rumo a meta de EUR2.000 para abrir o
+   bar. Receitas: promocao desbloqueia Aperol Spritz + Negroni; apos o 1.o
+   turno de bartender, Margarita; apos o 2.o, Mojito. Pedidos de bartender
+   so incluem receitas desbloqueadas (o turno de barback mantem os 4
+   cocktails do NPC). Depois de promovido, barback continua acessivel como
+   treino a partir do ecra de carreira, sem perder posto/dinheiro. Links
+   ?role=barback entram diretos; ?role=bartender so entra depois da
+   promocao — antes disso abre o ecra de carreira com aviso, para nao
+   furar a progressao. Os parametros de teste ?plan=/?orders= continuam a
+   definir a fila explicitamente (hook de depuracao). */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -448,7 +524,61 @@ const STR = {
         (blocks ? "<br>Stoppages: " + blocks + " (" + blockedSecs + "s waiting for stock)"
                 : "<br>No stoppages — flawless support!") +
         "<br>Shared tips: <b>€" + tips.toFixed(2) + "</b> · Time: " + Math.floor(secs/60) + "m " + (secs%60) + "s";
-    }
+    },
+    careerTitle:"Your career 🌙",
+    careerSubBarback:"Every bartender starts as barback. Keep the bar running, earn the promotion, then save towards your own bar.",
+    careerSubBartender:"You're behind the bar now. Salary + tips go into savings for your own bar — choose the team, build the menu.",
+    roleNames:{ barback:"Barback", bartender:"Bartender" },
+    savingsLabel:"Savings for your own bar",
+    goalOf:function(money, goal){ return money + " of " + goal; },
+    shiftsStat:"Shifts done",
+    shiftsDetail:function(bb, bt){ return "🧹 " + bb + " · 🍸 " + bt; },
+    reputationStat:"Reputation",
+    recipesH:"Recipes",
+    recipeServed:function(n){ return "served ×" + n; },
+    recipeUnlockPromotion:"unlocks on promotion",
+    recipeUnlockAfter:function(n){ return n === 1 ? "after your 1st bartender shift" : "after " + n + " bartender shifts"; },
+    nextObjectiveH:"Next objective",
+    objPromotion:function(shiftsLeft, tasksLeft){
+      const parts = [];
+      if (shiftsLeft > 0) parts.push("complete " + shiftsLeft + " more barback shift" + (shiftsLeft > 1 ? "s" : ""));
+      if (tasksLeft > 0) parts.push("do " + tasksLeft + " more barback task" + (tasksLeft > 1 ? "s" : "") + " (restock, dirty glasses, spills)");
+      return "🍸 Promotion to bartender: " + parts.join(" and ") + ".";
+    },
+    promoProgress:function(shifts, shiftsNeed, tasks, tasksNeed){
+      return "Promotion progress: shifts " + Math.min(shifts, shiftsNeed) + "/" + shiftsNeed +
+        " · tasks " + Math.min(tasks, tasksNeed) + "/" + tasksNeed;
+    },
+    objSave:function(amount){ return "🏠 Save " + amount + " more to open your own bar."; },
+    objGoalReached:"🏠 Goal reached — you can open your own bar! (Owner mode is the next chapter.) Keep working shifts meanwhile.",
+    startShift:function(role){ return "▶ Start shift · " + role; },
+    continueShift:"▶ Continue shift",
+    trainingBarback:"🧹 Barback training shift",
+    trainingNote:"Training doesn't change your role or savings — salary and shared tips still count.",
+    optionsH:"Options",
+    resetCareer:"Reset career",
+    resetTitle:"Reset career? ⚠️",
+    resetBody:"Role goes back to barback, savings to €0 and recipes lock again. Language, sound and help preferences are kept. This can't be undone.",
+    resetConfirm:"Yes, reset everything",
+    cancel:"Cancel",
+    resetDone:"Career reset — back to barback, €0 saved. Fresh start! 🧹",
+    lockedBartender:"🍸 Bartender is earned, not chosen: finish your barback shifts first and the promotion is yours. This link will work once you're promoted.",
+    promoTitle:"Promoted to bartender! 🎉",
+    promoBody:"The boss watched you keep this bar running — ice always ready, glasses always clean. From tonight, the cocktails are yours: Aperol Spritz and Negroni to start, more recipes as you work shifts. Salary goes up, tips are all yours — save towards your own bar!",
+    promoBtn:"See shift summary →",
+    promoBanner:"🎉 Promoted to bartender! Next shift you're behind the bar — Aperol Spritz + Negroni unlocked.",
+    salaryLbl:"Salary",
+    tipsLbl:"Tips",
+    sharedTipsLbl:"Shared tips (half)",
+    shiftTotalLbl:"Shift total",
+    savingsNow:function(money, goal, pct){ return "Savings: <b>" + money + "</b> of " + goal + " (" + pct + "%)"; },
+    newRecipe:function(name){ return "📖 New recipe unlocked: <b>" + name + "</b> — it joins the orders from the next shift!"; },
+    goalBanner:function(goal){ return "🏠 Savings goal reached (" + goal + ") — you can open your own bar! Owner mode is the next chapter."; },
+    repChange:function(d){ return "Reputation " + (d >= 0 ? "+" : "") + d; },
+    careerBtn:"🌙 Career",
+    nextShiftBtn:function(role){ return "Next shift · " + role + " ▶"; },
+    trainingToast:"Barback training — your bartender role and savings stay safe. 🧹",
+    moneyChipTitle:"Career — role and savings" 
   },
   pt: {
     kicker: function(done, total, score, tips){ return "Turno " + done + "/" + total + " · ⭐ " + score + " · Gorjetas €" + tips.toFixed(2).replace(".", ","); },
@@ -574,7 +704,61 @@ const STR = {
         (blocks ? "<br>Paragens: " + blocks + " (" + blockedSecs + "s à espera de stock)"
                 : "<br>Sem paragens — apoio impecável!") +
         "<br>Gorjetas partilhadas: <b>€" + tips.toFixed(2).replace(".", ",") + "</b> · Tempo: " + Math.floor(secs/60) + "m " + (secs%60) + "s";
-    }
+    },
+    careerTitle:"A tua carreira 🌙",
+    careerSubBarback:"Todo o bartender começa como barback. Mantém o bar a funcionar, ganha a promoção e depois poupa para o teu próprio bar.",
+    careerSubBartender:"Agora és tu atrás do balcão. Salário + gorjetas vão para a poupança do teu bar — escolher a equipa, montar a carta.",
+    roleNames:{ barback:"Barback", bartender:"Bartender" },
+    savingsLabel:"Poupança para o teu bar",
+    goalOf:function(money, goal){ return money + " de " + goal; },
+    shiftsStat:"Turnos feitos",
+    shiftsDetail:function(bb, bt){ return "🧹 " + bb + " · 🍸 " + bt; },
+    reputationStat:"Reputação",
+    recipesH:"Receitas",
+    recipeServed:function(n){ return "servido ×" + n; },
+    recipeUnlockPromotion:"desbloqueia na promoção",
+    recipeUnlockAfter:function(n){ return n === 1 ? "após o 1.º turno de bartender" : "após " + n + " turnos de bartender"; },
+    nextObjectiveH:"Próximo objetivo",
+    objPromotion:function(shiftsLeft, tasksLeft){
+      const parts = [];
+      if (shiftsLeft > 0) parts.push("completa mais " + shiftsLeft + (shiftsLeft > 1 ? " turnos" : " turno") + " de barback");
+      if (tasksLeft > 0) parts.push("faz mais " + tasksLeft + (tasksLeft > 1 ? " tarefas" : " tarefa") + " de barback (reposições, copos sujos, derrames)");
+      return "🍸 Promoção a bartender: " + parts.join(" e ") + ".";
+    },
+    promoProgress:function(shifts, shiftsNeed, tasks, tasksNeed){
+      return "Progresso para a promoção: turnos " + Math.min(shifts, shiftsNeed) + "/" + shiftsNeed +
+        " · tarefas " + Math.min(tasks, tasksNeed) + "/" + tasksNeed;
+    },
+    objSave:function(amount){ return "🏠 Junta mais " + amount + " para abrir o teu próprio bar."; },
+    objGoalReached:"🏠 Meta atingida — já podes abrir o teu bar! (O modo dono é o próximo capítulo.) Entretanto, continua a fazer turnos.",
+    startShift:function(role){ return "▶ Começar turno · " + role; },
+    continueShift:"▶ Continuar turno",
+    trainingBarback:"🧹 Turno de treino de barback",
+    trainingNote:"O treino não muda o teu posto nem a poupança — salário e gorjetas partilhadas contam na mesma.",
+    optionsH:"Opções",
+    resetCareer:"Repor carreira",
+    resetTitle:"Repor a carreira? ⚠️",
+    resetBody:"O posto volta a barback, a poupança a €0 e as receitas bloqueiam outra vez. As preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
+    resetConfirm:"Sim, repor tudo",
+    cancel:"Cancelar",
+    resetDone:"Carreira reposta — outra vez barback, €0 poupados. Recomeço! 🧹",
+    lockedBartender:"🍸 Bartender ganha-se, não se escolhe: termina primeiro os turnos de barback e a promoção é tua. Este link passa a funcionar depois de promovido.",
+    promoTitle:"Promovido a bartender! 🎉",
+    promoBody:"O patrão viu-te manter este bar a funcionar — gelo sempre pronto, copos sempre limpos. A partir de hoje os cocktails são teus: Aperol Spritz e Negroni para começar, mais receitas à medida que fazes turnos. O salário sobe, as gorjetas são todas tuas — poupa para o teu próprio bar!",
+    promoBtn:"Ver o resumo do turno →",
+    promoBanner:"🎉 Promovido a bartender! No próximo turno és tu atrás do balcão — Aperol Spritz + Negroni desbloqueados.",
+    salaryLbl:"Salário",
+    tipsLbl:"Gorjetas",
+    sharedTipsLbl:"Gorjetas partilhadas (metade)",
+    shiftTotalLbl:"Total do turno",
+    savingsNow:function(money, goal, pct){ return "Poupança: <b>" + money + "</b> de " + goal + " (" + pct + "%)"; },
+    newRecipe:function(name){ return "📖 Receita nova desbloqueada: <b>" + name + "</b> — entra nos pedidos já no próximo turno!"; },
+    goalBanner:function(goal){ return "🏠 Meta de poupança atingida (" + goal + ") — já podes abrir o teu bar! O modo dono é o próximo capítulo."; },
+    repChange:function(d){ return "Reputação " + (d >= 0 ? "+" : "") + d; },
+    careerBtn:"🌙 Carreira",
+    nextShiftBtn:function(role){ return "Próximo turno · " + role + " ▶"; },
+    trainingToast:"Treino de barback — o teu posto de bartender e a poupança ficam a salvo. 🧹",
+    moneyChipTitle:"Carreira — posto e poupança" 
   }
 };
 function detectLang(){
@@ -649,6 +833,7 @@ function playSound(name){
   else if (name === "ding"){ tone(1175, 0.35, "sine", 0.10); tone(1760, 0.25, "sine", 0.05, 0.02); }
   else if (name === "bell"){ tone(880, 0.3, "sine", 0.08); tone(1318, 0.35, "sine", 0.06, 0.12); }
   else if (name === "success"){ tone(523, 0.16, "triangle", 0.11); tone(659, 0.16, "triangle", 0.11, 0.11); tone(784, 0.3, "triangle", 0.12, 0.22); }
+  else if (name === "fanfare"){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.34, "triangle", 0.13, i * 0.14); }); tone(1319, 0.55, "triangle", 0.12, 0.58); }
 }
 function vibrate(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
@@ -664,7 +849,8 @@ const state = {
   help:true, fps:0,
   mode:null, choosing:true,
   stocks:{}, carry:null, dirty:[], spill:null, cleanProgress:0,
-  tasksDone:0, dirtyCollected:0, blocks:0, blockedSecs:0, focusTask:null
+  tasksDone:0, dirtyCollected:0, blocks:0, blockedSecs:0, focusTask:null,
+  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false
 };
 state.checklistOpen = false;
 try {
@@ -673,6 +859,257 @@ try {
 } catch (e) {}
 let nextClientId = 1;
 
+
+/* ---------- carreira persistente (save proprio do prototipo) ---------- */
+const CAREER_KEY = "tns_proto3d_career_v1";
+const CAREER_GOAL = 2000;                 /* meta: abrir o proprio bar */
+const SALARY = { barback: 60, bartender: 90 };
+const PROMO_SHIFTS = 2, PROMO_TASKS = 8;  /* promocao: 2 turnos + 8 tarefas (total) */
+/* desbloqueio de receitas: promocao -> Aperol+Negroni; turnos de bartender -> Margarita (1), Mojito (2) */
+const RECIPE_UNLOCK = { aperol:"promotion", negroni:"promotion", margarita:1, mojito:2 };
+const RECIPE_ORDER = ["aperol", "negroni", "margarita", "mojito"];
+function freshCareer(){
+  return { v:1, role:"barback", shifts:{ barback:0, bartender:0 }, barbackTasks:0,
+    money:0, totalEarned:0, reputation:50, recipesUnlocked:[], recipesServed:{}, goalReached:false };
+}
+function saneNum(v, min, max, dflt){
+  v = Number(v);
+  if (!isFinite(v)) return dflt;
+  return Math.max(min, Math.min(max, v));
+}
+function loadCareer(){
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(CAREER_KEY) || "null"); } catch (e) { raw = null; }
+  const c = freshCareer();
+  if (!raw || typeof raw !== "object") return c;   /* ausente/corrompido: carreira nova */
+  if (raw.role === "bartender" || raw.role === "barback") c.role = raw.role;
+  if (raw.shifts && typeof raw.shifts === "object"){
+    c.shifts.barback = Math.floor(saneNum(raw.shifts.barback, 0, 100000, 0));
+    c.shifts.bartender = Math.floor(saneNum(raw.shifts.bartender, 0, 100000, 0));
+  }
+  c.barbackTasks = Math.floor(saneNum(raw.barbackTasks, 0, 1000000, 0));
+  c.money = Math.round(saneNum(raw.money, 0, 100000000, 0) * 100) / 100;
+  c.totalEarned = Math.round(saneNum(raw.totalEarned, 0, 100000000, c.money) * 100) / 100;
+  c.reputation = Math.round(saneNum(raw.reputation, 0, 100, 50));
+  if (Array.isArray(raw.recipesUnlocked))
+    c.recipesUnlocked = raw.recipesUnlocked.filter(function(id){ return RECIPES[id]; });
+  if (raw.recipesServed && typeof raw.recipesServed === "object")
+    Object.keys(RECIPES).forEach(function(id){
+      c.recipesServed[id] = Math.floor(saneNum(raw.recipesServed[id], 0, 1000000, 0));
+    });
+  c.goalReached = raw.goalReached === true || c.money >= CAREER_GOAL;
+  /* reparacao coerente: desbloqueios implicitos pelo posto/turnos */
+  if (c.role === "bartender") ["aperol", "negroni"].forEach(function(id){
+    if (c.recipesUnlocked.indexOf(id) < 0) c.recipesUnlocked.push(id);
+  });
+  RECIPE_ORDER.forEach(function(id){
+    const need = RECIPE_UNLOCK[id];
+    if (typeof need === "number" && c.shifts.bartender >= need && c.recipesUnlocked.indexOf(id) < 0)
+      c.recipesUnlocked.push(id);
+  });
+  return c;
+}
+let career = loadCareer();
+function saveCareer(){
+  try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch (e) {}
+}
+function fmtMoney(v){
+  const neg = v < 0; v = Math.abs(Math.round(v * 100) / 100);
+  const parts = v.toFixed(2).split(".");
+  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, lang === "pt" ? "." : ",");
+  const dec = lang === "pt" ? "," : ".";
+  return (neg ? "-€" : "€") + intPart + dec + parts[1];
+}
+function unlockedRecipes(){
+  return RECIPE_ORDER.filter(function(id){ return career.recipesUnlocked.indexOf(id) >= 0; });
+}
+function roleIcon(role){ return role === "bartender" ? "🍸" : "🧹"; }
+function shiftInProgress(){
+  return !!state.mode && !state.finished && state.queue.length > 0;
+}
+/* banca o turno acabado na carreira (uma so vez): salario + gorjetas,
+   reputacao, receitas servidas, promocao e desbloqueios. */
+function bankShift(secs){
+  if (state.shiftBanked) return state.lastSummary;
+  state.shiftBanked = true;
+  const mode = state.mode === "barback" ? "barback" : "bartender";
+  const salary = SALARY[mode];
+  const tips = Math.round((mode === "barback" ? state.totalTips / 2 : state.totalTips) * 100) / 100;
+  const total = Math.round((salary + tips) * 100) / 100;
+  career.shifts[mode]++;
+  if (mode === "barback") career.barbackTasks += state.tasksDone;
+  career.money = Math.round((career.money + total) * 100) / 100;
+  career.totalEarned = Math.round((career.totalEarned + total) * 100) / 100;
+  let repDelta = mode === "bartender"
+    ? state.served - state.missed * 2
+    : Math.round(state.tasksDone / 2) - state.blocks - state.missed * 2;
+  repDelta = Math.max(-10, Math.min(10, repDelta));
+  career.reputation = Math.max(0, Math.min(100, career.reputation + repDelta));
+  Object.keys(state.servedByRecipe).forEach(function(id){
+    career.recipesServed[id] = (career.recipesServed[id] || 0) + state.servedByRecipe[id];
+  });
+  let promoted = false;
+  const newRecipes = [];
+  if (career.role === "barback" && career.shifts.barback >= PROMO_SHIFTS && career.barbackTasks >= PROMO_TASKS){
+    career.role = "bartender";
+    promoted = true;
+    ["aperol", "negroni"].forEach(function(id){
+      if (career.recipesUnlocked.indexOf(id) < 0) career.recipesUnlocked.push(id);
+    });
+  }
+  RECIPE_ORDER.forEach(function(id){
+    const need = RECIPE_UNLOCK[id];
+    if (typeof need === "number" && career.shifts.bartender >= need && career.recipesUnlocked.indexOf(id) < 0){
+      career.recipesUnlocked.push(id);
+      newRecipes.push(id);
+    }
+  });
+  let goalNow = false;
+  if (!career.goalReached && career.money >= CAREER_GOAL){ career.goalReached = true; goalNow = true; }
+  saveCareer();
+  state.lastSummary = {
+    mode: mode, secs: secs, served: state.served, total: state.queue.length,
+    missed: state.missed, mistakes: state.mistakes, score: state.totalScore,
+    servedBar: state.servedBar, servedTable: state.servedTable,
+    tasksDone: state.tasksDone, dirtyCollected: state.dirtyCollected,
+    blocks: state.blocks, blockedSecs: Math.round(state.blockedSecs),
+    salary: salary, tips: tips, shiftTotal: total, money: career.money,
+    repDelta: repDelta, promoted: promoted, newRecipes: newRecipes, goalNow: goalNow
+  };
+  return state.lastSummary;
+}
+function nextObjectiveText(){
+  if (career.role === "barback")
+    return t().objPromotion(Math.max(0, PROMO_SHIFTS - career.shifts.barback),
+                            Math.max(0, PROMO_TASKS - career.barbackTasks));
+  if (career.money >= CAREER_GOAL) return t().objGoalReached;
+  return t().objSave(fmtMoney(CAREER_GOAL - career.money));
+}
+function renderCareer(){
+  const card = $("careerCard");
+  if (!card) return;
+  const promoted = career.role === "bartender";
+  const pct = Math.min(100, Math.round(career.money / CAREER_GOAL * 100));
+  const totalShifts = career.shifts.barback + career.shifts.bartender;
+  const recipesHtml = RECIPE_ORDER.map(function(id){
+    const unlocked = career.recipesUnlocked.indexOf(id) >= 0;
+    if (unlocked){
+      const n = career.recipesServed[id] || 0;
+      return '<span class="recipeChip">✓ ' + RECIPES[id].name +
+        (n ? ' <span class="hint">· ' + t().recipeServed(n) + '</span>' : '') + '</span>';
+    }
+    const need = RECIPE_UNLOCK[id];
+    const hint = need === "promotion" ? t().recipeUnlockPromotion : t().recipeUnlockAfter(need);
+    return '<span class="recipeChip locked">🔒 ' + RECIPES[id].name +
+      ' <span class="hint">· ' + hint + '</span></span>';
+  }).join("");
+  const midShift = shiftInProgress();
+  card.innerHTML =
+    '<h1>' + t().careerTitle + '</h1>' +
+    '<p style="text-align:center">' + (promoted ? t().careerSubBartender : t().careerSubBarback) + '</p>' +
+    '<div class="careerRole">' + roleIcon(career.role) + ' ' + t().roleNames[career.role] +
+      (promoted ? '' : '<span class="sub">' + t().promoProgress(career.shifts.barback, PROMO_SHIFTS, career.barbackTasks, PROMO_TASKS) + '</span>') +
+    '</div>' +
+    '<div class="moneyLbl"><span>🏠 ' + t().savingsLabel + '</span><span>' +
+      t().goalOf(fmtMoney(career.money), fmtMoney(CAREER_GOAL)) + ' · ' + pct + '%</span></div>' +
+    '<div class="moneyBar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="statGrid">' +
+      '<div class="statBox"><span class="v">' + totalShifts + '</span><span class="l">' + t().shiftsStat +
+        '<br>' + t().shiftsDetail(career.shifts.barback, career.shifts.bartender) + '</span></div>' +
+      '<div class="statBox"><span class="v">⭐ ' + career.reputation + '/100</span><span class="l">' + t().reputationStat + '</span></div>' +
+      '<div class="statBox"><span class="v">' + fmtMoney(career.money) + '</span><span class="l">' + t().savingsLabel + '</span></div>' +
+    '</div>' +
+    '<div class="careerH">' + t().recipesH + '</div>' +
+    '<div class="recipeChips">' + recipesHtml + '</div>' +
+    '<div class="careerH">' + t().nextObjectiveH + '</div>' +
+    '<div class="objectiveBox" style="margin-top:0">' + nextObjectiveText() + '</div>' +
+    (state.careerNotice ? '<div class="noticeBox">' + state.careerNotice + '</div>' : '') +
+    '<button class="primaryBtn" id="careerStartBtn" type="button">' +
+      (midShift ? t().continueShift : t().startShift(roleIcon(career.role) + ' ' + t().roleNames[career.role])) + '</button>' +
+    (!midShift && promoted
+      ? '<button class="roleBtn" id="careerTrainingBtn" type="button"><span class="rt">' + t().trainingBarback +
+        '</span><span class="rd">' + t().trainingNote + '</span></button>' : '') +
+    '<div class="careerH">' + t().optionsH + '</div>' +
+    '<div class="optRow">' +
+      '<button class="chip' + (lang === 'en' ? ' on' : '') + '" id="careerLangEn" type="button">EN</button>' +
+      '<button class="chip' + (lang === 'pt' ? ' on' : '') + '" id="careerLangPt" type="button">PT</button>' +
+      '<button class="chip' + (state.help ? ' on' : '') + '" id="careerHelpBtn" type="button">' + t().help + '</button>' +
+      '<button class="chip" id="careerSoundBtn" type="button">' + (muted ? '🔇' : '🔊') + '</button>' +
+      '<span class="spacer"></span>' +
+      '<button class="chip" id="resetCareerBtn" type="button">⚠️ ' + t().resetCareer + '</button>' +
+    '</div>' +
+    '<a class="careerBack" href="./index.html">' + t().back + '</a>';
+  $("careerStartBtn").addEventListener("click", function(){
+    playSound("click");
+    if (shiftInProgress()){
+      state.choosing = false;
+      $("rolePanel").style.display = "none";
+      refreshUI();
+    } else chooseRole(career.role);
+  });
+  const trainingBtn = $("careerTrainingBtn");
+  if (trainingBtn) trainingBtn.addEventListener("click", function(){ chooseRole("barback"); });
+  $("careerLangEn").addEventListener("click", function(){ setLang("en"); });
+  $("careerLangPt").addEventListener("click", function(){ setLang("pt"); });
+  $("careerHelpBtn").addEventListener("click", function(){
+    setHelp(!state.help); playSound("click");
+    toast(state.mode === "barback" || career.role === "barback"
+      ? (state.help ? t().bbHelpOn : t().bbHelpOff)
+      : (state.help ? t().helpOn : t().helpOff));
+  });
+  $("careerSoundBtn").addEventListener("click", function(){
+    setMuted(!muted);
+    if (!muted) playSound("click");
+    toast(muted ? t().soundOff : t().soundOn);
+  });
+  $("resetCareerBtn").addEventListener("click", function(){
+    playSound("click");
+    renderResetPanel();
+    $("resetPanel").style.display = "flex";
+  });
+}
+function renderResetPanel(){
+  $("resetTitle").textContent = t().resetTitle;
+  $("resetBody").textContent = t().resetBody;
+  $("resetConfirmBtn").textContent = t().resetConfirm;
+  $("resetCancelBtn").textContent = t().cancel;
+}
+function renderPromoPanel(){
+  $("promoTitle").textContent = t().promoTitle;
+  $("promoBody").textContent = t().promoBody;
+  $("promoBtn").textContent = t().promoBtn;
+}
+function openCareerPanel(){
+  state.choosing = true;
+  renderCareer();
+  $("rolePanel").style.display = "flex";
+  refreshUI();
+}
+const openRolePanel = openCareerPanel;
+function abandonShift(){
+  state.clients.slice().forEach(removeClient);
+  discardDrink();
+  clearDirty();
+  clearSpill();
+  setCarry(null);
+  state.queue = []; state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
+  state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
+  state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
+  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false;
+  state.finished = false; state.mode = null; state.currentId = null;
+  $("panel").style.display = "none";
+}
+function resetCareer(){
+  career = freshCareer();
+  saveCareer();   /* so a carreira: idioma/som/ajuda ficam como estao */
+  state.careerNotice = null;
+  abandonShift();
+  applyRoleVisuals("barback");
+  $("resetPanel").style.display = "none";
+  openCareerPanel();
+  toast(t().resetDone);
+}
+
 function shuffleArr(a){
   for (let i = a.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
@@ -680,14 +1117,18 @@ function shuffleArr(a){
   }
   return a;
 }
-/* turno misto: 8 pedidos, 4 ao balcão + 4 às mesas; os 4 cocktails garantidos */
+/* turno misto: 8 pedidos, 4 ao balcão + 4 às mesas. Como bartender, só
+   receitas desbloqueadas (todas garantidas nos primeiros pedidos); como
+   barback, o NPC mantém os 4 cocktails. */
 function shuffledQueue(){
-  const recipes = shuffleArr(["negroni","margarita","mojito","aperol"]);
-  const all = Object.keys(RECIPES);
-  while (recipes.length < TOTAL_ORDERS) recipes.push(all[Math.floor(Math.random() * all.length)]);
+  const pool = state.mode === "barback" ? Object.keys(RECIPES) : unlockedRecipes();
+  const recipes = shuffleArr(pool.slice());
+  while (recipes.length < TOTAL_ORDERS) recipes.push(pool[Math.floor(Math.random() * pool.length)]);
   const kinds = ["bar","table"].concat(shuffleArr(["bar","bar","bar","table","table","table"]));
   return recipes.map(function(recipeId, i){ return { recipeId: recipeId, kind: kinds[i], spawned: false }; });
 }
+/* ?plan=/?orders= sao hooks explicitos de teste/depuracao: definem a fila
+   tal como pedida. O jogo normal usa shuffledQueue() (receitas desbloqueadas). */
 function queueFromUrl(){
   try {
     const params = new URLSearchParams(location.search);
@@ -755,18 +1196,17 @@ function refreshUI(){
   $("soundBtn").textContent = muted ? "🔇" : "🔊";
   $("helpBtn").textContent = t().help;
   $("helpBtn").classList.toggle("on", state.help);
-  $("restartBtn").textContent = t().restart;
+  $("restartBtn").textContent = state.lastSummary
+    ? t().nextShiftBtn(roleIcon(career.role) + " " + t().roleNames[career.role]) : t().restart;
   $("backLink").textContent = t().back;
-  $("roleAgainBtn").textContent = "🧹🍸 " + t().changeRole;
-  $("roleBtn").textContent = state.mode === "barback" ? "🧹" : "🍸";
-  $("roleBtn").title = t().changeRole;
-  $("roleCloseBtn").style.display = state.mode ? "inline-block" : "none";
-  $("roleTitle").textContent = t().roleTitle;
-  $("roleSub").textContent = t().roleSub;
-  $("roleBartenderT").textContent = t().roleBartender;
-  $("roleBartenderD").textContent = t().roleBartenderDesc;
-  $("roleBarbackT").textContent = t().roleBarback;
-  $("roleBarbackD").textContent = t().roleBarbackDesc;
+  $("roleAgainBtn").textContent = t().careerBtn;
+  $("roleBtn").textContent = roleIcon(career.role) + " " + fmtMoney(career.money);
+  $("roleBtn").title = t().moneyChipTitle;
+  $("roleBtn").setAttribute("aria-label", t().moneyChipTitle);
+  if ($("rolePanel").style.display === "flex") renderCareer();
+  if ($("panel").style.display === "flex" && state.lastSummary) renderSummaryPanel();
+  if ($("promoPanel").style.display === "flex") renderPromoPanel();
+  if ($("resetPanel").style.display === "flex") renderResetPanel();
   if (state.mode === "barback"){
     refreshBarbackHUD();
     refreshLabels();
@@ -1767,6 +2207,7 @@ function finishTableServe(c){
   if (state.mode !== "barback") state.totalScore += c.pendingScore || 0;
   state.totalTips += c.pendingTip || 0;
   state.served++; state.servedTable++; state.resolved++;
+  if (state.mode === "bartender") state.servedByRecipe[c.recipeId] = (state.servedByRecipe[c.recipeId] || 0) + 1;
   c.state = "served";
   c.orderState = "served";
   c.leaveTimer = 3.2;
@@ -2654,6 +3095,7 @@ function serveAt(seat){
   state.totalScore += score;
   state.totalTips += tip;
   state.served++; state.servedBar++; state.resolved++;
+  if (state.mode === "bartender") state.servedByRecipe[c.recipeId] = (state.servedByRecipe[c.recipeId] || 0) + 1;
   /* copo pousado no balcão, depois o cliente leva-o ao sair */
   c.servedDrink = state.drink.visual;
   c.servedDrink.group.position.set(SEAT_X[seat], 1.15, -0.95);
@@ -2671,21 +3113,43 @@ function serveAt(seat){
   checkShiftEnd();
   refreshUI();
 }
+function renderSummaryPanel(){
+  const sm = state.lastSummary;
+  if (!sm) return;
+  $("panelScore").textContent = t().score(sm.score);
+  $("panelTitle").textContent = sm.mode === "barback" ? t().bbPanelTitle : t().panelTitle;
+  let html = sm.mode === "barback"
+    ? t().bbPanelBody(sm.served, sm.total, sm.tasksDone, sm.dirtyCollected, sm.blocks, sm.blockedSecs, sm.tips, sm.secs, sm.missed)
+    : t().panelBody(sm.served, sm.total, sm.tips, sm.secs, sm.missed, sm.mistakes, sm.servedBar, sm.servedTable);
+  const pct = Math.min(100, Math.round(sm.money / CAREER_GOAL * 100));
+  html += '<div class="earnBox">' +
+    '<div class="row"><span>' + t().salaryLbl + ' (' + t().roleNames[sm.mode] + ')</span><b>' + fmtMoney(sm.salary) + '</b></div>' +
+    '<div class="row"><span>' + (sm.mode === "barback" ? t().sharedTipsLbl : t().tipsLbl) + '</span><b>' + fmtMoney(sm.tips) + '</b></div>' +
+    '<div class="row total"><span>' + t().shiftTotalLbl + '</span><span>+' + fmtMoney(sm.shiftTotal) + '</span></div>' +
+    '<div class="row"><span>' + t().savingsNow(fmtMoney(sm.money), fmtMoney(CAREER_GOAL), pct) + '</span><span>⭐ ' + t().repChange(sm.repDelta) + '</span></div>' +
+    '<div class="moneyBar"><i style="width:' + pct + '%"></i></div></div>';
+  if (sm.promoted) html += '<div class="promoBanner">' + t().promoBanner + '</div>';
+  sm.newRecipes.forEach(function(id){ html += '<div class="promoBanner">' + t().newRecipe(RECIPES[id].name) + '</div>'; });
+  if (sm.goalNow) html += '<div class="promoBanner">' + t().goalBanner(fmtMoney(CAREER_GOAL)) + '</div>';
+  $("panelBody").innerHTML = html;
+}
 function checkShiftEnd(){
   if (state.resolved >= state.queue.length && !state.finished){
     state.finished = true;
     const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
-    $("panelScore").textContent = t().score(state.totalScore);
-    if (state.mode === "barback"){
-      $("panelTitle").textContent = t().bbPanelTitle;
-      $("panelBody").innerHTML = t().bbPanelBody(state.served, state.queue.length, state.tasksDone,
-        state.dirtyCollected, state.blocks, Math.round(state.blockedSecs), state.totalTips / 2, secs, state.missed);
-    } else {
-      $("panelTitle").textContent = t().panelTitle;
-      $("panelBody").innerHTML = t().panelBody(state.served, state.queue.length, state.totalTips, secs, state.missed, state.mistakes, state.servedBar, state.servedTable);
-    }
+    const sm = bankShift(secs);
+    state.pendingPromotion = !!sm.promoted;
+    renderSummaryPanel();
     refreshUI();
-    setTimeout(function(){ $("panel").style.display = "flex"; }, 1400);
+    setTimeout(function(){
+      if (state.pendingPromotion){
+        renderPromoPanel();
+        $("promoPanel").style.display = "flex";
+        playSound("fanfare"); vibrate([40, 60, 40, 60, 120]);
+      } else {
+        $("panel").style.display = "flex";
+      }
+    }, 1400);
     playSound("success");
   }
 }
@@ -2716,6 +3180,7 @@ function restart(orders){
   state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
+  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.shiftBanked = false;
   if (waiter){
     waiter.state = "idle"; waiter.targetId = null; waiter.waypoints = [];
     waiter.carryingId = null; waiter.ticketHand.visible = false; waiter.pickupDelay = 0;
@@ -2735,42 +3200,59 @@ function restart(orders){
   if (scene) spawnClient();
   refreshUI();
 }
-$("restartBtn").addEventListener("click", function(){ playSound("click"); restart(); });
-function chooseRole(role){
-  if (role !== "bartender" && role !== "barback") return;
-  state.mode = role;
-  state.choosing = false;
-  $("rolePanel").style.display = "none";
-  $("panel").style.display = "none";
+$("restartBtn").addEventListener("click", function(){
+  playSound("click");
+  /* proximo turno e sempre no posto da carreira (treino repete-se na carreira) */
+  chooseRole(career.role);
+});
+function applyRoleVisuals(role){
   if (playerBartender) playerBartender.group.visible = role === "bartender";
   if (playerBarback) playerBarback.group.visible = role === "barback";
   const active = role === "barback" ? playerBarback : playerBartender;
   if (active){ player = active.group; playerParts = active; }
   if (npc) npc.person.group.visible = role === "barback";
+}
+function chooseRole(role){
+  if (role !== "bartender" && role !== "barback") return;
+  if (role === "bartender" && career.role !== "bartender"){
+    /* bartender ganha-se: link direto nao fura a progressao */
+    state.careerNotice = t().lockedBartender;
+    openCareerPanel();
+    toast(t().lockedBartender);
+    playSound("error");
+    return;
+  }
+  state.careerNotice = null;
+  state.mode = role;
+  state.choosing = false;
+  $("rolePanel").style.display = "none";
+  $("panel").style.display = "none";
+  $("promoPanel").style.display = "none";
+  applyRoleVisuals(role);
   lastBbSig = null;
   playSound("click");
   restart();
-  toast(role === "barback" ? t().roleBarbackDesc : t().roleBartenderDesc);
+  toast(role === "barback" && career.role === "bartender" ? t().trainingToast
+    : role === "barback" ? t().roleBarbackDesc : t().roleBartenderDesc);
   refreshUI();
 }
-function openRolePanel(){
-  state.choosing = true;
-  $("rolePanel").style.display = "flex";
-  refreshUI();
-}
-$("roleBartenderBtn").addEventListener("click", function(){ chooseRole("bartender"); });
-$("roleBarbackBtn").addEventListener("click", function(){ chooseRole("barback"); });
-$("roleBtn").addEventListener("click", function(){ playSound("click"); openRolePanel(); });
+$("roleBtn").addEventListener("click", function(){ playSound("click"); openCareerPanel(); });
 $("roleAgainBtn").addEventListener("click", function(){
-  playSound("click"); $("panel").style.display = "none"; openRolePanel();
+  playSound("click"); $("panel").style.display = "none"; openCareerPanel();
 });
-$("roleCloseBtn").addEventListener("click", function(){
-  if (!state.mode) return;
-  state.choosing = false;
-  $("rolePanel").style.display = "none";
+$("promoBtn").addEventListener("click", function(){
   playSound("click");
+  state.pendingPromotion = false;
+  $("promoPanel").style.display = "none";
+  renderSummaryPanel();
+  $("panel").style.display = "flex";
   refreshUI();
 });
+$("resetCancelBtn").addEventListener("click", function(){
+  playSound("click");
+  $("resetPanel").style.display = "none";
+});
+$("resetConfirmBtn").addEventListener("click", function(){ playSound("click"); resetCareer(); });
 
 /* ---------- controlos ---------- */
 window.addEventListener("keydown", function(e){
@@ -3127,9 +3609,15 @@ function init(){
   onResize();
   window.addEventListener("resize", onResize);
   state.ready = true;
+  applyRoleVisuals(career.role);
+  if (player) player.position.set(career.role === "barback" ? -4.35 : 0, 0, -2.65);
   const roleParam = new URLSearchParams(location.search).get("role");
-  if (roleParam === "bartender" || roleParam === "barback") chooseRole(roleParam);
-  else { openRolePanel(); refreshUI(); }
+  if (roleParam === "barback") chooseRole("barback");
+  else if (roleParam === "bartender" && career.role === "bartender") chooseRole("bartender");
+  else if (roleParam === "bartender"){
+    state.careerNotice = t().lockedBartender;
+    openCareerPanel();
+  } else { openCareerPanel(); }
 
   let elapsed = 0, patienceTimer = 0, frames = 0, fpsStart = performance.now();
   renderer.setAnimationLoop(function(){
@@ -3238,6 +3726,9 @@ window.__proto3d = {
   },
   mode: function(){ return state.mode; },
   chooseRole: chooseRole,
+  career: function(){ return JSON.parse(JSON.stringify(career)); },
+  openCareer: openCareerPanel,
+  careerGoal: CAREER_GOAL,
   stocks: function(){ return Object.assign({}, state.stocks); },
   setStock: function(id, n){ state.stocks[id] = n; refreshUI(); },
   tasks: function(){
