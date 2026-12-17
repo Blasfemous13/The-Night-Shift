@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+/**
+ * sync-www.mjs — copy the web game into www/ for Capacitor.
+ *
+ * The repository root stays the single source of truth (GitHub Pages serves
+ * index.html from there for testers). www/ is a generated copy: it is
+ * git-ignored, wiped and rebuilt on every run, and must never be edited
+ * by hand. Edit the root files, then re-run `npm run sync:www`.
+ */
+import { cpSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const www = join(root, "www");
+
+// Every file the game needs at runtime. Add new root assets here —
+// if it is not listed, it will not ship inside the Android app.
+const ASSETS = [
+  "index.html",
+  "manifest.json",
+  "sw.js",
+  "icon.svg",
+  "icon-maskable.svg",
+];
+
+const missing = ASSETS.filter((name) => !existsSync(join(root, name)));
+if (missing.length > 0) {
+  console.error(`sync-www: missing source file(s): ${missing.join(", ")}`);
+  console.error("Run this from a full checkout of the repository.");
+  process.exit(1);
+}
+
+rmSync(www, { recursive: true, force: true });
+mkdirSync(www, { recursive: true });
+
+let total = 0;
+for (const name of ASSETS) {
+  cpSync(join(root, name), join(www, name));
+  const size = statSync(join(www, name)).size;
+  total += size;
+  console.log(`  www/${name} (${size} bytes)`);
+}
+console.log(`sync-www: ${ASSETS.length} files, ${total} bytes -> www/`);

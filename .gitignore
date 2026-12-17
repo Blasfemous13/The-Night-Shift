@@ -1,0 +1,22 @@
+# Node / Capacitor
+node_modules/
+
+# Generated copy of the web game (scripts/sync-www.mjs) — never commit,
+# the repository root is the source of truth.
+www/
+
+# Android build artifacts (the android/ project itself IS meant to be
+# committed once generated — see ANDROID.md — just not its build output)
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+*.apk
+*.aab
+
+# Signing secrets — NEVER commit these. Losing them can lock you out of
+# updating the app; leaking them lets anyone sign as you. See ANDROID.md.
+*.keystore
+*.jks
+keystore.properties
