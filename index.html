@@ -82,7 +82,355 @@ radial-gradient(circle at 50% 65%,#3a253f 0,#17101d 42%,#0c0810 100%);border:1px
 </head>
 <body><div id="app"></div>
 <script>
-const GAME_VERSION="8.6.1";
+const GAME_VERSION="8.7.0";
+/* --- Internacionalização EN/PT (v8.7.0) ---
+   O inglês é a língua base do código; o português europeu vive neste dicionário.
+   trText() traduz strings exatas, compostos ("A • B", "A + B", "A — B") e
+   padrões dinâmicos (nomes/números). Um MutationObserver aplica a tradução a
+   todo o DOM renderizado (texto, aria-label, title, placeholder), por isso
+   nenhum ecrã novo fica por traduzir. confirm()/prompt() também passam por aqui.
+   Termos de bar mantidos por serem os usados em Portugal: shaker, jigger,
+   bitters, twist, sour, spritz, tiki, barback, coupe, rocks, highball, flute.
+   Traduzidos: colher de bar, pilão (muddler), copo misturador (mixing glass),
+   coador/coar (strainer/strain), montar no copo (build). */
+function detectLang(){try{return /^pt\b/i.test(navigator.language||"")?"pt":"en"}catch(e){return "en"}}
+function curLang(){try{return (S&&S.lang==="pt")?"pt":(S&&S.lang==="en")?"en":detectLang()}catch(e){return detectLang()}}
+const PT={
+/* título / menus */
+"THE BAR NEVER SLEEPS":"O BAR NUNCA DORME","START GAME":"COMEÇAR","CONTINUE GAME":"CONTINUAR",
+"TUTORIAL":"TUTORIAL","Tutorial":"Tutorial","CREDITS":"CRÉDITOS","EXIT":"SAIR","Back":"Voltar","Close":"Fechar","Cancel":"Cancelar",
+"Save":"Guardar","Continue":"Continuar","Language / Idioma":"Idioma / Language",
+"You can close this browser tab.":"Podes fechar este separador do navegador.",
+"No saved game found.":"Nenhum jogo guardado encontrado.",
+"Start a new game? This replaces the current local save.":"Começar um jogo novo? Isto substitui o save atual neste dispositivo.",
+"A bartender career simulation.":"Uma simulação da carreira de bartender.",
+"Independent game project.":"Projeto de jogo independente.",
+"Work shifts":"Trabalha turnos","Serve customers, make cocktails and build your reputation.":"Serve clientes, prepara cocktails e constrói a tua reputação.",
+"Prepare drinks":"Prepara bebidas","Add ingredients, choose equipment and choose a mixing technique. Correct choices score higher.":"Adiciona ingredientes, escolhe o equipamento e a técnica de preparação. As escolhas certas pontuam mais.",
+"Build your career":"Constrói a tua carreira","Earn XP, unlock skills and meet guests who can become regulars.":"Ganha XP, desbloqueia competências e conhece clientes que podem tornar-se habituais.",
+/* cabeçalho / navegação */
+"LEVEL":"NÍVEL","Home":"Início","Shift":"Turno","Career":"Carreira","People":"Pessoas","Guide":"Guia","Venues":"Locais","My Bar":"O Meu Bar",
+"Toggle sound":"Ligar/desligar som","Bartender avatar":"Avatar do bartender",
+"Barback":"Barback","Junior Bartender":"Bartender júnior","Bartender":"Bartender","Senior Bartender":"Bartender sénior","Guest Bartender":"Bartender convidado","Bar Owner":"Dono do bar",
+/* início */
+"Your own establishment. Your rules, your menu, your regulars — opening night was just the beginning.":"O teu próprio estabelecimento. As tuas regras, a tua carta, os teus habituais — a noite de abertura foi só o começo.",
+"Resume Shift":"Retomar turno","Start Shift":"Começar turno","Known recipes":"Receitas conhecidas","Relationships":"Relações",
+"Quick access":"Acesso rápido","Recipes":"Receitas","Regulars":"Habituais","Skills":"Competências","Settings":"Definições",
+/* turno */
+"Ready for service?":"Pronto para o serviço?","A full shift has multiple tickets, conversations and time pressure.":"Um turno completo tem vários pedidos, conversas e pressão do tempo.",
+"Open the bar":"Abrir o bar","Start shift":"Começar turno","Live ticket board":"Quadro de pedidos ao vivo",
+"REGULAR":"HABITUAL","Patience":"Paciência","Next guest":"Próximo cliente","Shift summary":"Resumo do turno",
+"Good to see you again. I'll have a":"Bom ver-te outra vez. Vou querer:","I'll have a":"Vou querer:",
+"Talk":"Conversar","Read guest":"Ler o cliente","Make the":"Preparar:","Build":"Montar","Your build":"A tua montagem",
+"Nothing yet":"Ainda nada","Make Cocktail":"Preparar cocktail","Clear":"Limpar",
+"left without being served.":"saiu sem atendimento.","served to":"— para",
+"Abandon the current shift?":"Abandonar o turno atual?",
+/* diálogos */
+"Ask about their night":"Perguntar como está a noite","Ask what they usually like":"Perguntar o que costuma gostar","Ask a personal question":"Fazer uma pergunta pessoal",
+"You notice very little. Invest in Perception to read guests better.":"Notas muito pouco. Investe em Perceção para leres melhor os clientes.",
+/* preparação: ferramentas e técnicas */
+"Cocktail Shaker":"Shaker","Mixing Glass":"Copo misturador","Bar Spoon":"Colher de bar","Muddler":"Pilão","Serving Glass":"Copo de serviço","Jigger":"Jigger",
+"shaker":"Shaker","mixing":"Copo misturador","barspoon":"Colher de bar","muddler":"Pilão","glass":"Copo de serviço","jigger":"Jigger",
+"Stir":"Mexer","Shake":"Agitar","Muddle":"Macerar","Strain":"Coar","Technique":"Técnica","Equipment":"Equipamento",
+"Assemble directly in the serving glass.":"Montar diretamente no copo de serviço.",
+"Slow, controlled stirring for chilling and dilution.":"Mexer devagar e com controlo, para arrefecer e diluir.",
+"Hard shaking for rapid chilling, dilution and texture.":"Agitar com força para arrefecer, diluir e dar textura rapidamente.",
+"Press and gently work fresh ingredients.":"Pressionar e trabalhar suavemente os ingredientes frescos.",
+"Strain the prepared drink into the serving glass.":"Coar a bebida preparada para o copo de serviço.",
+"Add the ingredients in the recipe order.":"Adiciona os ingredientes pela ordem da receita.",
+"Choose the equipment for this cocktail. Check the recipe guide if you are unsure.":"Escolhe o equipamento para este cocktail. Consulta o guia de receitas se tiveres dúvidas.",
+"Choose the technique for this cocktail. Check the recipe guide if you are unsure.":"Escolhe a técnica para este cocktail. Consulta o guia de receitas se tiveres dúvidas.",
+"Stop in the green zone (70–90%) for perfect timing. Too early or too late costs points.":"Para na zona verde (70–90%) para o tempo perfeito. Cedo ou tarde demais custa pontos.",
+"Technique complete. Finish the cocktail.":"Técnica concluída. Termina o cocktail.",
+"Add ingredients":"Adicionar ingredientes","optional":"opcional","Nothing added yet":"Ainda nada adicionado",
+"Undo last ingredient":"Desfazer último ingrediente","Choose equipment":"Escolher equipamento","Ingredients":"Ingredientes",
+"Choose technique":"Escolher técnica","You can choose any tool. The wrong choice will affect drink quality.":"Podes escolher qualquer ferramenta. A escolha errada afeta a qualidade da bebida.",
+"Mixing technique":"Técnica de preparação","Try different techniques. Only the correct one earns the best score.":"Experimenta técnicas diferentes. Só a correta dá a melhor pontuação.",
+"stop in the green zone":"para na zona verde","Stop":"Parar","Finished":"Terminado","Technique complete!":"Técnica concluída!",
+"Unknown":"Desconhecido","Finish cocktail":"Terminar cocktail",
+"INGREDIENTS":"INGREDIENTES","TOOL":"EQUIPAMENTO","TECHNIQUE":"TÉCNICA","PERFORM":"EXECUTAR","FINISH":"TERMINAR",
+"SHAKE":"AGITAR","STIR":"MEXER","MUDDLE":"MACERAR","BUILD":"MONTAR",
+"Already added.":"Já adicionado.","That isn't part of this recipe.":"Isso não faz parte desta receita.",
+"Choose your equipment and technique first.":"Escolhe primeiro o equipamento e a técnica.","Finish the technique first.":"Termina primeiro a técnica.",
+/* servir / resumo */
+"Perfect":"Perfeito","Served":"Servido","Shift complete":"Turno concluído","perfect drinks":"bebidas perfeitas",
+"Guests":"Clientes","Close shift":"Fechar turno","Shift closed • progress saved":"Turno fechado • progresso guardado",
+"really trusts your taste. ⭐":"confia mesmo no teu gosto. ⭐",
+/* carreira / competências */
+"Character":"Personagem","Customize bartender":"Personalizar bartender","Skill points":"Pontos de competência",
+"Speed":"Velocidade","Mixology":"Mixologia","Knowledge":"Conhecimento","Charm":"Carisma","Perception":"Perceção","Management":"Gestão",
+"Faster tickets and better patience.":"Pedidos mais rápidos e mais paciência.","Higher quality rewards.":"Recompensas de qualidade superiores.",
+"Unlocks recipes and reveals clues.":"Desbloqueia receitas e revela pistas.","Better tips and relationship gains.":"Melhores gorjetas e ganhos de relação.",
+"Better guest preference clues.":"Melhores pistas sobre as preferências dos clientes.","Improves business systems.":"Melhora os sistemas do negócio.",
+"Spend 1 point":"Gastar 1 ponto","Career ladder":"Escada da carreira",
+/* personalização */
+"Create your bartender":"Cria o teu bartender","Start working":"Começar a trabalhar","Use default look":"Usar visual padrão",
+"Female bartender":"Bartender (feminino)","Male bartender":"Bartender (masculino)","Name":"Nome","Bartender name":"Nome do bartender",
+"Male":"Masculino","Female":"Feminino","Skin tone":"Tom de pele","Hairstyle":"Penteado","Hair colour":"Cor do cabelo","Beard":"Barba",
+"Outfit":"Roupa","Outfit colour":"Cor da roupa","Bartender saved":"Bartender guardado",
+"Short":"Curto","Buzz cut":"Rapado","Curly":"Encaracolado","Mohawk":"Moicano","Long":"Comprido","Ponytail":"Rabo de cavalo","Bun":"Coque","Bald":"Careca",
+"Black":"Preto","Brown":"Castanho","Blond":"Loiro","Red":"Ruivo","Grey":"Cinzento","Blue":"Azul","Pink":"Rosa","Green":"Verde","White":"Branco",
+"Burgundy":"Bordeaux","Navy":"Azul-marinho","Teal":"Verde-azulado","Mustard":"Mostarda",
+"No beard":"Sem barba","Moustache":"Bigode","Short beard":"Barba curta","Full beard":"Barba cheia",
+"Classic shirt":"Camisa clássica","Vest":"Colete","Apron":"Avental","Luxury jacket":"Casaco de luxo",
+/* pessoas */
+"People & Regulars":"Pessoas e Habituais",
+"Every guest remembers drinks, conversations and your service. Learn their preferences and they'll become part of your story.":"Cada cliente lembra-se das bebidas, das conversas e do teu serviço. Aprende as preferências deles e vão fazer parte da tua história.",
+"Relationship":"Relação","Likes:":"Gosta de:",
+"Designer; after-work regular.":"Designer; habitual depois do trabalho.","She hates overly sweet drinks.":"Detesta bebidas demasiado doces.",
+"Quiet regular; hates rushed service.":"Habitual discreto; detesta serviço apressado.","He likes orange aroma but rarely says so.":"Gosta do aroma a laranja, mas raramente o diz.",
+"Photographer; loves discoveries.":"Fotógrafa; adora descobertas.","She likes a slightly drier sour.":"Gosta de um sour um pouco mais seco.",
+"Engineer; arrives late.":"Engenheiro; chega tarde.","He prefers very cold drinks.":"Prefere bebidas muito frias.",
+"Musician; late-night fixture.":"Músico; presença certa pela noite dentro.","He is considering opening a music venue.":"Está a pensar abrir uma casa de música.",
+"Hotel guest with industry contacts.":"Hóspede de hotel com contactos no meio.","She knows several beverage directors.":"Conhece vários diretores de bebidas.",
+"Your mentor and a veteran bartender.":"A tua mentora e uma bartender veterana.","She notices technique more than speed.":"Repara mais na técnica do que na velocidade.",
+"bitter":"amargo","citrus":"cítrico","whisky":"whisky","classic":"clássico","rum":"rum","clean":"limpo","simple":"simples","coffee":"café","balanced":"equilibrado",
+/* guia */
+"Bartender's Guide":"Guia do Bartender",
+"Recipes, techniques, ingredients, customer advice and career information.":"Receitas, técnicas, ingredientes, conselhos sobre clientes e informação de carreira.",
+"Recipe specs follow the IBA where an official spec exists; modern classics credit their creators.":"As receitas seguem a IBA quando existe uma especificação oficial; os clássicos modernos creditam os criadores.",
+"Tech":"Técnicas","Basics":"Básico","Known":"Aprendido",
+"Search recipes":"Pesquisar receitas","Search cocktail, ingredient or technique...":"Pesquisar cocktail, ingrediente ou técnica...",
+"Ingredients and spec are revealed when you learn this recipe.":"Os ingredientes e a receita são revelados quando aprenderes esta receita.",
+"(optional)":"(opcional)","Known recipe":"Receita conhecida",
+"Assemble directly in the serving glass. Fast and efficient for long drinks.":"Montar diretamente no copo de serviço. Rápido e eficiente para long drinks.",
+"Stir with ice to chill and dilute while keeping the drink clear and silky.":"Mexer com gelo para arrefecer e diluir, mantendo a bebida límpida e sedosa.",
+"Shake hard with ice to chill, dilute and aerate. Essential for citrus and egg white.":"Agitar com força com gelo para arrefecer, diluir e arejar. Essencial para citrinos e clara de ovo.",
+"Gently press fruit, herbs or sugar to release flavor without shredding them.":"Pressionar suavemente fruta, ervas ou açúcar para libertar o sabor sem os desfazer.",
+"Use a strainer to control ice and texture. Double-straining removes small solids.":"Usar o coador para controlar o gelo e a textura. Coar duas vezes (double strain) remove os sólidos pequenos.",
+"Shake the citrus/spirit portion, then finish in the serving glass.":"Agitar a parte de citrinos/destilado e terminar no copo de serviço.",
+"Muddle gently, add spirit and ice, then finish with soda.":"Macerar suavemente, adicionar o destilado e o gelo e terminar com soda.",
+"Become a regular's favorite":"Torna-te o favorito de um habitual",
+"Make their requested drink correctly.":"Prepara corretamente a bebida que pedem.","Talk and learn preferences.":"Conversa e aprende as preferências.",
+"Remember their usual.":"Lembra-te do pedido habitual.","Use your Perception skill to read clues.":"Usa a competência Perceção para leres as pistas.",
+"Surprise them with something that fits their taste.":"Surpreende-os com algo ao gosto deles.",
+"Recipe discovery":"Descoberta de receitas",
+"Knowledge and career progress reveal additional cocktails. Guest shifts will eventually introduce exclusive recipes.":"O Conhecimento e o progresso na carreira revelam mais cocktails. Os turnos como convidado vão acabar por trazer receitas exclusivas.",
+"Guest shifts":"Turnos como convidado",
+"High reputation unlocks story opportunities at other venues. Your performance can unlock new contacts and recipes.":"Uma reputação alta desbloqueia oportunidades de história noutros locais. O teu desempenho pode desbloquear novos contactos e receitas.",
+"Your own bar":"O teu próprio bar",
+"At level 30, with €5,000 and 100 reputation, you can buy a bar, name it, invest in quality and hire staff. It is the career goal, not the end of the game — service continues at your own bar, with your prices, your regulars and your team.":"No nível 30, com 5 000 € e 100 de reputação, podes comprar um bar, dar-lhe um nome, investir em qualidade e contratar equipa. É o objetivo da carreira, não o fim do jogo — o serviço continua no teu bar, com os teus preços, os teus habituais e a tua equipa.",
+"What you've learned":"O que já aprendeste","Talk to guests to start learning their preferences.":"Conversa com os clientes para começares a aprender as preferências deles.",
+/* categorias, copos, gelo, guarnições */
+"Classic":"Clássico","Sour":"Sour","Modern":"Moderno","Long":"Long drink","Spritz":"Spritz","Tiki":"Tiki",
+"Rocks":"Copo rocks","Coupe":"Coupe","Martini":"Taça martini","Wine":"Copo de vinho","Highball":"Copo highball","Flute":"Taça flute",
+"coupe glass":"Taça coupe","rocks glass":"Copo rocks","martini glass":"Taça martini","wine glass":"Copo de vinho","flute glass":"Taça flute","highball glass":"Copo highball",
+"Large cube":"Cubo grande","Shaken":"Batido","Cubed":"Cubos","Hard shake":"Batido forte","Fresh ice":"Gelo novo","Crushed":"Gelo picado","Very cold":"Muito frio",
+"Orange zest":"Casca de laranja","Salt rim + lime wedge":"Borda de sal + cunha de lima","Orange slice":"Fatia de laranja","Lime wheel":"Rodela de lima",
+"3 coffee beans":"3 grãos de café","Lime wedge":"Cunha de lima","Lemon twist":"Twist de limão","Mint + lime":"Hortelã + lima","Olive":"Azeitona",
+"Blackberry + lemon":"Amora + limão","Lemon slice":"Fatia de limão","Half passion fruit":"Meio maracujá","Candied ginger":"Gengibre cristalizado",
+"Lemon twist + cherry":"Twist de limão + cereja","lime":"lima","lemon":"limão","cherry":"cereja",
+/* ingredientes */
+"Glass":"Copo highball","Rocks Glass":"Copo rocks","Martini Glass":"Taça martini","Wine Glass":"Copo de vinho",
+"Ice":"Gelo","Whisky":"Whisky","Bourbon":"Bourbon","Soda":"Soda","Lemon":"Limão","Bitters":"Bitters","Sugar":"Açúcar","Orange":"Laranja",
+"Tequila":"Tequila","Triple Sec":"Triple Sec","Lime":"Lima","Salt":"Sal","Gin":"Gin","Campari":"Campari","Sweet Vermouth":"Vermute doce",
+"Rum":"Rum","Vodka":"Vodka","Coffee Liqueur":"Licor de café","Espresso":"Café expresso","Egg White":"Clara de ovo","Dry Vermouth":"Vermute seco",
+"Mint":"Hortelã","Aperol":"Aperol","Prosecco":"Prosecco","Grapefruit Soda":"Soda de toranja","Elderflower Liqueur":"Licor de flor de sabugueiro",
+"Champagne":"Champanhe","Blackberry Liqueur":"Licor de amora","Amaretto":"Amaretto","Passion Fruit Liqueur":"Licor de maracujá",
+"Passion Fruit":"Maracujá","Amaro":"Amaro","Honey":"Mel","Ginger":"Gengibre","Orgeat":"Orgeat",
+/* notas das receitas */
+"IBA: 45 ml bourbon or rye, 1 sugar cube, a few dashes of Angostura bitters, splash of water. Dissolve the sugar with the bitters, add spirit and ice, stir gently; garnish with orange zest.":"IBA: 45 ml de bourbon ou rye, 1 cubo de açúcar, alguns dashes de bitters Angostura, um toque de água. Dissolver o açúcar com os bitters, adicionar o destilado e o gelo, mexer suavemente; guarnecer com casca de laranja.",
+"IBA: 50 ml tequila (100% agave), 20 ml triple sec, 15 ml fresh lime juice. Shake with ice, strain into a chilled coupe with a salt rim; garnish with a lime wedge.":"IBA: 50 ml de tequila (100% agave), 20 ml de triple sec, 15 ml de sumo de lima fresco. Agitar com gelo, coar para uma coupe gelada com borda de sal; guarnecer com uma cunha de lima.",
+"IBA: 30 ml gin, 30 ml Campari, 30 ml sweet red vermouth. Stir with ice, serve over a large cube in a rocks glass; garnish with an orange slice.":"IBA: 30 ml de gin, 30 ml de Campari, 30 ml de vermute tinto doce. Mexer com gelo, servir sobre um cubo grande num copo rocks; guarnecer com uma fatia de laranja.",
+"IBA: 60 ml white Cuban rum, 20 ml fresh lime juice, 2 bar spoons fine sugar. Shake with ice, fine strain into a chilled coupe.":"IBA: 60 ml de rum branco cubano, 20 ml de sumo de lima fresco, 2 colheres de bar de açúcar fino. Agitar com gelo, coar fino para uma coupe gelada.",
+"IBA 3-2-1: 90 ml Prosecco, 60 ml Aperol, 30 ml soda. Build over ice in a wine glass — Prosecco first, then Aperol, then soda; garnish with an orange slice.":"IBA 3-2-1: 90 ml de Prosecco, 60 ml de Aperol, 30 ml de soda. Montar sobre gelo num copo de vinho — primeiro o Prosecco, depois o Aperol, depois a soda; guarnecer com uma fatia de laranja.",
+"IBA: 50 ml vodka, 30 ml coffee liqueur, 10 ml sugar syrup, 1 strong espresso. Shake hard with ice for the foam, strain into a chilled martini glass; garnish with 3 coffee beans.":"IBA: 50 ml de vodka, 30 ml de licor de café, 10 ml de xarope de açúcar, 1 café expresso forte. Agitar com força com gelo para a espuma, coar para uma taça martini gelada; guarnecer com 3 grãos de café.",
+"50 ml blanco tequila, 120 ml grapefruit soda, 10 ml fresh lime juice, pinch of salt. Build over ice in a highball (salt rim optional); garnish with a lime wedge.":"50 ml de tequila blanco, 120 ml de soda de toranja, 10 ml de sumo de lima fresco, uma pitada de sal. Montar sobre gelo num copo highball (borda de sal opcional); guarnecer com uma cunha de lima.",
+"IBA: 45 ml bourbon whiskey, 25 ml fresh lemon juice, 20 ml sugar syrup, egg white optional. Shake (dry shake first if using egg white), strain over fresh ice in a rocks glass; garnish with a lemon twist.":"IBA: 45 ml de bourbon, 25 ml de sumo de limão fresco, 20 ml de xarope de açúcar, clara de ovo opcional. Agitar (primeiro sem gelo, se usares clara), coar sobre gelo novo num copo rocks; guarnecer com um twist de limão.",
+"150 ml Prosecco, 20 ml elderflower liqueur, 30 ml soda, fresh mint and a lime wedge. Build over ice in a wine glass; garnish with mint.":"150 ml de Prosecco, 20 ml de licor de flor de sabugueiro, 30 ml de soda, hortelã fresca e uma cunha de lima. Montar sobre gelo num copo de vinho; guarnecer com hortelã.",
+"IBA: 60 ml gin, 10 ml dry vermouth. Stir with ice until very cold, strain into a chilled martini glass; garnish with an olive (or a lemon twist).":"IBA: 60 ml de gin, 10 ml de vermute seco. Mexer com gelo até ficar muito frio, coar para uma taça martini gelada; guarnecer com uma azeitona (ou um twist de limão).",
+"IBA: 30 ml gin, 15 ml fresh lemon juice, 15 ml sugar syrup, 60 ml Champagne. Shake gin, lemon and syrup with ice, strain into a flute, top with Champagne; garnish with a lemon twist.":"IBA: 30 ml de gin, 15 ml de sumo de limão fresco, 15 ml de xarope de açúcar, 60 ml de champanhe. Agitar o gin, o limão e o xarope com gelo, coar para uma taça flute, completar com champanhe; guarnecer com um twist de limão.",
+"IBA: 45 ml Old Tom gin, 30 ml fresh lemon juice, 15 ml sugar syrup, 60 ml soda. Build over ice in a highball, stir gently; garnish with a lemon slice.":"IBA: 45 ml de gin Old Tom, 30 ml de sumo de limão fresco, 15 ml de xarope de açúcar, 60 ml de soda. Montar sobre gelo num copo highball, mexer suavemente; guarnecer com uma fatia de limão.",
+"Dick Bradsell, 1984: 50 ml gin, 25 ml fresh lemon juice, 15 ml sugar syrup, 15 ml blackberry liqueur. Shake gin, lemon and syrup, strain over crushed ice, drizzle the blackberry liqueur on top.":"Dick Bradsell, 1984: 50 ml de gin, 25 ml de sumo de limão fresco, 15 ml de xarope de açúcar, 15 ml de licor de amora. Agitar o gin, o limão e o xarope, coar sobre gelo picado e deixar cair o licor de amora por cima.",
+"IBA: 45 ml white Cuban rum, 20 ml fresh lime juice, 6 mint sprigs, 2 teaspoons sugar, soda. Gently muddle mint, lime and sugar, add rum and crushed ice, top with soda; garnish with mint.":"IBA: 45 ml de rum branco cubano, 20 ml de sumo de lima fresco, 6 ramos de hortelã, 2 colheres de chá de açúcar, soda. Macerar suavemente a hortelã, a lima e o açúcar, adicionar o rum e gelo picado, completar com soda; guarnecer com hortelã.",
+"Morgenthaler spec: 45 ml amaretto, 22.5 ml bourbon, 30 ml fresh lemon juice, 5 ml sugar syrup, egg white optional. Shake, strain over fresh ice in a rocks glass.":"Receita de Morgenthaler: 45 ml de amaretto, 22,5 ml de bourbon, 30 ml de sumo de limão fresco, 5 ml de xarope de açúcar, clara de ovo opcional. Agitar, coar sobre gelo novo num copo rocks.",
+"Douglas Ankrah, 2002: 50 ml vanilla vodka, 20 ml passion fruit liqueur, 50 ml passion fruit purée, 1 bar spoon vanilla sugar. Shake, fine strain into a coupe, garnish with half a passion fruit; the Prosecco shot is served on the side, never mixed in.":"Douglas Ankrah, 2002: 50 ml de vodka de baunilha, 20 ml de licor de maracujá, 50 ml de puré de maracujá, 1 colher de bar de açúcar baunilhado. Agitar, coar fino para uma coupe, guarnecer com meio maracujá; o shot de Prosecco serve-se à parte, nunca misturado.",
+"Sam Ross, 2007 — equal parts: 22.5 ml bourbon, 22.5 ml Aperol, 22.5 ml amaro (Nonino), 22.5 ml fresh lemon juice. Shake, fine strain into a chilled coupe.":"Sam Ross, 2007 — partes iguais: 22,5 ml de bourbon, 22,5 ml de Aperol, 22,5 ml de amaro (Nonino), 22,5 ml de sumo de limão fresco. Agitar, coar fino para uma coupe gelada.",
+"Sam Ross, 2005: 60 ml blended Scotch, 22.5 ml fresh lemon juice, 22.5 ml honey-ginger syrup. Shake, strain over a large cube, float 7.5 ml peaty Islay Scotch on top; garnish with candied ginger.":"Sam Ross, 2005: 60 ml de Scotch blended, 22,5 ml de sumo de limão fresco, 22,5 ml de xarope de mel e gengibre. Agitar, coar sobre um cubo grande, flutuar 7,5 ml de Scotch de Islay turfado por cima; guarnecer com gengibre cristalizado.",
+"Trader Vic, 1944: 60 ml aged Jamaican rum, 15 ml fresh lime juice, 15 ml orange curaçao, 7.5 ml orgeat, 7.5 ml sugar syrup. Shake with crushed ice, pour unstrained into a rocks glass; garnish with mint and a lime shell.":"Trader Vic, 1944: 60 ml de rum jamaicano envelhecido, 15 ml de sumo de lima fresco, 15 ml de curaçao de laranja, 7,5 ml de orgeat, 7,5 ml de xarope de açúcar. Agitar com gelo picado, verter sem coar para um copo rocks; guarnecer com hortelã e a casca da lima.",
+/* locais / equipamento / upgrades */
+"Neighborhood Pub":"Pub de bairro","Your first home. Warm, busy and forgiving.":"A tua primeira casa. Acolhedora, movimentada e tolerante.",
+"Cocktail Lounge":"Lounge de cocktails","Precision and presentation matter.":"A precisão e a apresentação contam.",
+"Nightclub":"Discoteca","Fast tickets, loud music, big tips.":"Pedidos rápidos, música alta, boas gorjetas.",
+"Beach Bar":"Bar de praia","Sunset service and guest shifts.":"Serviço ao pôr do sol e turnos como convidado.",
+"Whisky Bar":"Bar de whisky","A serious room for serious spirits.":"Uma sala séria para destilados sérios.",
+"Luxury Hotel":"Hotel de luxo","Discretion, elegance and impossible standards.":"Discrição, elegância e padrões impossíveis.",
+"Unlocked":"Desbloqueado","Travel":"Trabalhar aqui","Ice machine":"Máquina de gelo","Slower patience loss":"Perda de paciência mais lenta",
+"Precision tools":"Ferramentas de precisão","Better quality":"Melhor qualidade","Premium glassware":"Copos premium","10% better tips":"Gorjetas 10% melhores",
+"OWNED":"ADQUIRIDO","Buy":"Comprar","Upgrade installed":"Upgrade instalado",
+/* o meu bar */
+"The big goal of your career — and the start of your life as an owner. Opening your bar is a milestone, not the end: shifts, regulars, new recipes and upgrades all continue after opening night.":"O grande objetivo da tua carreira — e o início da tua vida como dono. Abrir o teu bar é um marco, não o fim: turnos, habituais, novas receitas e upgrades continuam depois da noite de abertura.",
+"Requirements":"Requisitos","Level 30 • €5,000 • Reputation 100":"Nível 30 • 5 000 € • Reputação 100","Open your bar — €5,000":"Abrir o teu bar — 5 000 €",
+"Your own establishment — and the game goes on. Keep working shifts here, grow your regulars, invest and hire. There is no final screen: the bar is yours to run.":"O teu próprio estabelecimento — e o jogo continua. Continua a fazer turnos aqui, faz crescer os teus habituais, investe e contrata. Não há ecrã final: o bar é teu para gerir.",
+"Price":"Preço","Quality":"Qualidade","Comfort":"Conforto","Invest":"Investir",
+"Raise prices":"Subir preços","Higher revenue; guests expect more.":"Mais receita; os clientes esperam mais.",
+"Upgrade quality":"Melhorar qualidade","Better tips and reputation.":"Melhores gorjetas e reputação.",
+"Improve comfort":"Melhorar conforto","Regulars are more likely to visit.":"Os habituais têm mais probabilidade de visitar.",
+"Staff":"Equipa","No staff yet.":"Ainda sem equipa.","Hire bartender — €600":"Contratar bartender — 600 €","Rename bar":"Renomear bar","Name your bar":"Nome do teu bar",
+"You opened your own bar!":"Abriste o teu próprio bar!",
+"Work the first shift":"Trabalhar o primeiro turno","See my bar":"Ver o meu bar",
+"Prices are already at the maximum (×1.8).":"Os preços já estão no máximo (×1,8).","Already at maximum level.":"Já está no nível máximo.",
+"Business upgraded":"Negócio melhorado","New bartender hired":"Novo bartender contratado",
+/* definições */
+"Settings & Test Tools":"Definições e Ferramentas de Teste","Sound":"Som","Vibration":"Vibração",
+"Short buzz on perfect drinks, level ups and guests leaving.":"Vibração curta em bebidas perfeitas, subidas de nível e clientes que saem.",
+"Save transfer":"Transferência de save",
+"Export your progress to a file/code, or import it on a new phone. Keep the code private — it is your whole career.":"Exporta o teu progresso para um ficheiro/código, ou importa-o num telemóvel novo. Mantém o código privado — é toda a tua carreira.",
+"Paste a save code here to import it":"Cola aqui um código de save para o importar","Save code":"Código de save",
+"Export save":"Exportar save","Import code":"Importar código","Import file":"Importar ficheiro",
+"Fast mode":"Modo rápido","One ticket per shift instead of the full rush.":"Um pedido por turno em vez da enchente completa.",
+"Build":"Versão","Diagnostics run real behaviour checks and restore your save afterwards.":"Os diagnósticos executam verificações reais de comportamento e repõem o teu save no fim.",
+"Run diagnostics":"Executar diagnósticos","Reset all progress":"Apagar todo o progresso",
+"ON":"Ligado","OFF":"Desligado","Sound ON":"Som ligado","Sound OFF":"Som desligado",
+"Vibration ON":"Vibração ligada","Vibration OFF":"Vibração desligada","Fast mode ON":"Modo rápido ligado","Fast mode OFF":"Modo rápido desligado",
+"Could not export save.":"Não foi possível exportar o save.","Save exported — file downloaded and code copied.":"Save exportado — ficheiro descarregado e código copiado.",
+"Import this save? It replaces the progress on this device.":"Importar este save? Substitui o progresso neste dispositivo.",
+"That save code could not be read.":"Não foi possível ler esse código de save.","Could not read that file.":"Não foi possível ler esse ficheiro.",
+"Delete all The Night Shift progress on this device?":"Apagar todo o progresso do The Night Shift neste dispositivo?",
+"Could not save progress on this device.":"Não foi possível guardar o progresso neste dispositivo.",
+/* diagnósticos */
+"Core functions":"Funções principais","Recipe data integrity":"Integridade dos dados das receitas","Technique timing zones":"Zonas de tempo da técnica",
+"User text is escaped":"Texto do utilizador é escapado","Corrupted save is repaired":"Save corrompido é reparado","Small save is recognised":"Save pequeno é reconhecido",
+"Tickets do not repeat guests":"Pedidos não repetem clientes","Event queue keeps every event":"Fila de eventos guarda todos os eventos",
+"Locked recipes hide their spec":"Receitas bloqueadas escondem a receita","Audio context is reused":"Contexto de áudio é reutilizado",
+"Modals do not stack duplicates":"Modais não empilham duplicados","Save export/import round-trips":"Exportar/importar save faz ida e volta",
+"Sound and vibration helpers":"Ajudantes de som e vibração","Save round-trips":"Save faz ida e volta","Language dictionary":"Dicionário de idioma",
+/* eventos de história */
+"STORY EVENT":"EVENTO DE HISTÓRIA","Story event completed • reward claimed once":"Evento de história concluído • recompensa reclamada uma vez",
+"The Broken Glass":"O Copo Partido","A tray slips during your first rush. Maya teaches you to reset without panicking.":"Uma bandeja escorrega na tua primeira enchente. A Maya ensina-te a recomeçar sem entrar em pânico.",
+"The Regular's Test":"O Teste da Habitual","Nina asks for something outside her usual order.":"A Nina pede algo fora do pedido habitual dela.",
+"Rainy Friday":"Sexta-Feira Chuvosa","The room fills unexpectedly. Your speed is put to the test.":"A sala enche inesperadamente. A tua velocidade é posta à prova.",
+"The Review":"A Crítica","A local drinks writer has been watching the bar all night.":"Um crítico de bebidas local esteve a observar o bar toda a noite.",
+"Guest Shift Offer":"Oferta de Turno como Convidado","Iris offers you a guest shift at Sol y Sal.":"A Iris oferece-te um turno como convidado no Sol y Sal.",
+"The Rival":"O Rival","A famous bartender challenges you to a three-drink speed round.":"Um bartender famoso desafia-te para uma ronda de velocidade de três bebidas.",
+"A Name of Your Own":"Um Nome Só Teu","The Aster Hotel manager asks you to lead a pop-up.":"O gerente do Aster Hotel pede-te para liderares um pop-up.",
+"The Keys":"As Chaves","Your reputation is strong enough to open your own bar.":"A tua reputação é forte o suficiente para abrires o teu próprio bar.",
+/* erros de arranque */
+"The Night Shift could not start":"O The Night Shift não conseguiu arrancar",
+"A JavaScript error stopped the game from loading.":"Um erro de JavaScript impediu o jogo de carregar.",
+"Take a screenshot of this message and send it to the developer.":"Tira uma captura de ecrã desta mensagem e envia-a ao programador.",
+"Startup error:":"Erro de arranque:","Unknown error":"Erro desconhecido"
+};
+const PT_PATTERNS=[
+ [/^Build (.+)$/,"Versão $1"],
+ [/^Likes: (.+)$/,"Gosta de: $1"],
+ [/^(.+) \(optional\)$/,m=>trText(m[1])+" (opcional)"],
+ [/^Unlock at level (\d+)$/,"Desbloqueia no nível $1"],
+ [/^Knowledge 2$/,"Conhecimento 2"],
+ [/^Level (\d+)$/,"Nível $1"],[/^Lv (\d+)$/,"Nv. $1"],
+ [/^Shift (\d+)$/,"Turno $1"],
+ [/^(\d+) skill points$/,"$1 pontos de competência"],
+ [/^Served (\d+)$/,"Servidos $1"],[/^Perfect (\d+)$/,"Perfeitos $1"],[/^Regulars (\d+)$/,"Habituais $1"],
+ [/^(\d+) active$/,"$1 ativos"],
+ [/^Make the (.+)$/,"Preparar: $1"],[/^Serve (.+)$/,"Servir $1"],[/^Talk to (.+)$/,"Conversar com $1"],
+ [/^Start (.+)$/,m=>"Começar: "+trText(m[1])],
+ [/^Start a shift at (.+)$/,"Começar um turno em $1"],
+ [/^Reward ×(.+)$/,"Recompensa ×$1"],
+ [/^Reward: \+(\d+) XP • €(\d+) • \+(\d+) reputation$/,"Recompensa: +$1 XP • $2 € • +$3 de reputação"],
+ [/^Unlock at level (\d+) \+ Knowledge 2$/,"Desbloqueia no nível $1 + Conhecimento 2"],
+ [/^Visits: (\d+)$/,"Visitas: $1"],[/^Favorite: (.+)$/,"Favorito: $1"],
+ [/^Learned: (.+)$/,m=>"Aprendido: "+m[1].split(", ").map(x=>trText(x)).join(", ")],
+ [/^(\d+) guests have revealed preferences\.$/,"$1 clientes revelaram preferências."],
+ [/^Level up! \+3 skill points — (.+)$/,m=>"Subiste de nível! +3 pontos de competência — "+trText(m[1])],
+ [/^New venue unlocked: (.+)$/,"Novo local desbloqueado: $1"],
+ [/^Recipe learned: (.+)$/,"Receita aprendida: $1"],
+ [/^Now working at (.+) — current tickets keep their original bar rates$/,"Agora a trabalhar em $1 — os pedidos atuais mantêm os preços do bar original"],
+ [/^Now working at (.+)$/,"Agora a trabalhar em $1"],
+ [/^Shift abandoned • reputation -(\d+)$/,"Turno abandonado • reputação -$1"],
+ [/^Abandon the current shift\? (\d+) unserved guest\(s\) will leave and your reputation will drop\.$/,"Abandonar o turno atual? $1 cliente(s) por servir vão sair e a tua reputação vai baixar."],
+ [/^(.+) left without being served • reputation -2$/,"$1 saiu sem atendimento • reputação -2"],
+ [/^(.+) became a regular! ❤️$/,"$1 tornou-se habitual! ❤️"],
+ [/^You have already read (.+) this visit\.$/,"Já leste $1 nesta visita."],
+ [/^(.+) seems to prefer (\w+) drinks\.$/,m=>m[1]+" parece preferir bebidas de perfil "+trText(m[2])+"."],
+ [/^(.+) wants their drink now — one good conversation per visit\.$/,"$1 quer a bebida agora — uma boa conversa por visita."],
+ [/^(.+) shared a preference\. \+(\d+) relationship$/,"$1 partilhou uma preferência. +$2 de relação"],
+ [/^Good conversation • relationship \+(\d+)$/,"Boa conversa • relação +$1"],
+ [/^Removed (.+)$/,m=>"Removido: "+trText(m[1])],
+ [/^Preparation complete • (\d+)\/100 • Ready to serve$/,"Preparação concluída • $1/100 • Pronto a servir"],
+ [/^(Perfect|Served) (.+) • \+(\d+) XP • €(\d+)$/,m=>trText(m[1])+" "+m[2]+" • +"+m[3]+" XP • "+m[4]+" €"],
+ [/^Equipment: (.+)$/,m=>"Equipamento: "+trText(m[1])],
+ [/^Technique: (.+)$/,m=>"Técnica: "+trText(m[1])],
+ [/^Save imported\. Welcome back, (.+)\.$/,"Save importado. Bem-vindo de volta, $1."],
+ [/^QA diagnostics: (\d+)\/(\d+) passed$/,"Diagnósticos QA: $1/$2 aprovados"],
+ [/^The big career goal is yours — (.+)\. This is a milestone, not the end: shifts, regulars, recipes and upgrades continue, now at your own bar, at your prices\.$/,"O grande objetivo da carreira é teu — $1. Isto é um marco, não o fim: turnos, habituais, receitas e upgrades continuam, agora no teu bar, aos teus preços."]
+];
+function trCore(s){
+ if(PT[s]!==undefined)return PT[s];
+ for(const [re,rep] of PT_PATTERNS){const m=s.match(re);if(m)return typeof rep==="function"?rep(m):s.replace(re,rep)}
+ if(s.includes(" • ")){const parts=s.split(" • ");const out=parts.map(p=>trText(p));if(out.some((p,i)=>p!==parts[i]))return out.join(" • ")}
+ if(s.includes(" + ")){const parts=s.split(" + ");const out=parts.map(p=>trText(p));if(out.some((p,i)=>p!==parts[i]))return out.join(" + ")}
+ if(s.includes(" — ")){const parts=s.split(" — ");const out=parts.map(p=>trText(p));if(out.some((p,i)=>p!==parts[i]))return out.join(" — ")}
+ const pre=s.match(/^([^\p{L}]+)([\p{L}].*)$/u);
+ if(pre){const rest=trCore(pre[2]);if(rest!==pre[2])return pre[1]+rest}
+ const num=s.match(/^(\d+\.\s+)(.+)$/);
+ if(num){const rest=trText(num[2]);if(rest!==num[2])return num[1]+rest}
+ return s;
+}
+function trText(s){
+ if(typeof s!=="string"||curLang()!=="pt")return s;
+ const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+ if(!m[2])return s;
+ return m[1]+trCore(m[2])+m[3];
+}
+function translateNode(root){
+ if(curLang()!=="pt"||!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const texts=[];while(walker.nextNode())texts.push(walker.currentNode);
+ for(const n of texts){
+  const p=n.parentElement;
+  if(!p||p.closest("script,style,textarea"))continue;
+  const v=trText(n.nodeValue);
+  if(v!==n.nodeValue)n.nodeValue=v;
+ }
+ const els=root.querySelectorAll?root.querySelectorAll("[aria-label],[title],[placeholder]"):[];
+ els.forEach(el=>{for(const a of ["aria-label","title","placeholder"]){
+  if(el.hasAttribute(a)){const v=trText(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}
+ }});
+ if(root.getAttribute)for(const a of ["aria-label","title","placeholder"]){
+  if(root.hasAttribute(a)){const v=trText(root.getAttribute(a));if(v!==root.getAttribute(a))root.setAttribute(a,v)}
+ }
+}
+let i18nObserver=null;
+function startI18nObserver(){
+ if(i18nObserver||!document.body)return;
+ i18nObserver=new MutationObserver(muts=>{
+  if(curLang()!=="pt")return;
+  i18nObserver.disconnect();
+  try{for(const mu of muts){
+   if(mu.type==="characterData")translateNode(mu.target.parentElement||document.body);
+   else if(mu.type==="attributes")translateNode(mu.target);
+   else mu.addedNodes.forEach(n=>{if(n.nodeType===1)translateNode(n);else if(n.nodeType===3&&n.parentElement)translateNode(n.parentElement)});
+  }}finally{observeI18n()}
+ });
+ observeI18n();
+}
+function observeI18n(){if(i18nObserver&&document.body)i18nObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]})}
+function applyLang(){
+ const l=curLang();
+ document.documentElement.lang=l==="pt"?"pt-PT":"en";
+ document.title=l==="pt"?"The Night Shift — Bartender":"The Night Shift — Bartender";
+ const meta=document.querySelector('meta[name="description"]');
+ if(meta)meta.setAttribute("content",l==="pt"?"Uma simulação da carreira de bartender: trabalha turnos, domina cocktails clássicos e modernos, cria habituais e abre o teu próprio bar.":"A bartender career simulation: work shifts, master classic and modern cocktails, build your regulars and open your own bar.");
+}
+function langSelectorHTML(){
+ const l=curLang();
+ const btn=(code,label)=>'<button class="secondary" style="min-width:104px;'+(l===code?"outline:2px solid var(--a);background:#36233f;font-weight:800":"")+'" aria-pressed="'+(l===code)+'" onclick="setLang(\''+code+'\')">'+label+'</button>';
+ return '<div class="wrap" style="justify-content:center;margin:14px 0 4px" role="group" aria-label="Language / Idioma">'+btn("en","English")+btn("pt","Português")+'</div>';
+}
+function setLang(l){
+ if(l!=="en"&&l!=="pt")return;
+ S.lang=l;save();applyLang();
+ const stack=document.getElementById("toastStack");if(stack)stack.innerHTML="";
+ const hadSettings=!!document.querySelector(".settingsModal");
+ document.querySelectorAll(".modal").forEach(m=>{if(!m.classList.contains("eventModal"))m.remove()});
+ if(gameStarted)render();else titleScreen();
+ if(hadSettings)settings();
+}
+const _nativeConfirm=window.confirm.bind(window),_nativePrompt=window.prompt.bind(window);
+window.confirm=function(msg){return _nativeConfirm(trText(String(msg)))};
+window.prompt=function(msg,def){return _nativePrompt(trText(String(msg)),def)};
+if(document.body)startI18nObserver();else document.addEventListener("DOMContentLoaded",startI18nObserver);
+
 const DRINKS=[
 {id:1,name:"Old Fashioned",cat:"Classic",tech:"Stir",tool:"barspoon",glass:"Rocks",ice:"Large cube",garnish:"Orange zest",need:["Rocks Glass","Ice","Bourbon","Bitters","Sugar","Orange"],pay:18,xp:14,notes:"IBA: 45 ml bourbon or rye, 1 sugar cube, a few dashes of Angostura bitters, splash of water. Dissolve the sugar with the bitters, add spirit and ice, stir gently; garnish with orange zest.",unlock:1},
 {id:2,name:"Margarita",cat:"Sour",tech:"Shake",tool:"shaker",glass:"Coupe",ice:"Shaken",garnish:"Salt rim + lime wedge",need:["Coupe","Ice","Tequila","Triple Sec","Lime","Salt"],pay:20,xp:16,notes:"IBA: 50 ml tequila (100% agave), 20 ml triple sec, 15 ml fresh lime juice. Shake with ice, strain into a chilled coupe with a salt rim; garnish with a lime wedge.",unlock:1},
@@ -352,7 +700,7 @@ function avatarSVG(raw,size){
  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Bartender avatar" style="display:inline-block;vertical-align:middle">${backHair}${torso}<rect x="45" y="56" width="10" height="14" rx="4" fill="${skin}"/><circle cx="33" cy="40" r="4" fill="${skin}"/><circle cx="67" cy="40" r="4" fill="${skin}"/><ellipse cx="50" cy="39" rx="17" ry="19" fill="${skin}"/>${beardSvg}${hairSvg}<path d="M39 34 Q43 32 46 34 M54 34 Q57 32 61 34" stroke="${hair}" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="43" cy="39" r="1.9" fill="#222"/><circle cx="57" cy="39" r="1.9" fill="#222"/>${lashes}<path d="M50 41 L49 46 Q50 47 52 46" stroke="#00000044" stroke-width="1.3" fill="none" stroke-linecap="round"/>${blush}<path d="M44 51 Q50 55 56 51" stroke="${lips}" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 }
 function fresh(){return{
-tab:"home",guide:"recipes",guideSearch:"",version:GAME_VERSION,profileCreated:false,
+tab:"home",guide:"recipes",guideSearch:"",version:GAME_VERSION,profileCreated:false,lang:detectLang(),
 lvl:1,xp:0,money:35,rep:0,shift:0,served:0,perfect:0,
 points:0,active:0,orders:[],event:null,eventQueue:[],seen:[],prep:null,claimedEvents:[],
 skills:{speed:1,mixology:1,knowledge:1,charm:1,perception:1,management:1},
@@ -433,6 +781,7 @@ function migrate(){
  S.settings.sound=typeof S.settings.sound==="boolean"?S.settings.sound:true;
  S.settings.fastMode=typeof S.settings.fastMode==="boolean"?S.settings.fastMode:false;
  S.settings.vibrate=typeof S.settings.vibrate==="boolean"?S.settings.vibrate:true;
+ S.lang=(S.lang==="pt"||S.lang==="en")?S.lang:detectLang();
  S.character=normalizeCharacter(S.character);
  if(S.prep){
   let p=S.prep,o=(p&&typeof p==="object")?S.orders.find(x=>x.id===p.orderId):null;
@@ -501,11 +850,11 @@ function hasSavedGame(){try{
  if(["name","gender","skinTone","hairStyle","hairColor","beard","outfit","outfitColor","skin"].some(k=>c[k]!==undefined&&c[k]!==f[k]))return true;
  if(d.ownName&&d.ownName!=="The Night Shift")return true;
  return false}catch(e){return false}}
-function startNewGame(){if(hasSavedGame()&&!confirm("Start a new game? This replaces the current local save."))return;S=fresh();migrate();save();render();customize(true)}
+function startNewGame(){if(hasSavedGame()&&!confirm("Start a new game? This replaces the current local save."))return;const keepLang=curLang();S=fresh();S.lang=keepLang;migrate();save();render();customize(true)}
 function continueGame(){if(hasSavedGame()){migrate();save();render()}else{toast("No saved game found.")}}
 function showTutorial(){openModal("tutorialModal",'<div class="panel"><div class="tiny gold">THE NIGHT SHIFT</div><h2>📖 Tutorial</h2><div class="card"><b>Work shifts</b><p class="small muted">Serve customers, make cocktails and build your reputation.</p></div><div class="card"><b>Prepare drinks</b><p class="small muted">Add ingredients, choose equipment and choose a mixing technique. Correct choices score higher.</p></div><div class="card"><b>Build your career</b><p class="small muted">Earn XP, unlock skills and meet guests who can become regulars.</p></div><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>')}
 function showCredits(){openModal("creditsModal",'<div class="panel" style="text-align:center"><div>'+drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),84)+'</div><h2>The Night Shift</h2><p class="muted">A bartender career simulation.</p><div class="line"></div><p class="small">Independent game project.</p><p class="tiny muted">'+GAME_VERSION+'</p><button class="primary" onclick="this.closest(\'.modal\').remove()">Back</button></div>')}
-function titleScreen(){let saved=hasSavedGame();document.getElementById("app").innerHTML='<div class="menuScreen"><div class="menuLogo"><div class="menuGlass">'+drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),96)+'</div><h1>THE NIGHT SHIFT</h1><p>THE BAR NEVER SLEEPS</p><div class="menuButtons"><button class="menuBtn primary" onclick="startNewGame()">START GAME</button><button class="menuBtn secondary" '+(saved?"":"disabled")+' onclick="continueGame()">CONTINUE GAME</button><button class="menuBtn secondary" onclick="showTutorial()">TUTORIAL</button><button class="menuBtn secondary" onclick="showCredits()">CREDITS</button><button class="menuBtn secondary" onclick="toast(\'You can close this browser tab.\')">EXIT</button></div><div class="tiny muted" style="margin-top:18px">Build '+GAME_VERSION+'</div></div></div>'}
+function titleScreen(){let saved=hasSavedGame();document.getElementById("app").innerHTML='<div class="menuScreen"><div class="menuLogo"><div class="menuGlass">'+drinkSVG(DRINKS.find(d=>d.name==="Dry Martini"),96)+'</div><h1>THE NIGHT SHIFT</h1><p>THE BAR NEVER SLEEPS</p>'+langSelectorHTML()+'<div class="menuButtons"><button class="menuBtn primary" onclick="startNewGame()">START GAME</button><button class="menuBtn secondary" '+(saved?"":"disabled")+' onclick="continueGame()">CONTINUE GAME</button><button class="menuBtn secondary" onclick="showTutorial()">TUTORIAL</button><button class="menuBtn secondary" onclick="showCredits()">CREDITS</button><button class="menuBtn secondary" onclick="toast(\'You can close this browser tab.\')">EXIT</button></div><div class="tiny muted" style="margin-top:18px">Build '+GAME_VERSION+'</div></div></div>'}
 function render(){
  gameStarted=true;
  if(S.prep){renderPreparation();if(S.event)eventModal();return}
@@ -550,7 +899,7 @@ function shift(){
  let rel=S.people[p.id]?.rel||0;
  return`<div class="panel"><div class="row"><b>Live ticket board</b><span class="gold">${S.orders.filter(x=>!x.done).length} active</span></div><div class="ticketGrid">${S.orders.map((x,i)=>{let pp=personById(x.person),dd=drinkById(x.drink);return`<button class="ticket ${i===S.active?"active ":""}${x.patience<25&&!x.done?"urgent":""}" onclick="selectTicket(${i})"><div class="row"><span>${pp.emoji} <b>${pp.name}</b>${S.people[pp.id]?.regular?" • ⭐":""}</span><span id="pat-${i}">${x.done?(x.left?"✗":"✓"):Math.max(0,Math.round(x.patience))+"%"}</span></div><div class="tiny muted ticketDrink">${drinkSVG(dd,24)} ${dd.name}</div></button>`}).join("")}</div></div>
 <div class="panel"><div class="customer"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b>${S.people[p.id]?.regular?` <span class="tag">REGULAR</span>`:""}<div class="small muted">${p.bio}</div></div></div><div class="row" style="margin-top:8px"><span class="small">Patience</span><span id="patNum" class="${o.patience<25?"bad":"gold"}">${Math.max(0,Math.round(o.patience))}%</span></div><div class="meter"><i id="patMeter" style="width:${Math.min(100,Math.max(0,o.patience))}%"></i></div>${o.done?`<p style="font-size:16px">${o.left?"✗ <b>"+p.name+"</b> left without being served.":"✓ <b>"+d.name+"</b> served to <b>"+p.name+"</b>."}</p><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${iconSVG(x,18)} ${x}</span>`).join("")}</div><div class="wrap" style="margin-top:10px">${S.orders.some(x=>!x.done)?`<button class="primary" onclick="selectTicket(${S.orders.findIndex(x=>!x.done)})">Next guest</button>`:`<button class="primary" onclick="shiftSummary()">Shift summary</button>`}</div>`
- :`<p style="font-size:16px">“${S.people[p.id]?.regular&&rel>50?"Good to see you again. ":""}I'll have a <b>${d.name}</b>.”</p><div class="wrap"><button class="secondary" onclick="dialogue('${p.id}')">💬 Talk</button><button class="secondary" onclick="nav('guide')">📚 Guide</button><button class="secondary" onclick="askClue('${p.id}')">👀 Read guest</button></div><h3>Make the ${d.name}</h3><div class="actions">${ING.map(x=>`<button class="${o.build.includes(x)?"selected":""}" onclick="pick('${x.replace(/'/g,"\\\\'")}')"><span>${iconSVG(x,32)}</span>${x}</button>`).join("")}</div><h3>Build</h3><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${iconSVG(x,18)} ${x}</span>`).join("")||"<span class='muted tiny'>Nothing yet</span>"}</div><div class="wrap" style="margin-top:10px">${o.prepared?`<button class="primary" onclick="serveOrder()">${drinkSVG(d,22)} Serve ${d.name}</button>`:`<button class="primary" onclick="openPreparation()">Make Cocktail</button>`}<button class="secondary" onclick="clearBuild()">Clear</button></div>`}</div>`
+ :`<p style="font-size:16px">“${S.people[p.id]?.regular&&rel>50?"Good to see you again. ":""}I'll have a <b>${d.name}</b>.”</p><div class="wrap"><button class="secondary" onclick="dialogue('${p.id}')">💬 Talk</button><button class="secondary" onclick="nav('guide')">📚 Guide</button><button class="secondary" onclick="askClue('${p.id}')">👀 Read guest</button></div><h3>Make the ${d.name}</h3><div class="actions">${ING.map(x=>`<button class="${o.build.includes(x)?"selected":""}" onclick="pick('${x.replace(/'/g,"\\\\'")}')"><span>${iconSVG(x,32)}</span>${x}</button>`).join("")}</div><h3>Your build</h3><div class="chips">${o.build.map((x,i)=>`<span class="chip">${i+1}. ${iconSVG(x,18)} ${x}</span>`).join("")||"<span class='muted tiny'>Nothing yet</span>"}</div><div class="wrap" style="margin-top:10px">${o.prepared?`<button class="primary" onclick="serveOrder()">${drinkSVG(d,22)} Serve ${d.name}</button>`:`<button class="primary" onclick="openPreparation()">Make Cocktail</button>`}<button class="secondary" onclick="clearBuild()">Clear</button></div>`}</div>`
 }
 function pick(x){let o=S.orders[S.active];if(!o||o.done)return;o.build.push(x);let drain=Math.max(1,(S.up.ice?2:3)-Math.floor((S.skills.speed-1)/3));o.patience=Math.max(0,o.patience-drain);sound(330,.025);save();if(checkPatience(o))return;render()}
 function clearBuild(){let o=S.orders[S.active];if(!o||o.done)return;o.build=[];save();render()}
@@ -835,10 +1184,10 @@ function guide(){
 }
 function recipes(){
  return`<input class="search" aria-label="Search recipes" placeholder="Search cocktail, ingredient or technique..." value="${esc(S.guideSearch||"")}" oninput="S.guideSearch=this.value;filterRecipes(this.value)"><div id="recipeList">${DRINKS.map(d=>{let known=S.recipes.includes(d.id);
-  if(!known)return`<div class="card recipeCard locked" data-search="${(d.name+" "+d.cat+" locked").toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><p class="small muted">Ingredients and spec are revealed when you learn this recipe.</p><span class="bad tiny">🔒 Unlock at level ${d.unlock} + Knowledge 2</span></div>`;
-  return`<div class="card recipeCard" data-search="${(d.name+" "+d.need.join(" ")+" "+d.tech+" "+d.cat).toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><div class="tiny muted">${d.tech}${STRAINED_DRINKS.includes(d.id)?" + Strain":""} • ${(PREP_TOOLS.find(x=>x.id===d.tool)||{}).name||""} • ${d.glass} • ${d.ice} • ${d.garnish}</div><div class="chips" style="margin-top:6px">${d.need.map(x=>`<span class="chip">${iconSVG(x,20)} ${x}${(d.optional||[]).includes(x)?" (optional)":""}</span>`).join("")}</div><p class="small">${d.notes}</p><span class="good tiny">✓ Known recipe</span></div>`}).join("")}</div>`
+  if(!known)return`<div class="card recipeCard locked" data-search="${(d.name+" "+d.cat+" "+trText(d.cat)+" locked").toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><p class="small muted">Ingredients and spec are revealed when you learn this recipe.</p><span class="bad tiny">🔒 Unlock at level ${d.unlock} + Knowledge 2</span></div>`;
+  return`<div class="card recipeCard" data-search="${(d.name+" "+d.need.join(" ")+" "+d.need.map(x=>trText(x)).join(" ")+" "+d.tech+" "+trText(d.tech)+" "+d.cat+" "+trText(d.cat)).toLowerCase()}"><div class="row"><b class="recipeTitle">${drinkSVG(d,34)} ${d.name}</b><span class="tag">${d.cat}</span></div><div class="tiny muted">${d.tech}${STRAINED_DRINKS.includes(d.id)?" + Strain":""} • ${(PREP_TOOLS.find(x=>x.id===d.tool)||{}).name||""} • ${d.glass} • ${d.ice} • ${d.garnish}</div><div class="chips" style="margin-top:6px">${d.need.map(x=>`<span class="chip">${iconSVG(x,20)} ${x}${(d.optional||[]).includes(x)?" (optional)":""}</span>`).join("")}</div><p class="small">${d.notes}</p><span class="good tiny">✓ Known recipe</span></div>`}).join("")}</div>`
 }
-function filterRecipes(q){q=q.toLowerCase();document.querySelectorAll(".recipeCard").forEach(el=>el.style.display=el.dataset.search.includes(q)?"block":"none")}
+function filterRecipes(q){const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");q=norm(q);document.querySelectorAll(".recipeCard").forEach(el=>el.style.display=norm(el.dataset.search).includes(q)?"block":"none")}
 function techGuide(){return Object.entries(TECHS).map(([k,v])=>`<div class="card"><b class="recipeTitle">${techSVG(k.split(" + ")[0],30)} ${k}</b><p class="small muted">${v}</p></div>`).join("")}
 function basicGuide(){return`<div class="card"><b>Become a regular's favorite</b><ol class="small"><li>Make their requested drink correctly.</li><li>Talk and learn preferences.</li><li>Remember their usual.</li><li>Use your Perception skill to read clues.</li><li>Surprise them with something that fits their taste.</li></ol></div><div class="card"><b>Recipe discovery</b><p class="small muted">Knowledge and career progress reveal additional cocktails. Guest shifts will eventually introduce exclusive recipes.</p></div><div class="card"><b>Guest shifts</b><p class="small muted">High reputation unlocks story opportunities at other venues. Your performance can unlock new contacts and recipes.</p></div><div class="card"><b>Your own bar</b><p class="small muted">At level 30, with €5,000 and 100 reputation, you can buy a bar, name it, invest in quality and hire staff. It is the career goal, not the end of the game — service continues at your own bar, with your prices, your regulars and your team.</p></div>`}
 function knownGuide(){return`<div class="card"><b>What you've learned</b><p class="small muted">${Object.values(S.people).filter(x=>x.known?.length).length} guests have revealed preferences.</p></div>${PEOPLE.filter(p=>S.people[p.id]?.known?.length).map(p=>`<div class="card"><b>${p.name}</b><div class="tiny gold">${esc(S.people[p.id].known.join(" • "))}</div><div class="tiny muted">${p.secret}</div></div>`).join("")||"<p class='muted small'>Talk to guests to start learning their preferences.</p>"}`}
@@ -890,7 +1239,7 @@ function importSaveData(text){
   if(!confirm("Import this save? It replaces the progress on this device."))return false;
   S=d;migrate();save();gameStarted=false;
   document.querySelectorAll(".modal").forEach(m=>m.remove());
-  titleScreen();toast("Save imported. Welcome back, "+S.character.name+".");
+  applyLang();titleScreen();toast("Save imported. Welcome back, "+S.character.name+".");
   return true;
  }catch(e){toast("That save code could not be read.");sfx("error");return false}
 }
@@ -909,7 +1258,7 @@ function toggleFastMode(btn){
 }
 function closeSettingsModal(){closeTopModal()}
 function settings(){
- openModal("settingsModal",`<div class="panel"><h2>⚙️ Settings & Test Tools</h2><div class="card"><div class="row"><b>Sound</b><button id="soundToggle" class="secondary" aria-pressed="${S.settings.sound}" onclick="toggleSound(this)">${S.settings.sound?"ON":"OFF"}</button></div></div><div class="card"><div class="row"><b>Vibration</b><button id="vibrateToggle" class="secondary" aria-pressed="${S.settings.vibrate}" onclick="toggleVibrate(this)">${S.settings.vibrate?"ON":"OFF"}</button></div><div class="tiny muted">Short buzz on perfect drinks, level ups and guests leaving.</div></div><div class="card"><b>Save transfer</b><div class="tiny muted">Export your progress to a file/code, or import it on a new phone. Keep the code private — it is your whole career.</div><textarea id="saveCodeBox" class="saveBox" placeholder="Paste a save code here to import it" aria-label="Save code"></textarea><div class="wrap" style="margin-top:7px"><button class="secondary" onclick="exportSave()">⬇ Export save</button><button class="secondary" onclick="importSaveFromBox()">⬆ Import code</button><label class="secondary" style="display:inline-grid;place-items:center;cursor:pointer">📂 Import file<input type="file" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="importSaveFile(this)"></label></div></div><div class="card"><div class="row"><b>Fast mode</b><button id="fastToggle" class="secondary" aria-pressed="${S.settings.fastMode}" onclick="toggleFastMode(this)">${S.settings.fastMode?"ON":"OFF"}</button></div><div class="tiny muted">One ticket per shift instead of the full rush.</div></div><div class="card"><b>Build</b><div class="tiny muted">${GAME_VERSION}</div><div class="tiny good">Diagnostics run real behaviour checks and restore your save afterwards.</div><div id="diagResults"></div></div><button class="secondary" onclick="runDiagnostics()">Run diagnostics</button><button class="secondary" onclick="resetSave()">Reset all progress</button><button class="secondary" onclick="this.closest('.modal').remove()">Close</button></div>`)
+ openModal("settingsModal",`<div class="panel"><h2>⚙️ Settings & Test Tools</h2><div class="card"><div class="row"><b>Language / Idioma</b></div>${langSelectorHTML()}</div><div class="card"><div class="row"><b>Sound</b><button id="soundToggle" class="secondary" aria-pressed="${S.settings.sound}" onclick="toggleSound(this)">${S.settings.sound?"ON":"OFF"}</button></div></div><div class="card"><div class="row"><b>Vibration</b><button id="vibrateToggle" class="secondary" aria-pressed="${S.settings.vibrate}" onclick="toggleVibrate(this)">${S.settings.vibrate?"ON":"OFF"}</button></div><div class="tiny muted">Short buzz on perfect drinks, level ups and guests leaving.</div></div><div class="card"><b>Save transfer</b><div class="tiny muted">Export your progress to a file/code, or import it on a new phone. Keep the code private — it is your whole career.</div><textarea id="saveCodeBox" class="saveBox" placeholder="Paste a save code here to import it" aria-label="Save code"></textarea><div class="wrap" style="margin-top:7px"><button class="secondary" onclick="exportSave()">⬇ Export save</button><button class="secondary" onclick="importSaveFromBox()">⬆ Import code</button><label class="secondary" style="display:inline-grid;place-items:center;cursor:pointer">📂 Import file<input type="file" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="importSaveFile(this)"></label></div></div><div class="card"><div class="row"><b>Fast mode</b><button id="fastToggle" class="secondary" aria-pressed="${S.settings.fastMode}" onclick="toggleFastMode(this)">${S.settings.fastMode?"ON":"OFF"}</button></div><div class="tiny muted">One ticket per shift instead of the full rush.</div></div><div class="card"><b>Build</b><div class="tiny muted">${GAME_VERSION}</div><div class="tiny good">Diagnostics run real behaviour checks and restore your save afterwards.</div><div id="diagResults"></div></div><button class="secondary" onclick="runDiagnostics()">Run diagnostics</button><button class="secondary" onclick="resetSave()">Reset all progress</button><button class="secondary" onclick="this.closest('.modal').remove()">Close</button></div>`)
 }
 function runDiagnostics(){
  const checks=[];
@@ -932,6 +1281,7 @@ function runDiagnostics(){
   t("Modals do not stack duplicates",()=>{openModal("diagModal",'<div class="panel">x</div>');openModal("diagModal",'<div class="panel">y</div>');const n=document.querySelectorAll(".diagModal").length;document.querySelectorAll(".diagModal").forEach(m=>m.remove());return n===1});
   t("Save export/import round-trips",()=>{const code=exportSaveCode();const raw=decodeURIComponent(escape(atob(code.slice(5))));const d=JSON.parse(raw);return code.startsWith("TNS1.")&&d.lvl===S.lvl&&d.character.name===S.character.name});
   t("Sound and vibration helpers",()=>typeof sfx==="function"&&typeof buzz==="function"&&typeof toggleVibrate==="function"&&typeof S.settings.vibrate==="boolean");
+  t("Language dictionary",()=>detectLang()==="pt"||detectLang()==="en");
   t("Save round-trips",()=>{save();const d=JSON.parse(localStorage.getItem("tns_final_test"));return d&&d.lvl===S.lvl&&d.version===GAME_VERSION});
  }finally{
   S=origS;suppressToasts=false;
@@ -1013,7 +1363,7 @@ window.addEventListener("error",function(ev){
  }
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
-try{unlock();titleScreen()}catch(err){
+try{applyLang();unlock();titleScreen()}catch(err){
  const app=document.getElementById("app");
  if(app)app.innerHTML='<div style="padding:24px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><h2>The Night Shift could not start</h2><p style="color:#aaa">Startup error:</p><div style="background:#211728;border:1px solid #5a405f;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;word-break:break-word">'+esc(err&&err.message||err)+'</div></div>';
  console.error(err);
