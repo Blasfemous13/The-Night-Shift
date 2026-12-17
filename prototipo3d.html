@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Night Shift — 3D Prototype</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift with a persistent career: start as barback (keep the NPC bartender stocked), earn promotion to bartender (counter + tables, autonomous waiter), save salary and tips towards opening your own bar. Negroni, Margarita, Mojito and Aperol Spritz. The 2D game stays untouched.">
+<meta name="description" content="Experimental 3D prototype of The Night Shift with a persistent career: start as barback (keep the NPC bartender stocked), earn Junior then Main Bartender (levels to maximum), save €20,000 towards opening your own bar. Simulated ads between shifts and simulated optional purchases (remove ads, skip barback, secret recipes pack). Negroni, Margarita, Mojito and Aperol Spritz. The 2D game stays untouched.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -149,12 +149,12 @@
   .optRow .spacer{flex:1}
   #resetCareerBtn{color:#ffc9c9;border-color:#8e3b3b}
   .careerBack{display:block;text-align:center;margin-top:12px;color:#cdb9d9;font-weight:700;font-size:14px}
-  #promoPanel,#resetPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
-  #promoPanel .card,#resetPanel .card{background:#241433;border:1px solid #ffb347;border-radius:20px;padding:24px 22px;
+  #promoPanel,#resetPanel,#adPanel,#buyPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
+  #promoPanel .card,#resetPanel .card,#adPanel .card,#buyPanel .card{background:#241433;border:1px solid #ffb347;border-radius:20px;padding:24px 22px;
     width:min(92vw,450px);max-height:94dvh;overflow-y:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
   #resetPanel .card{border-color:#8e3b3b}
-  #promoPanel h1,#resetPanel h1{margin:0 0 8px;font-size:26px}
-  #promoPanel p,#resetPanel p{margin:6px 0;font-size:15.5px;color:#e6d7f2;line-height:1.55}
+  #promoPanel h1,#resetPanel h1,#adPanel h1,#buyPanel h1{margin:0 0 8px;font-size:26px}
+  #promoPanel p,#resetPanel p,#adPanel p,#buyPanel p{margin:6px 0;font-size:15.5px;color:#e6d7f2;line-height:1.55}
   #promoPanel .big{font-size:52px;margin:4px 0}
   .dangerBtn{display:block;width:100%;margin-top:13px;padding:15px;border-radius:14px;border:0;cursor:pointer;
     background:#c0392b;color:#fff;font-size:16px;font-weight:900;font-family:inherit}
@@ -163,6 +163,14 @@
   .earnBox{background:rgba(255,255,255,.06);border:1px solid #54406b;border-radius:12px;padding:10px 12px;margin-top:10px;text-align:left;font-size:15px;line-height:1.6}
   .earnBox .row{display:flex;justify-content:space-between;gap:10px}
   .earnBox .total{border-top:1px solid #54406b;margin-top:5px;padding-top:5px;font-weight:900;color:#ffb347}
+  .condBox{background:rgba(255,255,255,.06);border:1px solid #54406b;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14.5px;font-weight:800;line-height:1.55}
+  .condBox .ok{color:#7fd08a}.condBox .todo{color:#cdb9d9}
+  .shopBtn{display:block;width:100%;margin-top:9px;padding:13px 14px;border-radius:14px;cursor:pointer;text-align:left;font-family:inherit;border:2px solid #6b4a7a;background:#3a2145;color:#f5ead9}
+  .shopBtn .rt{font-size:16.5px;font-weight:900;display:block}
+  .shopBtn .rd{font-size:13px;color:#e6d7f2;line-height:1.4;display:block;margin-top:2px}
+  .shopBtn[disabled]{opacity:.55;cursor:default}
+  .simTag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:#ffb347;color:#2b1408;border-radius:99px;padding:2px 8px;margin-bottom:6px}
+  #adPanel .adBox{background:linear-gradient(135deg,#3a2145,#173a35);border:2px dashed #ffb347;border-radius:16px;padding:26px 16px;margin:10px 0;font-size:20px;font-weight:900;line-height:1.4}
   .promoBanner{background:rgba(255,179,71,.16);border:1px solid #ffb347;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:900;font-size:16px;line-height:1.45}
   @media (max-height:500px){
     #objective{padding:5px 9px 6px;top:calc(48px + env(safe-area-inset-top));width:min(62vw,560px)}
@@ -249,6 +257,26 @@
   </div>
 </div>
 
+<div class="hud" id="adPanel">
+  <div class="card">
+    <span class="simTag" id="adSimTag"></span>
+    <h1 id="adTitle"></h1>
+    <div class="adBox" id="adBody"></div>
+    <p id="adNote"></p>
+    <button class="primaryBtn" id="adCloseBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="hud" id="buyPanel">
+  <div class="card">
+    <span class="simTag" id="buySimTag"></span>
+    <h1 id="buyTitle"></h1>
+    <p id="buyBody"></p>
+    <button class="primaryBtn" id="buyConfirmBtn" type="button"></button>
+    <button class="ghostBtn" id="buyCancelBtn" type="button"></button>
+  </div>
+</div>
+
 <div class="hud" id="resetPanel">
   <div class="card">
     <h1 id="resetTitle"></h1>
@@ -291,22 +319,17 @@
    se não forem repostos da despensa (parede esquerda), copos sujos
    recolhidos para o lava-copos (parede direita), derrames para limpar.
    O barback nunca prepara nem serve bebidas.
-   Cola de carreira (arco do Rafa: barback -> bartender -> poupar -> abrir
-   o proprio bar): save proprio do prototipo (tns_proto3d_career_v1, sem
-   tocar no save do 2D) com posto, turnos, dinheiro, reputacao e receitas.
-   Comeca barback; promocao apos 2 turnos de barback com >= 8 tarefas no
-   total (turnos extra contam ate cumprir). Salario por turno (barback
-   EUR60, bartender EUR90) + gorjetas (partilhadas a metade como barback,
-   inteiras como bartender) acumulam rumo a meta de EUR2.000 para abrir o
-   bar. Receitas: promocao desbloqueia Aperol Spritz + Negroni; apos o 1.o
-   turno de bartender, Margarita; apos o 2.o, Mojito. Pedidos de bartender
-   so incluem receitas desbloqueadas (o turno de barback mantem os 4
-   cocktails do NPC). Depois de promovido, barback continua acessivel como
-   treino a partir do ecra de carreira, sem perder posto/dinheiro. Links
-   ?role=barback entram diretos; ?role=bartender so entra depois da
-   promocao — antes disso abre o ecra de carreira com aviso, para nao
-   furar a progressao. Os parametros de teste ?plan=/?orders= continuam a
-   definir a fila explicitamente (hook de depuracao). */
+   Carreira (arco do Rafa): Barback (6 turnos + 60 tarefas + reputacao 55)
+   -> Junior Bartender (montados/mexidos supervisionados; 4 turnos + 24
+   bebidas + reputacao 60) -> Main Bartender niveis 1..5. Abrir o bar
+   exige DUAS condicoes: EUR20.000 poupados E nivel maximo (5).
+   Salarios: barback EUR80, junior EUR140, main EUR220 + EUR40/nivel,
+   mais gorjetas (metade partilhadas como barback). Anuncios SIMULADOS
+   entre turnos (a cada 2 turnos, nunca no servico) e compras SIMULADAS
+   opcionais: remover anuncios EUR4,99, saltar barback EUR2,99, pack de
+   receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
+   +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
+   punir (bartender antigo entra como Main). */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -317,14 +340,21 @@ const RECIPES = {
   mojito:   { name:"Mojito", artPt:"um", artEn:"a", femPt:false, glass:"highball", color:0xbfe3b0, garnish:"mint", technique:"muddle",
               items:["glass","mint","lime","sugar","rum","ice","soda"] },
   aperol:   { name:"Aperol Spritz", artPt:"um", artEn:"an", femPt:false, glass:"wine", color:0xf07d28, garnish:"orange", technique:null,
-              items:["glass","ice","prosecco","aperol","soda"] }
+              items:["glass","ice","prosecco","aperol","soda"] },
+  /* receitas secretas (pack opcional simulado): maior margem/gorjeta */
+  midnight: { name:"Midnight Shift 🔐", artPt:"um", artEn:"a", femPt:false, glass:"rocks", color:0x5b2a86, garnish:"orange", technique:"stir", secret:true,
+              items:["glass","ice","gin","campari","prosecco"] },
+  golden:   { name:"Golden Hour 🔐", artPt:"um", artEn:"a", femPt:false, glass:"highball", color:0xf2b134, garnish:"lime", technique:null, secret:true,
+              items:["glass","ice","tequila","aperol","lime","soda"] }
 };
 /* quantidades por receita+ingrediente (especificação visível no guia) */
 const AMOUNTS = {
   negroni:  { gin:"30 ml", campari:"30 ml", vermouth:"30 ml" },
   margarita:{ tequila:"50 ml", triplesec:"20 ml", lime:"15 ml" },
   mojito:   { rum:"45 ml", lime:"20 ml", mint:"6", sugar:"2 tsp" },
-  aperol:   { prosecco:"90 ml", aperol:"60 ml", soda:"30 ml" }
+  aperol:   { prosecco:"90 ml", aperol:"60 ml", soda:"30 ml" },
+  midnight: { gin:"40 ml", campari:"20 ml", prosecco:"30 ml" },
+  golden:   { tequila:"50 ml", aperol:"30 ml", lime:"15 ml", soda:"60 ml" }
 };
 const GLASS_NAMES = {
   rocks:{ en:"rocks glass", pt:"copo rocks" },
@@ -409,7 +439,9 @@ const STR = {
       negroni:"IBA · 30 ml gin · 30 ml Campari · 30 ml sweet vermouth · stir, rocks glass, orange",
       margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lime · salt rim, shake, coupe",
       mojito:"IBA · 45 ml white rum · 20 ml lime · 6 mint sprigs · 2 tsp sugar · muddle, soda, highball",
-      aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · build in a wine glass, orange"
+      aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · build in a wine glass, orange",
+      midnight:"SECRET · 40 ml gin · 20 ml Campari · 30 ml Prosecco · stir, rocks glass, orange · tips +80%",
+      golden:"SECRET · 50 ml tequila · 30 ml Aperol · 15 ml lime · 60 ml soda · build, highball, lime · tips +80%"
     },
     takeGlass: function(g){ return "Take " + g; },
     add: function(item){ return "Add " + item.toLowerCase(); },
@@ -526,31 +558,73 @@ const STR = {
         "<br>Shared tips: <b>€" + tips.toFixed(2) + "</b> · Time: " + Math.floor(secs/60) + "m " + (secs%60) + "s";
     },
     careerTitle:"Your career 🌙",
-    careerSubBarback:"Every bartender starts as barback. Keep the bar running, earn the promotion, then save towards your own bar.",
-    careerSubBartender:"You're behind the bar now. Salary + tips go into savings for your own bar — choose the team, build the menu.",
-    roleNames:{ barback:"Barback", bartender:"Bartender" },
+    careerSubBarback:"Every bartender starts as barback — and stays a while. Learn the bar, earn Junior Bartender, then Main Bartender, save €20,000 and reach the top level to open your own bar.",
+    careerSubJunior:"Junior Bartender: built and stirred drinks under supervision. Prove yourself to become Main Bartender.",
+    careerSubBartender:"Main Bartender. Salary + tips go into savings — €20,000 and the maximum bartender level open your own bar: choose the team, build the menu.",
+    roleNames:{ barback:"Barback", junior:"Junior Bartender", main:"Main Bartender", bartender:"Main Bartender" },
     savingsLabel:"Savings for your own bar",
     goalOf:function(money, goal){ return money + " of " + goal; },
     shiftsStat:"Shifts done",
-    shiftsDetail:function(bb, bt){ return "🧹 " + bb + " · 🍸 " + bt; },
+    shiftsDetail:function(bb, jr, mn){ return "🧹 " + bb + " · 🍸Jr " + jr + " · 🍸 " + mn; },
     reputationStat:"Reputation",
     recipesH:"Recipes",
     recipeServed:function(n){ return "served ×" + n; },
-    recipeUnlockPromotion:"unlocks on promotion",
+    recipeUnlockPromotion:"unlocks as Junior Bartender",
+    recipeUnlockMain:"unlocks as Main Bartender",
     recipeUnlockAfter:function(n){ return n === 1 ? "after your 1st bartender shift" : "after " + n + " bartender shifts"; },
     nextObjectiveH:"Next objective",
-    objPromotion:function(shiftsLeft, tasksLeft){
+    objPromotion:function(shiftsLeft, tasksLeft, repLeft){
       const parts = [];
       if (shiftsLeft > 0) parts.push("complete " + shiftsLeft + " more barback shift" + (shiftsLeft > 1 ? "s" : ""));
-      if (tasksLeft > 0) parts.push("do " + tasksLeft + " more barback task" + (tasksLeft > 1 ? "s" : "") + " (restock, dirty glasses, spills)");
-      return "🍸 Promotion to bartender: " + parts.join(" and ") + ".";
+      if (tasksLeft > 0) parts.push("do " + tasksLeft + " more barback task" + (tasksLeft > 1 ? "s" : ""));
+      if (repLeft > 0) parts.push("raise reputation by " + repLeft);
+      return "🍸 Promotion to Junior Bartender: " + parts.join(", ") + ". Two shifts teach nothing — this is the apprenticeship.";
     },
-    promoProgress:function(shifts, shiftsNeed, tasks, tasksNeed){
-      return "Promotion progress: shifts " + Math.min(shifts, shiftsNeed) + "/" + shiftsNeed +
-        " · tasks " + Math.min(tasks, tasksNeed) + "/" + tasksNeed;
+    objJunior:function(shiftsLeft, servedLeft, repLeft){
+      const parts = [];
+      if (shiftsLeft > 0) parts.push(shiftsLeft + " more junior shift" + (shiftsLeft > 1 ? "s" : ""));
+      if (servedLeft > 0) parts.push(servedLeft + " more drinks served");
+      if (repLeft > 0) parts.push("reputation +" + repLeft);
+      return "🍸 Promotion to Main Bartender: " + parts.join(", ") + ".";
     },
-    objSave:function(amount){ return "🏠 Save " + amount + " more to open your own bar."; },
-    objGoalReached:"🏠 Goal reached — you can open your own bar! (Owner mode is the next chapter.) Keep working shifts meanwhile.",
+    objLevel:function(level, maxLevel, shiftsLeft, servedLeft, repLeft){
+      const parts = [];
+      if (shiftsLeft > 0) parts.push(shiftsLeft + " more main shifts");
+      if (servedLeft > 0) parts.push(servedLeft + " more drinks");
+      if (repLeft > 0) parts.push("reputation +" + repLeft);
+      return "⭐ Bartender level " + level + "/" + maxLevel + " — next level: " + parts.join(", ") + ".";
+    },
+    promoProgress:function(a, aNeed, b, bNeed, c, cNeed){
+      return "Progress: " + Math.min(a, aNeed) + "/" + aNeed + " · " + Math.min(b, bNeed) + "/" + bNeed +
+        (cNeed ? " · ⭐ " + Math.min(c, cNeed) + "/" + cNeed : "");
+    },
+    objSave:function(amount){ return "🏠 Save " + amount + " more (€20,000) and reach the maximum bartender level to open your own bar."; },
+    objGoalReached:"🏠 Both conditions met — €20,000 saved and maximum bartender level. You can open your own bar! (Owner mode is the next chapter.)",
+    openBarH:"Opening your own bar — two conditions",
+    condMoney:function(money, goal){ return "Save " + goal + " (now " + money + ")"; },
+    condLevel:function(level, maxLevel){ return "Maximum bartender level " + maxLevel + " (now " + (level ? "level " + level : "not Main Bartender yet") + ")"; },
+    shopH:"Shop (simulation)",
+    shopNote:"Prototype simulation: no real payment, no real ads network. Prices are references for the real version.",
+    buyRemoveAds:"🚫 Remove ads — €4.99",
+    buyRemoveAdsDesc:"No more ads between shifts, forever. One-off purchase.",
+    buySkipBarback:"⏭️ Skip the barback phase — €2.99",
+    buySkipBarbackDesc:"Start straight away as Junior Bartender. Optional: the barback phase can always be played for free.",
+    buySecretPack:"🔐 Secret recipes pack — €3.99",
+    buySecretPackDesc:"Midnight Shift + Golden Hour: secret recipes with 80% bigger tips (more profit per drink). The base menu stays fully playable for free.",
+    recipeUnlockSecret:"secret recipes pack (shop)",
+    owned:"✓ Owned (simulated)",
+    adsOn:"Ads: on (simulated, between shifts only)",
+    adsOff:"Ads: removed ✓",
+    simTag:"Simulation — prototype",
+    adTitle:"Advertisement",
+    adBody:"🍹 Your ad could be here<br><span style=\"font-size:14px;font-weight:700\">Simulated ad — no real network, no data collected.</span>",
+    adNote:"Ads only appear between shifts, never during service.",
+    adClose:function(n){ return n > 0 ? "Close in " + n + "s…" : "Close ✕"; },
+    buyTitle:function(name){ return name; },
+    buyBody:function(price){ return "Simulated purchase of " + price + ". In the real version this goes through the store (Google Play / App Store); here nothing is charged and the unlock is stored only on this device."; },
+    buyConfirm:"Simulate purchase",
+    buyDone:function(name){ return "✓ " + name + " unlocked (simulation)."; },
+    skipDone:"⏭️ Barback phase skipped (simulation) — you are now Junior Bartender. Aperol Spritz + Negroni unlocked.",
     startShift:function(role){ return "▶ Start shift · " + role; },
     continueShift:"▶ Continue shift",
     trainingBarback:"🧹 Barback training shift",
@@ -562,22 +636,25 @@ const STR = {
     resetConfirm:"Yes, reset everything",
     cancel:"Cancel",
     resetDone:"Career reset — back to barback, €0 saved. Fresh start! 🧹",
-    lockedBartender:"🍸 Bartender is earned, not chosen: finish your barback shifts first and the promotion is yours. This link will work once you're promoted.",
-    promoTitle:"Promoted to bartender! 🎉",
-    promoBody:"The boss watched you keep this bar running — ice always ready, glasses always clean. From tonight, the cocktails are yours: Aperol Spritz and Negroni to start, more recipes as you work shifts. Salary goes up, tips are all yours — save towards your own bar!",
+    lockedBartender:"🍸 Bartender is earned, not chosen: finish the barback apprenticeship, then Junior Bartender, and Main Bartender is yours.",
+    promoTitle:"Promoted! 🎉",
+    promoTitles:{ junior:"Promoted to Junior Bartender! 🎉", main:"Promoted to Main Bartender! 🎉", level:"Bartender level up! ⭐" },
+    promoBody:"The boss watched you keep this bar running — ice always ready, glasses always clean. From tonight you make the built and stirred drinks, supervised: Aperol Spritz and Negroni. Salary goes up, tips are yours — next stop, Main Bartender.",
+    promoBodies:{ junior:"The boss watched you keep this bar running — ice always ready, glasses always clean. From tonight you make the built and stirred drinks, supervised: Aperol Spritz and Negroni. Salary goes up, tips are yours — next stop, Main Bartender.", main:"No more supervision: the full counter and tables are yours, Margarita unlocked, Mojito soon. Climb the bartender levels and save €20,000 to open your own bar.", level:"Your name is growing at this bar. Higher level, higher salary — keep climbing towards the maximum level and the €20,000." },
     promoBtn:"See shift summary →",
-    promoBanner:"🎉 Promoted to bartender! Next shift you're behind the bar — Aperol Spritz + Negroni unlocked.",
+    promoBanner:"🎉 Promoted! Next shift you're behind the bar.",
+    promoBanners:{ junior:"🎉 Promoted to Junior Bartender! Aperol Spritz + Negroni unlocked.", main:"🎉 Promoted to Main Bartender! Margarita unlocked.", level:"⭐ Bartender level up! Salary increased." },
     salaryLbl:"Salary",
     tipsLbl:"Tips",
     sharedTipsLbl:"Shared tips (half)",
     shiftTotalLbl:"Shift total",
     savingsNow:function(money, goal, pct){ return "Savings: <b>" + money + "</b> of " + goal + " (" + pct + "%)"; },
     newRecipe:function(name){ return "📖 New recipe unlocked: <b>" + name + "</b> — it joins the orders from the next shift!"; },
-    goalBanner:function(goal){ return "🏠 Savings goal reached (" + goal + ") — you can open your own bar! Owner mode is the next chapter."; },
+    goalBanner:function(goal){ return "🏠 Both opening conditions met (" + goal + " + maximum level) — you can open your own bar! Owner mode is the next chapter."; },
     repChange:function(d){ return "Reputation " + (d >= 0 ? "+" : "") + d; },
     careerBtn:"🌙 Career",
     nextShiftBtn:function(role){ return "Next shift · " + role + " ▶"; },
-    trainingToast:"Barback training — your bartender role and savings stay safe. 🧹",
+    trainingToast:"Barback training — your role and savings stay safe. 🧹",
     moneyChipTitle:"Career — role and savings" 
   },
   pt: {
@@ -589,7 +666,9 @@ const STR = {
       negroni:"IBA · 30 ml gin · 30 ml Campari · 30 ml vermute doce · mexer, copo rocks, laranja",
       margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lima · bordo de sal, agitar, coupe",
       mojito:"IBA · 45 ml rum branco · 20 ml lima · 6 hortelã · 2 c. chá açúcar · macerar, soda, highball",
-      aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · montar no copo de vinho, laranja"
+      aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · montar no copo de vinho, laranja",
+      midnight:"SECRETA · 40 ml gin · 20 ml Campari · 30 ml Prosecco · mexer, copo rocks, laranja · gorjetas +80%",
+      golden:"SECRETA · 50 ml tequila · 30 ml Aperol · 15 ml lima · 60 ml soda · montar, highball, lima · gorjetas +80%"
     },
     takeGlass: function(g){ return "Pegar " + g; },
     add: function(item){ return "Pôr " + item.toLowerCase(); },
@@ -706,31 +785,73 @@ const STR = {
         "<br>Gorjetas partilhadas: <b>€" + tips.toFixed(2).replace(".", ",") + "</b> · Tempo: " + Math.floor(secs/60) + "m " + (secs%60) + "s";
     },
     careerTitle:"A tua carreira 🌙",
-    careerSubBarback:"Todo o bartender começa como barback. Mantém o bar a funcionar, ganha a promoção e depois poupa para o teu próprio bar.",
-    careerSubBartender:"Agora és tu atrás do balcão. Salário + gorjetas vão para a poupança do teu bar — escolher a equipa, montar a carta.",
-    roleNames:{ barback:"Barback", bartender:"Bartender" },
+    careerSubBarback:"Todo o bartender começa como barback — e fica um tempo. Aprende o bar, ganha Junior Bartender, depois Main Bartender, poupa 20.000 € e chega ao nível máximo para abrir o teu bar.",
+    careerSubJunior:"Junior Bartender: montados e mexidos com supervisão. Prova o teu valor para Main Bartender.",
+    careerSubBartender:"Main Bartender. Salário + gorjetas vão para a poupança — 20.000 € e o nível máximo de bartender abrem o teu bar: escolher a equipa, montar a carta.",
+    roleNames:{ barback:"Barback", junior:"Junior Bartender", main:"Main Bartender", bartender:"Main Bartender" },
     savingsLabel:"Poupança para o teu bar",
     goalOf:function(money, goal){ return money + " de " + goal; },
     shiftsStat:"Turnos feitos",
-    shiftsDetail:function(bb, bt){ return "🧹 " + bb + " · 🍸 " + bt; },
+    shiftsDetail:function(bb, jr, mn){ return "🧹 " + bb + " · 🍸Jr " + jr + " · 🍸 " + mn; },
     reputationStat:"Reputação",
     recipesH:"Receitas",
     recipeServed:function(n){ return "servido ×" + n; },
-    recipeUnlockPromotion:"desbloqueia na promoção",
+    recipeUnlockPromotion:"desbloqueia como Junior Bartender",
+    recipeUnlockMain:"desbloqueia como Main Bartender",
     recipeUnlockAfter:function(n){ return n === 1 ? "após o 1.º turno de bartender" : "após " + n + " turnos de bartender"; },
     nextObjectiveH:"Próximo objetivo",
-    objPromotion:function(shiftsLeft, tasksLeft){
+    objPromotion:function(shiftsLeft, tasksLeft, repLeft){
       const parts = [];
       if (shiftsLeft > 0) parts.push("completa mais " + shiftsLeft + (shiftsLeft > 1 ? " turnos" : " turno") + " de barback");
-      if (tasksLeft > 0) parts.push("faz mais " + tasksLeft + (tasksLeft > 1 ? " tarefas" : " tarefa") + " de barback (reposições, copos sujos, derrames)");
-      return "🍸 Promoção a bartender: " + parts.join(" e ") + ".";
+      if (tasksLeft > 0) parts.push("faz mais " + tasksLeft + (tasksLeft > 1 ? " tarefas" : " tarefa") + " de barback");
+      if (repLeft > 0) parts.push("sobe a reputação +" + repLeft);
+      return "🍸 Promoção a Junior Bartender: " + parts.join(", ") + ". Dois turnos não ensinam nada — isto é a aprendizagem.";
     },
-    promoProgress:function(shifts, shiftsNeed, tasks, tasksNeed){
-      return "Progresso para a promoção: turnos " + Math.min(shifts, shiftsNeed) + "/" + shiftsNeed +
-        " · tarefas " + Math.min(tasks, tasksNeed) + "/" + tasksNeed;
+    objJunior:function(shiftsLeft, servedLeft, repLeft){
+      const parts = [];
+      if (shiftsLeft > 0) parts.push("mais " + shiftsLeft + (shiftsLeft > 1 ? " turnos" : " turno") + " de junior");
+      if (servedLeft > 0) parts.push("servir mais " + servedLeft + " bebidas");
+      if (repLeft > 0) parts.push("reputação +" + repLeft);
+      return "🍸 Promoção a Main Bartender: " + parts.join(", ") + ".";
     },
-    objSave:function(amount){ return "🏠 Junta mais " + amount + " para abrir o teu próprio bar."; },
-    objGoalReached:"🏠 Meta atingida — já podes abrir o teu bar! (O modo dono é o próximo capítulo.) Entretanto, continua a fazer turnos.",
+    objLevel:function(level, maxLevel, shiftsLeft, servedLeft, repLeft){
+      const parts = [];
+      if (shiftsLeft > 0) parts.push("mais " + shiftsLeft + " turnos de main");
+      if (servedLeft > 0) parts.push("mais " + servedLeft + " bebidas");
+      if (repLeft > 0) parts.push("reputação +" + repLeft);
+      return "⭐ Nível de bartender " + level + "/" + maxLevel + " — próximo nível: " + parts.join(", ") + ".";
+    },
+    promoProgress:function(a, aNeed, b, bNeed, c, cNeed){
+      return "Progresso: " + Math.min(a, aNeed) + "/" + aNeed + " · " + Math.min(b, bNeed) + "/" + bNeed +
+        (cNeed ? " · ⭐ " + Math.min(c, cNeed) + "/" + cNeed : "");
+    },
+    objSave:function(amount){ return "🏠 Junta mais " + amount + " (20.000 €) e chega ao nível máximo de bartender para abrir o teu bar."; },
+    objGoalReached:"🏠 As duas condições cumpridas — 20.000 € poupados e nível máximo. Já podes abrir o teu bar! (O modo dono é o próximo capítulo.)",
+    openBarH:"Abrir o teu bar — duas condições",
+    condMoney:function(money, goal){ return "Poupar " + goal + " (agora " + money + ")"; },
+    condLevel:function(level, maxLevel){ return "Nível máximo de bartender " + maxLevel + " (agora " + (level ? "nível " + level : "ainda não és Main Bartender") + ")"; },
+    shopH:"Loja (simulação)",
+    shopNote:"Simulação de protótipo: sem pagamento real, sem rede de anúncios real. Os preços são referências para a versão real.",
+    buyRemoveAds:"🚫 Remover anúncios — 4,99 €",
+    buyRemoveAdsDesc:"Sem anúncios entre turnos, para sempre. Compra única.",
+    buySkipBarback:"⏭️ Saltar a fase de barback — 2,99 €",
+    buySkipBarbackDesc:"Começa já como Junior Bartender. Opcional: a fase de barback joga-se sempre grátis.",
+    buySecretPack:"🔐 Pack de receitas secretas — 3,99 €",
+    buySecretPackDesc:"Midnight Shift + Golden Hour: receitas secretas com gorjetas 80% maiores (mais lucro por bebida). A carta base continua completa a jogar.",
+    owned:"✓ Comprado (simulado)",
+    adsOn:"Anúncios: ligados (simulados, só entre turnos)",
+    adsOff:"Anúncios: removidos ✓",
+    simTag:"Simulação — protótipo",
+    adTitle:"Publicidade",
+    adBody:"🍹 O teu anúncio podia estar aqui<br><span style=\"font-size:14px;font-weight:700\">Anúncio simulado — sem rede real, sem recolha de dados.</span>",
+    adNote:"Os anúncios só aparecem entre turnos, nunca durante o serviço.",
+    adClose:function(n){ return n > 0 ? "Fechar em " + n + "s…" : "Fechar ✕"; },
+    buyTitle:function(name){ return name; },
+    buyBody:function(price){ return "Compra simulada de " + price + ". Na versão real passa pela loja (Google Play / App Store); aqui nada é cobrado e o desbloqueio fica só neste aparelho."; },
+    buyConfirm:"Simular compra",
+    buyDone:function(name){ return "✓ " + name + " desbloqueado (simulação)."; },
+    skipDone:"⏭️ Fase de barback saltada (simulação) — agora és Junior Bartender. Aperol Spritz + Negroni desbloqueados.",
+    recipeUnlockSecret:"pack de receitas secretas (loja)",
     startShift:function(role){ return "▶ Começar turno · " + role; },
     continueShift:"▶ Continuar turno",
     trainingBarback:"🧹 Turno de treino de barback",
@@ -742,22 +863,25 @@ const STR = {
     resetConfirm:"Sim, repor tudo",
     cancel:"Cancelar",
     resetDone:"Carreira reposta — outra vez barback, €0 poupados. Recomeço! 🧹",
-    lockedBartender:"🍸 Bartender ganha-se, não se escolhe: termina primeiro os turnos de barback e a promoção é tua. Este link passa a funcionar depois de promovido.",
-    promoTitle:"Promovido a bartender! 🎉",
-    promoBody:"O patrão viu-te manter este bar a funcionar — gelo sempre pronto, copos sempre limpos. A partir de hoje os cocktails são teus: Aperol Spritz e Negroni para começar, mais receitas à medida que fazes turnos. O salário sobe, as gorjetas são todas tuas — poupa para o teu próprio bar!",
+    lockedBartender:"🍸 Bartender ganha-se, não se escolhe: termina a aprendizagem de barback, depois Junior Bartender, e Main Bartender é teu.",
+    promoTitle:"Promovido! 🎉",
+    promoTitles:{ junior:"Promovido a Junior Bartender! 🎉", main:"Promovido a Main Bartender! 🎉", level:"Subiste de nível de bartender! ⭐" },
+    promoBody:"O patrão viu-te manter este bar a funcionar — gelo sempre pronto, copos sempre limpos. A partir de hoje fazes os montados e mexidos, com supervisão: Aperol Spritz e Negroni. O salário sobe, as gorjetas são tuas — próximo passo, Main Bartender.",
+    promoBodies:{ junior:"O patrão viu-te manter este bar a funcionar — gelo sempre pronto, copos sempre limpos. A partir de hoje fazes os montados e mexidos, com supervisão: Aperol Spritz e Negroni. O salário sobe, as gorjetas são tuas — próximo passo, Main Bartender.", main:"Acabou a supervisão: o balcão e as mesas são teus, Margarita desbloqueada, Mojito a seguir. Sobe os níveis de bartender e poupa 20.000 € para abrir o teu bar.", level:"O teu nome cresce neste bar. Nível mais alto, salário mais alto — continua até ao nível máximo e aos 20.000 €." },
     promoBtn:"Ver o resumo do turno →",
-    promoBanner:"🎉 Promovido a bartender! No próximo turno és tu atrás do balcão — Aperol Spritz + Negroni desbloqueados.",
+    promoBanner:"🎉 Promovido! No próximo turno és tu atrás do balcão.",
+    promoBanners:{ junior:"🎉 Promovido a Junior Bartender! Aperol Spritz + Negroni desbloqueados.", main:"🎉 Promovido a Main Bartender! Margarita desbloqueada.", level:"⭐ Subiste de nível de bartender! Salário aumentado." },
     salaryLbl:"Salário",
     tipsLbl:"Gorjetas",
     sharedTipsLbl:"Gorjetas partilhadas (metade)",
     shiftTotalLbl:"Total do turno",
     savingsNow:function(money, goal, pct){ return "Poupança: <b>" + money + "</b> de " + goal + " (" + pct + "%)"; },
     newRecipe:function(name){ return "📖 Receita nova desbloqueada: <b>" + name + "</b> — entra nos pedidos já no próximo turno!"; },
-    goalBanner:function(goal){ return "🏠 Meta de poupança atingida (" + goal + ") — já podes abrir o teu bar! O modo dono é o próximo capítulo."; },
+    goalBanner:function(goal){ return "🏠 As duas condições cumpridas (" + goal + " + nível máximo) — já podes abrir o teu bar! O modo dono é o próximo capítulo."; },
     repChange:function(d){ return "Reputação " + (d >= 0 ? "+" : "") + d; },
     careerBtn:"🌙 Carreira",
     nextShiftBtn:function(role){ return "Próximo turno · " + role + " ▶"; },
-    trainingToast:"Treino de barback — o teu posto de bartender e a poupança ficam a salvo. 🧹",
+    trainingToast:"Treino de barback — o teu posto e a poupança ficam a salvo. 🧹",
     moneyChipTitle:"Carreira — posto e poupança" 
   }
 };
@@ -862,32 +986,63 @@ let nextClientId = 1;
 
 /* ---------- carreira persistente (save proprio do prototipo) ---------- */
 const CAREER_KEY = "tns_proto3d_career_v1";
-const CAREER_GOAL = 2000;                 /* meta: abrir o proprio bar */
-const SALARY = { barback: 60, bartender: 90 };
-const PROMO_SHIFTS = 2, PROMO_TASKS = 8;  /* promocao: 2 turnos + 8 tarefas (total) */
-/* desbloqueio de receitas: promocao -> Aperol+Negroni; turnos de bartender -> Margarita (1), Mojito (2) */
-const RECIPE_UNLOCK = { aperol:"promotion", negroni:"promotion", margarita:1, mojito:2 };
-const RECIPE_ORDER = ["aperol", "negroni", "margarita", "mojito"];
+const CAREER_GOAL = 20000;                /* meta: abrir o proprio bar (valor realista, decisao do Rafa) */
+const MAX_LEVEL = 5;                      /* nivel maximo de Main Bartender */
+const SALARY = { barback: 80, junior: 140, main: 220 };  /* main: +40 por nivel acima de 1 */
+const LEVEL_SALARY_STEP = 40;
+/* Progressao (decisao do Rafa: barback mais longo, junior antes de main):
+   Barback -> Junior: 6 turnos + 60 tarefas + reputacao 55 (aprendizagem real;
+     o bot faz 10-15 tarefas/turno, por isso 60 tarefas em 6 turnos exige ritmo).
+   Junior -> Main: 4 turnos junior + 24 bebidas servidas + reputacao 60.
+   Main niveis 2..5: turnos main / bebidas main / reputacao crescentes. */
+const PROMO_JUNIOR = { shifts: 6, tasks: 60, reputation: 55 };
+const PROMO_MAIN = { shifts: 4, served: 24, reputation: 60 };
+const LEVEL_REQ = { 2:{ shifts:3, served:24, reputation:62 }, 3:{ shifts:7, served:56, reputation:66 },
+                    4:{ shifts:12, served:96, reputation:70 }, 5:{ shifts:18, served:144, reputation:75 } };
+const AD_EVERY_SHIFTS = 2;                /* anuncio simulado a cada 2 turnos, so entre turnos */
+const PRICES = { removeAds: 4.99, skipBarback: 2.99, secretPack: 3.99 };  /* precos de referencia */
+const RECIPE_UNLOCK = { aperol:"junior", negroni:"junior", margarita:"main", mojito:2,
+                        midnight:"secret", golden:"secret" };
+const RECIPE_ORDER = ["aperol", "negroni", "margarita", "mojito", "midnight", "golden"];
+const BASE_RECIPES = ["aperol", "negroni", "margarita", "mojito"];
 function freshCareer(){
-  return { v:1, role:"barback", shifts:{ barback:0, bartender:0 }, barbackTasks:0,
-    money:0, totalEarned:0, reputation:50, recipesUnlocked:[], recipesServed:{}, goalReached:false };
+  return { v:2, role:"barback", level:0, shifts:{ barback:0, junior:0, main:0 },
+    barbackTasks:0, juniorServed:0, mainServed:0, money:0, totalEarned:0, reputation:50,
+    recipesUnlocked:[], recipesServed:{}, goalReached:false,
+    adsRemoved:false, skippedBarback:false, secretPack:false, shiftsSinceAd:0 };
 }
 function saneNum(v, min, max, dflt){
   v = Number(v);
   if (!isFinite(v)) return dflt;
   return Math.max(min, Math.min(max, v));
 }
+function levelForMain(shifts, served, reputation){
+  let lvl = 1;
+  for (let l = 2; l <= MAX_LEVEL; l++){
+    const r = LEVEL_REQ[l];
+    if (shifts >= r.shifts && served >= r.served && reputation >= r.reputation) lvl = l;
+  }
+  return lvl;
+}
 function loadCareer(){
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(CAREER_KEY) || "null"); } catch (e) { raw = null; }
   const c = freshCareer();
-  if (!raw || typeof raw !== "object") return c;   /* ausente/corrompido: carreira nova */
-  if (raw.role === "bartender" || raw.role === "barback") c.role = raw.role;
+  if (!raw || typeof raw !== "object") return c;
+  /* migracao v1 -> v2 sem punir: quem ja era bartender entra como Main
+     Bartender (nivel calculado dos turnos antigos), dinheiro/turnos ficam. */
+  const oldBartender = raw.role === "bartender";
+  if (raw.role === "barback" || raw.role === "junior" || raw.role === "main") c.role = raw.role;
+  else if (oldBartender) c.role = "main";
   if (raw.shifts && typeof raw.shifts === "object"){
     c.shifts.barback = Math.floor(saneNum(raw.shifts.barback, 0, 100000, 0));
-    c.shifts.bartender = Math.floor(saneNum(raw.shifts.bartender, 0, 100000, 0));
+    c.shifts.junior = Math.floor(saneNum(raw.shifts.junior, 0, 100000, 0));
+    c.shifts.main = Math.floor(saneNum(raw.shifts.main, 0, 100000,
+      Math.floor(saneNum(raw.shifts.bartender, 0, 100000, 0))));
   }
   c.barbackTasks = Math.floor(saneNum(raw.barbackTasks, 0, 1000000, 0));
+  c.juniorServed = Math.floor(saneNum(raw.juniorServed, 0, 1000000, 0));
+  c.mainServed = Math.floor(saneNum(raw.mainServed, 0, 1000000, oldBartender ? c.shifts.main * 8 : 0));
   c.money = Math.round(saneNum(raw.money, 0, 100000000, 0) * 100) / 100;
   c.totalEarned = Math.round(saneNum(raw.totalEarned, 0, 100000000, c.money) * 100) / 100;
   c.reputation = Math.round(saneNum(raw.reputation, 0, 100, 50));
@@ -897,17 +1052,24 @@ function loadCareer(){
     Object.keys(RECIPES).forEach(function(id){
       c.recipesServed[id] = Math.floor(saneNum(raw.recipesServed[id], 0, 1000000, 0));
     });
-  c.goalReached = raw.goalReached === true || c.money >= CAREER_GOAL;
-  /* reparacao coerente: desbloqueios implicitos pelo posto/turnos */
-  if (c.role === "bartender") ["aperol", "negroni"].forEach(function(id){
-    if (c.recipesUnlocked.indexOf(id) < 0) c.recipesUnlocked.push(id);
-  });
-  RECIPE_ORDER.forEach(function(id){
-    const need = RECIPE_UNLOCK[id];
-    if (typeof need === "number" && c.shifts.bartender >= need && c.recipesUnlocked.indexOf(id) < 0)
-      c.recipesUnlocked.push(id);
-  });
+  c.adsRemoved = raw.adsRemoved === true;
+  c.skippedBarback = raw.skippedBarback === true;
+  c.secretPack = raw.secretPack === true;
+  c.shiftsSinceAd = Math.floor(saneNum(raw.shiftsSinceAd, 0, 1000, 0));
+  c.level = c.role === "main"
+    ? Math.max(1, Math.min(MAX_LEVEL, Math.floor(saneNum(raw.level, 1, MAX_LEVEL,
+        levelForMain(c.shifts.main, c.mainServed, c.reputation)))))
+    : 0;
+  repairUnlocks(c);
+  c.goalReached = c.money >= CAREER_GOAL && c.role === "main" && c.level >= MAX_LEVEL;
   return c;
+}
+function repairUnlocks(c){
+  function add(id){ if (c.recipesUnlocked.indexOf(id) < 0) c.recipesUnlocked.push(id); }
+  if (c.role === "junior" || c.role === "main"){ add("aperol"); add("negroni"); }
+  if (c.role === "main") add("margarita");
+  if (c.shifts.main >= 2) add("mojito");
+  if (c.secretPack && c.role !== "barback"){ add("midnight"); add("golden"); }
 }
 let career = loadCareer();
 function saveCareer(){
@@ -923,23 +1085,37 @@ function fmtMoney(v){
 function unlockedRecipes(){
   return RECIPE_ORDER.filter(function(id){ return career.recipesUnlocked.indexOf(id) >= 0; });
 }
-function roleIcon(role){ return role === "bartender" ? "🍸" : "🧹"; }
+function roleIcon(role){ return role === "barback" ? "🧹" : role === "junior" ? "🍸" : "🌟"; }
+function roleLabel(){
+  return roleIcon(career.role) + " " + t().roleNames[career.role] +
+    (career.role === "main" ? " · " + (lang === "pt" ? "Nível " : "Level ") + career.level + "/" + MAX_LEVEL : "");
+}
+function modeForRole(role){ return role === "barback" ? "barback" : "bartender"; }
+function salaryFor(role, level){
+  if (role === "main") return SALARY.main + LEVEL_SALARY_STEP * (Math.max(1, level || 1) - 1);
+  return SALARY[role] || SALARY.barback;
+}
+function canOpenBar(){
+  return career.money >= CAREER_GOAL && career.role === "main" && career.level >= MAX_LEVEL;
+}
 function shiftInProgress(){
   return !!state.mode && !state.finished && state.queue.length > 0;
 }
-/* banca o turno acabado na carreira (uma so vez): salario + gorjetas,
-   reputacao, receitas servidas, promocao e desbloqueios. */
 function bankShift(secs){
   if (state.shiftBanked) return state.lastSummary;
   state.shiftBanked = true;
   const mode = state.mode === "barback" ? "barback" : "bartender";
-  const salary = SALARY[mode];
+  const shiftRole = mode === "barback" ? "barback" : career.role;  /* junior ou main */
+  const salary = salaryFor(shiftRole, career.level);
   const tips = Math.round((mode === "barback" ? state.totalTips / 2 : state.totalTips) * 100) / 100;
   const total = Math.round((salary + tips) * 100) / 100;
-  career.shifts[mode]++;
+  career.shifts[shiftRole]++;
   if (mode === "barback") career.barbackTasks += state.tasksDone;
+  if (shiftRole === "junior") career.juniorServed += state.served;
+  if (shiftRole === "main") career.mainServed += state.served;
   career.money = Math.round((career.money + total) * 100) / 100;
   career.totalEarned = Math.round((career.totalEarned + total) * 100) / 100;
+  career.shiftsSinceAd++;
   let repDelta = mode === "bartender"
     ? state.served - state.missed * 2
     : Math.round(state.tasksDone / 2) - state.blocks - state.missed * 2;
@@ -948,49 +1124,70 @@ function bankShift(secs){
   Object.keys(state.servedByRecipe).forEach(function(id){
     career.recipesServed[id] = (career.recipesServed[id] || 0) + state.servedByRecipe[id];
   });
-  let promoted = false;
-  const newRecipes = [];
-  if (career.role === "barback" && career.shifts.barback >= PROMO_SHIFTS && career.barbackTasks >= PROMO_TASKS){
-    career.role = "bartender";
-    promoted = true;
-    ["aperol", "negroni"].forEach(function(id){
-      if (career.recipesUnlocked.indexOf(id) < 0) career.recipesUnlocked.push(id);
-    });
+  const before = career.recipesUnlocked.slice();
+  let promotion = null;
+  if (career.role === "barback" && career.shifts.barback >= PROMO_JUNIOR.shifts &&
+      career.barbackTasks >= PROMO_JUNIOR.tasks && career.reputation >= PROMO_JUNIOR.reputation){
+    career.role = "junior"; promotion = "junior";
+  } else if (career.role === "junior" && career.shifts.junior >= PROMO_MAIN.shifts &&
+      career.juniorServed >= PROMO_MAIN.served && career.reputation >= PROMO_MAIN.reputation){
+    career.role = "main"; career.level = 1; promotion = "main";
+  } else if (career.role === "main" && career.level < MAX_LEVEL){
+    const nl = levelForMain(career.shifts.main, career.mainServed, career.reputation);
+    if (nl > career.level){ career.level = nl; promotion = "level"; }
   }
-  RECIPE_ORDER.forEach(function(id){
-    const need = RECIPE_UNLOCK[id];
-    if (typeof need === "number" && career.shifts.bartender >= need && career.recipesUnlocked.indexOf(id) < 0){
-      career.recipesUnlocked.push(id);
-      newRecipes.push(id);
-    }
-  });
+  repairUnlocks(career);
+  const newRecipes = career.recipesUnlocked.filter(function(id){ return before.indexOf(id) < 0; });
   let goalNow = false;
-  if (!career.goalReached && career.money >= CAREER_GOAL){ career.goalReached = true; goalNow = true; }
+  if (!career.goalReached && canOpenBar()){ career.goalReached = true; goalNow = true; }
   saveCareer();
   state.lastSummary = {
-    mode: mode, secs: secs, served: state.served, total: state.queue.length,
+    mode: mode, shiftRole: shiftRole, secs: secs, served: state.served, total: state.queue.length,
     missed: state.missed, mistakes: state.mistakes, score: state.totalScore,
     servedBar: state.servedBar, servedTable: state.servedTable,
     tasksDone: state.tasksDone, dirtyCollected: state.dirtyCollected,
     blocks: state.blocks, blockedSecs: Math.round(state.blockedSecs),
     salary: salary, tips: tips, shiftTotal: total, money: career.money,
-    repDelta: repDelta, promoted: promoted, newRecipes: newRecipes, goalNow: goalNow
+    repDelta: repDelta, promoted: promotion, newRecipes: newRecipes, goalNow: goalNow
   };
   return state.lastSummary;
 }
 function nextObjectiveText(){
   if (career.role === "barback")
-    return t().objPromotion(Math.max(0, PROMO_SHIFTS - career.shifts.barback),
-                            Math.max(0, PROMO_TASKS - career.barbackTasks));
-  if (career.money >= CAREER_GOAL) return t().objGoalReached;
+    return t().objPromotion(Math.max(0, PROMO_JUNIOR.shifts - career.shifts.barback),
+      Math.max(0, PROMO_JUNIOR.tasks - career.barbackTasks),
+      Math.max(0, PROMO_JUNIOR.reputation - career.reputation));
+  if (career.role === "junior")
+    return t().objJunior(Math.max(0, PROMO_MAIN.shifts - career.shifts.junior),
+      Math.max(0, PROMO_MAIN.served - career.juniorServed),
+      Math.max(0, PROMO_MAIN.reputation - career.reputation));
+  if (career.level < MAX_LEVEL){
+    const r = LEVEL_REQ[career.level + 1];
+    return t().objLevel(career.level, MAX_LEVEL, Math.max(0, r.shifts - career.shifts.main),
+      Math.max(0, r.served - career.mainServed), Math.max(0, r.reputation - career.reputation));
+  }
+  if (canOpenBar()) return t().objGoalReached;
   return t().objSave(fmtMoney(CAREER_GOAL - career.money));
+}
+function progressSubText(){
+  if (career.role === "barback")
+    return t().promoProgress(career.shifts.barback, PROMO_JUNIOR.shifts, career.barbackTasks, PROMO_JUNIOR.tasks,
+      career.reputation, PROMO_JUNIOR.reputation);
+  if (career.role === "junior")
+    return t().promoProgress(career.shifts.junior, PROMO_MAIN.shifts, career.juniorServed, PROMO_MAIN.served,
+      career.reputation, PROMO_MAIN.reputation);
+  if (career.level < MAX_LEVEL){
+    const r = LEVEL_REQ[career.level + 1];
+    return t().promoProgress(career.shifts.main, r.shifts, career.mainServed, r.served,
+      career.reputation, r.reputation);
+  }
+  return lang === "pt" ? "Nível máximo atingido ⭐" : "Maximum level reached ⭐";
 }
 function renderCareer(){
   const card = $("careerCard");
   if (!card) return;
-  const promoted = career.role === "bartender";
   const pct = Math.min(100, Math.round(career.money / CAREER_GOAL * 100));
-  const totalShifts = career.shifts.barback + career.shifts.bartender;
+  const totalShifts = career.shifts.barback + career.shifts.junior + career.shifts.main;
   const recipesHtml = RECIPE_ORDER.map(function(id){
     const unlocked = career.recipesUnlocked.indexOf(id) >= 0;
     if (unlocked){
@@ -999,23 +1196,36 @@ function renderCareer(){
         (n ? ' <span class="hint">· ' + t().recipeServed(n) + '</span>' : '') + '</span>';
     }
     const need = RECIPE_UNLOCK[id];
-    const hint = need === "promotion" ? t().recipeUnlockPromotion : t().recipeUnlockAfter(need);
+    const hint = need === "junior" ? t().recipeUnlockPromotion
+      : need === "main" ? t().recipeUnlockMain
+      : need === "secret" ? t().recipeUnlockSecret
+      : t().recipeUnlockAfter(need);
     return '<span class="recipeChip locked">🔒 ' + RECIPES[id].name +
       ' <span class="hint">· ' + hint + '</span></span>';
   }).join("");
   const midShift = shiftInProgress();
+  const moneyOk = career.money >= CAREER_GOAL;
+  const levelOk = career.role === "main" && career.level >= MAX_LEVEL;
+  const sub = career.role === "barback" ? t().careerSubBarback
+    : career.role === "junior" ? t().careerSubJunior : t().careerSubBartender;
   card.innerHTML =
     '<h1>' + t().careerTitle + '</h1>' +
-    '<p style="text-align:center">' + (promoted ? t().careerSubBartender : t().careerSubBarback) + '</p>' +
-    '<div class="careerRole">' + roleIcon(career.role) + ' ' + t().roleNames[career.role] +
-      (promoted ? '' : '<span class="sub">' + t().promoProgress(career.shifts.barback, PROMO_SHIFTS, career.barbackTasks, PROMO_TASKS) + '</span>') +
-    '</div>' +
+    '<p style="text-align:center">' + sub + '</p>' +
+    '<div class="careerRole">' + roleLabel() +
+      '<span class="sub">' + progressSubText() + '</span></div>' +
     '<div class="moneyLbl"><span>🏠 ' + t().savingsLabel + '</span><span>' +
       t().goalOf(fmtMoney(career.money), fmtMoney(CAREER_GOAL)) + ' · ' + pct + '%</span></div>' +
     '<div class="moneyBar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="careerH">' + t().openBarH + '</div>' +
+    '<div class="condBox">' +
+      '<div class="' + (moneyOk ? "ok" : "todo") + '">' + (moneyOk ? "✓ " : "○ ") +
+        t().condMoney(fmtMoney(career.money), fmtMoney(CAREER_GOAL)) + '</div>' +
+      '<div class="' + (levelOk ? "ok" : "todo") + '">' + (levelOk ? "✓ " : "○ ") +
+        t().condLevel(career.role === "main" ? career.level : 0, MAX_LEVEL) + '</div>' +
+    '</div>' +
     '<div class="statGrid">' +
       '<div class="statBox"><span class="v">' + totalShifts + '</span><span class="l">' + t().shiftsStat +
-        '<br>' + t().shiftsDetail(career.shifts.barback, career.shifts.bartender) + '</span></div>' +
+        '<br>' + t().shiftsDetail(career.shifts.barback, career.shifts.junior, career.shifts.main) + '</span></div>' +
       '<div class="statBox"><span class="v">⭐ ' + career.reputation + '/100</span><span class="l">' + t().reputationStat + '</span></div>' +
       '<div class="statBox"><span class="v">' + fmtMoney(career.money) + '</span><span class="l">' + t().savingsLabel + '</span></div>' +
     '</div>' +
@@ -1025,10 +1235,23 @@ function renderCareer(){
     '<div class="objectiveBox" style="margin-top:0">' + nextObjectiveText() + '</div>' +
     (state.careerNotice ? '<div class="noticeBox">' + state.careerNotice + '</div>' : '') +
     '<button class="primaryBtn" id="careerStartBtn" type="button">' +
-      (midShift ? t().continueShift : t().startShift(roleIcon(career.role) + ' ' + t().roleNames[career.role])) + '</button>' +
-    (!midShift && promoted
+      (midShift ? t().continueShift : t().startShift(roleLabel())) + '</button>' +
+    (!midShift && career.role !== "barback"
       ? '<button class="roleBtn" id="careerTrainingBtn" type="button"><span class="rt">' + t().trainingBarback +
         '</span><span class="rd">' + t().trainingNote + '</span></button>' : '') +
+    '<div class="careerH">' + t().shopH + '</div>' +
+    '<p style="margin:2px 0 4px;font-size:13px">' + t().shopNote + '<br>' +
+      (career.adsRemoved ? t().adsOff : t().adsOn) + '</p>' +
+    '<button class="shopBtn" id="buyRemoveAdsBtn" type="button"' + (career.adsRemoved ? " disabled" : "") +
+      '><span class="rt">' + (career.adsRemoved ? t().owned + " · " : "") + t().buyRemoveAds +
+      '</span><span class="rd">' + t().buyRemoveAdsDesc + '</span></button>' +
+    '<button class="shopBtn" id="buySkipBtn" type="button"' +
+      (career.skippedBarback || career.role !== "barback" ? " disabled" : "") +
+      '><span class="rt">' + (career.skippedBarback ? t().owned + " · " : "") + t().buySkipBarback +
+      '</span><span class="rd">' + t().buySkipBarbackDesc + '</span></button>' +
+    '<button class="shopBtn" id="buySecretBtn" type="button"' + (career.secretPack ? " disabled" : "") +
+      '><span class="rt">' + (career.secretPack ? t().owned + " · " : "") + t().buySecretPack +
+      '</span><span class="rd">' + t().buySecretPackDesc + '</span></button>' +
     '<div class="careerH">' + t().optionsH + '</div>' +
     '<div class="optRow">' +
       '<button class="chip' + (lang === 'en' ? ' on' : '') + '" id="careerLangEn" type="button">EN</button>' +
@@ -1045,10 +1268,15 @@ function renderCareer(){
       state.choosing = false;
       $("rolePanel").style.display = "none";
       refreshUI();
-    } else chooseRole(career.role);
+    } else maybeShowAd(function(){ chooseRole(career.role); });
   });
   const trainingBtn = $("careerTrainingBtn");
-  if (trainingBtn) trainingBtn.addEventListener("click", function(){ chooseRole("barback"); });
+  if (trainingBtn) trainingBtn.addEventListener("click", function(){
+    maybeShowAd(function(){ chooseRole("barback"); });
+  });
+  $("buyRemoveAdsBtn").addEventListener("click", function(){ openBuy("removeAds"); });
+  $("buySkipBtn").addEventListener("click", function(){ openBuy("skipBarback"); });
+  $("buySecretBtn").addEventListener("click", function(){ openBuy("secretPack"); });
   $("careerLangEn").addEventListener("click", function(){ setLang("en"); });
   $("careerLangPt").addEventListener("click", function(){ setLang("pt"); });
   $("careerHelpBtn").addEventListener("click", function(){
@@ -1068,6 +1296,69 @@ function renderCareer(){
     $("resetPanel").style.display = "flex";
   });
 }
+/* ---------- anuncios simulados + compras simuladas (sem SDK, sem rede) ---------- */
+let adCallback = null, adTimer = null, buyProduct = null;
+function maybeShowAd(cb){
+  if (career.adsRemoved || career.shiftsSinceAd < AD_EVERY_SHIFTS){ cb(); return; }
+  adCallback = cb;
+  $("adSimTag").textContent = t().simTag;
+  $("adTitle").textContent = t().adTitle;
+  $("adBody").innerHTML = t().adBody;
+  $("adNote").textContent = t().adNote;
+  const btn = $("adCloseBtn");
+  let left = 5;
+  btn.disabled = true;
+  btn.textContent = t().adClose(left);
+  $("adPanel").style.display = "flex";
+  clearInterval(adTimer);
+  adTimer = setInterval(function(){
+    left--;
+    if (left <= 0){ clearInterval(adTimer); btn.disabled = false; btn.textContent = t().adClose(0); }
+    else btn.textContent = t().adClose(left);
+  }, 1000);
+}
+function closeAd(){
+  clearInterval(adTimer);
+  $("adPanel").style.display = "none";
+  career.shiftsSinceAd = 0;
+  saveCareer();
+  const cb = adCallback; adCallback = null;
+  if (cb) cb();
+}
+function openBuy(product){
+  buyProduct = product;
+  const names = { removeAds: t().buyRemoveAds, skipBarback: t().buySkipBarback, secretPack: t().buySecretPack };
+  $("buySimTag").textContent = t().simTag;
+  $("buyTitle").textContent = names[product];
+  $("buyBody").textContent = t().buyBody(fmtMoney(PRICES[product]));
+  $("buyConfirmBtn").textContent = t().buyConfirm;
+  $("buyCancelBtn").textContent = t().cancel;
+  $("buyPanel").style.display = "flex";
+  playSound("click");
+}
+function confirmBuy(){
+  const product = buyProduct;
+  $("buyPanel").style.display = "none";
+  if (product === "removeAds"){
+    career.adsRemoved = true;
+    toast(t().buyDone(t().buyRemoveAds));
+  } else if (product === "skipBarback"){
+    if (career.role === "barback"){
+      career.role = "junior";
+      career.skippedBarback = true;
+      repairUnlocks(career);
+      toast(t().skipDone);
+    }
+  } else if (product === "secretPack"){
+    career.secretPack = true;
+    repairUnlocks(career);
+    toast(t().buyDone(t().buySecretPack));
+  }
+  saveCareer();
+  playSound("success");
+  renderCareer();
+  refreshUI();
+}
 function renderResetPanel(){
   $("resetTitle").textContent = t().resetTitle;
   $("resetBody").textContent = t().resetBody;
@@ -1075,8 +1366,9 @@ function renderResetPanel(){
   $("resetCancelBtn").textContent = t().cancel;
 }
 function renderPromoPanel(){
-  $("promoTitle").textContent = t().promoTitle;
-  $("promoBody").textContent = t().promoBody;
+  const kind = state.pendingPromotion || "junior";
+  $("promoTitle").textContent = t().promoTitles[kind] || t().promoTitle;
+  $("promoBody").textContent = t().promoBodies[kind] || t().promoBody;
   $("promoBtn").textContent = t().promoBtn;
 }
 function openCareerPanel(){
@@ -1101,7 +1393,7 @@ function abandonShift(){
 }
 function resetCareer(){
   career = freshCareer();
-  saveCareer();   /* so a carreira: idioma/som/ajuda ficam como estao */
+  saveCareer();
   state.careerNotice = null;
   abandonShift();
   applyRoleVisuals("barback");
@@ -1109,6 +1401,7 @@ function resetCareer(){
   openCareerPanel();
   toast(t().resetDone);
 }
+
 
 function shuffleArr(a){
   for (let i = a.length - 1; i > 0; i--){
@@ -1121,7 +1414,7 @@ function shuffleArr(a){
    receitas desbloqueadas (todas garantidas nos primeiros pedidos); como
    barback, o NPC mantém os 4 cocktails. */
 function shuffledQueue(){
-  const pool = state.mode === "barback" ? Object.keys(RECIPES) : unlockedRecipes();
+  const pool = state.mode === "barback" ? BASE_RECIPES.slice() : unlockedRecipes();
   const recipes = shuffleArr(pool.slice());
   while (recipes.length < TOTAL_ORDERS) recipes.push(pool[Math.floor(Math.random() * pool.length)]);
   const kinds = ["bar","table"].concat(shuffleArr(["bar","bar","bar","table","table","table"]));
@@ -1197,7 +1490,7 @@ function refreshUI(){
   $("helpBtn").textContent = t().help;
   $("helpBtn").classList.toggle("on", state.help);
   $("restartBtn").textContent = state.lastSummary
-    ? t().nextShiftBtn(roleIcon(career.role) + " " + t().roleNames[career.role]) : t().restart;
+    ? t().nextShiftBtn(roleLabel()) : t().restart;
   $("backLink").textContent = t().back;
   $("roleAgainBtn").textContent = t().careerBtn;
   $("roleBtn").textContent = roleIcon(career.role) + " " + fmtMoney(career.money);
@@ -3036,6 +3329,7 @@ function scoreDrink(c, mistakes){
   score = Math.max(40, Math.min(100, score));
   let tip = score >= 95 ? 5 : score >= 85 ? 4 : score >= 70 ? 3 : score >= 55 ? 2 : 1;
   tip += Math.round(patienceFrac * 2) / 2;
+  if (RECIPES[c.recipeId] && RECIPES[c.recipeId].secret) tip = Math.round(tip * 1.8 * 100) / 100;
   return { score: score, tip: tip };
 }
 function placeAtPass(){
@@ -3123,12 +3417,12 @@ function renderSummaryPanel(){
     : t().panelBody(sm.served, sm.total, sm.tips, sm.secs, sm.missed, sm.mistakes, sm.servedBar, sm.servedTable);
   const pct = Math.min(100, Math.round(sm.money / CAREER_GOAL * 100));
   html += '<div class="earnBox">' +
-    '<div class="row"><span>' + t().salaryLbl + ' (' + t().roleNames[sm.mode] + ')</span><b>' + fmtMoney(sm.salary) + '</b></div>' +
+    '<div class="row"><span>' + t().salaryLbl + ' (' + t().salaryLbl + ' (' + t().roleNames[sm.shiftRole] + ')' + ')</span><b>' + fmtMoney(sm.salary) + '</b></div>' +
     '<div class="row"><span>' + (sm.mode === "barback" ? t().sharedTipsLbl : t().tipsLbl) + '</span><b>' + fmtMoney(sm.tips) + '</b></div>' +
     '<div class="row total"><span>' + t().shiftTotalLbl + '</span><span>+' + fmtMoney(sm.shiftTotal) + '</span></div>' +
     '<div class="row"><span>' + t().savingsNow(fmtMoney(sm.money), fmtMoney(CAREER_GOAL), pct) + '</span><span>⭐ ' + t().repChange(sm.repDelta) + '</span></div>' +
     '<div class="moneyBar"><i style="width:' + pct + '%"></i></div></div>';
-  if (sm.promoted) html += '<div class="promoBanner">' + t().promoBanner + '</div>';
+  if (sm.promoted) html += '<div class="promoBanner">' + (t().promoBanners[sm.promoted] || t().promoBanner) + '</div>';
   sm.newRecipes.forEach(function(id){ html += '<div class="promoBanner">' + t().newRecipe(RECIPES[id].name) + '</div>'; });
   if (sm.goalNow) html += '<div class="promoBanner">' + t().goalBanner(fmtMoney(CAREER_GOAL)) + '</div>';
   $("panelBody").innerHTML = html;
@@ -3138,7 +3432,7 @@ function checkShiftEnd(){
     state.finished = true;
     const secs = Math.max(1, Math.round((performance.now() - (state.startedAt || performance.now())) / 1000));
     const sm = bankShift(secs);
-    state.pendingPromotion = !!sm.promoted;
+    state.pendingPromotion = sm.promoted || false;
     renderSummaryPanel();
     refreshUI();
     setTimeout(function(){
@@ -3202,8 +3496,12 @@ function restart(orders){
 }
 $("restartBtn").addEventListener("click", function(){
   playSound("click");
-  /* proximo turno e sempre no posto da carreira (treino repete-se na carreira) */
-  chooseRole(career.role);
+  maybeShowAd(function(){ chooseRole(career.role); });
+});
+$("adCloseBtn").addEventListener("click", function(){ playSound("click"); closeAd(); });
+$("buyConfirmBtn").addEventListener("click", function(){ playSound("click"); confirmBuy(); });
+$("buyCancelBtn").addEventListener("click", function(){
+  playSound("click"); $("buyPanel").style.display = "none";
 });
 function applyRoleVisuals(role){
   if (playerBartender) playerBartender.group.visible = role === "bartender";
@@ -3213,9 +3511,10 @@ function applyRoleVisuals(role){
   if (npc) npc.person.group.visible = role === "barback";
 }
 function chooseRole(role){
-  if (role !== "bartender" && role !== "barback") return;
-  if (role === "bartender" && career.role !== "bartender"){
-    /* bartender ganha-se: link direto nao fura a progressao */
+  if (role === "bartender") role = career.role === "barback" ? "main" : career.role;
+  if (role !== "barback" && role !== "junior" && role !== "main") return;
+  const rank = { barback:0, junior:1, main:2 };
+  if (rank[role] > rank[career.role]){
     state.careerNotice = t().lockedBartender;
     openCareerPanel();
     toast(t().lockedBartender);
@@ -3223,16 +3522,16 @@ function chooseRole(role){
     return;
   }
   state.careerNotice = null;
-  state.mode = role;
+  state.mode = modeForRole(role);
   state.choosing = false;
   $("rolePanel").style.display = "none";
   $("panel").style.display = "none";
   $("promoPanel").style.display = "none";
-  applyRoleVisuals(role);
+  applyRoleVisuals(state.mode);
   lastBbSig = null;
   playSound("click");
   restart();
-  toast(role === "barback" && career.role === "bartender" ? t().trainingToast
+  toast(role === "barback" && career.role !== "barback" ? t().trainingToast
     : role === "barback" ? t().roleBarbackDesc : t().roleBartenderDesc);
   refreshUI();
 }
@@ -3609,15 +3908,12 @@ function init(){
   onResize();
   window.addEventListener("resize", onResize);
   state.ready = true;
-  applyRoleVisuals(career.role);
+  applyRoleVisuals(modeForRole(career.role));
   if (player) player.position.set(career.role === "barback" ? -4.35 : 0, 0, -2.65);
   const roleParam = new URLSearchParams(location.search).get("role");
-  if (roleParam === "barback") chooseRole("barback");
-  else if (roleParam === "bartender" && career.role === "bartender") chooseRole("bartender");
-  else if (roleParam === "bartender"){
-    state.careerNotice = t().lockedBartender;
-    openCareerPanel();
-  } else { openCareerPanel(); }
+  if (roleParam === "barback" || roleParam === "junior" || roleParam === "main" || roleParam === "bartender")
+    chooseRole(roleParam);
+  else { openCareerPanel(); }
 
   let elapsed = 0, patienceTimer = 0, frames = 0, fpsStart = performance.now();
   renderer.setAnimationLoop(function(){
@@ -3728,7 +4024,9 @@ window.__proto3d = {
   chooseRole: chooseRole,
   career: function(){ return JSON.parse(JSON.stringify(career)); },
   openCareer: openCareerPanel,
-  careerGoal: CAREER_GOAL,
+  careerGoal: CAREER_GOAL, maxLevel: MAX_LEVEL, prices: PRICES,
+  promoJunior: PROMO_JUNIOR, promoMain: PROMO_MAIN, levelReq: LEVEL_REQ,
+  maybeShowAd: maybeShowAd, closeAd: closeAd, openBuy: openBuy, confirmBuy: confirmBuy,
   stocks: function(){ return Object.assign({}, state.stocks); },
   setStock: function(id, n){ state.stocks[id] = n; refreshUI(); },
   tasks: function(){
