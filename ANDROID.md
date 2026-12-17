@@ -14,7 +14,7 @@ testers, e o Capacitor embala uma cópia gerada desses mesmos ficheiros.
 | `www/` | Cópia gerada para o Capacitor. Está no `.gitignore`; nunca editar à mão. |
 | `capacitor.config.json` | Configuração Capacitor (`webDir: "www"`). |
 | `package.json` | Dependências Capacitor + scripts `sync:www`, `cap:sync`, etc. |
-| `.github/workflows/android.yml` | Build Android em CI (ver abaixo). |
+| `docs/android-workflow.yml` | Workflow de build Android em CI, pronto a ativar (ver abaixo — falta um passo manual único). |
 | `android/` | Projeto Android gerado pelo Capacitor. **Não está commitado**: é gerado em CI em cada build (é 100% gerado a partir da config e contém PNGs binários). Se um dia for commitado, o workflow passa a usá-lo tal como está. |
 
 Fluxo de trabalho: editar o jogo na raiz → testar no Pages como até aqui →
@@ -37,7 +37,18 @@ CI a partir da config, basta mudar `capacitor.config.json` antes disso).
 
 ## Build em CI (GitHub Actions) — caminho recomendado
 
-O workflow **Android build** (`.github/workflows/android.yml`) compila sem
+⚠️ **Ativação única (1 minuto, manual):** a integração GitHub do Muse não
+tem permissão para criar ficheiros em `.github/workflows/` (a GitHub exige a
+permissão `workflows`, separada), por isso o workflow está commitado como
+template em `docs/android-workflow.yml`. Para o ativar, uma de duas opções:
+
+- **Pela UI do GitHub:** abrir `docs/android-workflow.yml`, copiar o
+  conteúdo, depois **Add file → Create new file**, nome
+  `.github/workflows/android.yml`, colar e **Commit changes**; ou
+- dar à app Muse a permissão de workflows nas definições da instalação
+  GitHub e pedir ao Muse para o commitar.
+
+Depois de ativado, o workflow **Android build** compila sem
 precisar de Android Studio local: checkout → Node 22 → JDK 21 (o Capacitor 7
 exige JDK 21) → `npm install` → sync `www/` → gera `android/`
 (`npx cap add android`, ou `cap sync` se um dia estiver commitado) → ícones
