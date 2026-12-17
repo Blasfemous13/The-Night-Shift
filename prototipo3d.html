@@ -14,27 +14,38 @@
   #scene{position:fixed;inset:0}
   canvas{display:block}
   .hud{position:fixed;z-index:10}
-  #objective{top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
-    width:min(94vw,600px);background:rgba(24,14,34,.9);border:1px solid #6b4a7a;border-radius:16px;
-    padding:8px 11px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
-  #objective .kicker{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#e8b4d8;font-weight:700}
-  #objective .text{font-size:clamp(15.5px,4.2vw,20px);font-weight:800;line-height:1.22;margin-top:2px}
-  #objective .sub{font-size:12.5px;color:#cdb9d9;margin-top:2px;line-height:1.3}
-  #checklist{display:flex;gap:4px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+  #objective{top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    width:min(96vw,540px);background:rgba(24,14,34,.88);border:1px solid #6b4a7a;border-radius:14px;
+    padding:6px 10px 7px;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  #objHead{display:flex;align-items:center;gap:8px}
+  #objKicker{flex:1;min-width:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e8b4d8;
+    font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #waiterStatus{flex:none;font-size:11.5px;font-weight:800;color:#a8e6cf;background:rgba(31,122,109,.25);
+    border:1px solid #1f7a6d;border-radius:99px;padding:2px 8px;white-space:nowrap}
+  #objRow{display:flex;align-items:center;gap:8px;margin-top:1px}
+  #objText{flex:1;min-width:0;font-size:clamp(15px,4vw,18px);font-weight:800;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #checklistBtn{flex:none;min-height:34px;background:#3a2145;border:1px solid #6b4a7a;color:#f5ead9;
+    border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+  #checklistBtn[hidden]{display:none}
+  #objSub{font-size:12px;color:#cdb9d9;margin-top:3px;line-height:1.3}
+  #objSub[hidden]{display:none}
+  #checklist{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+  #checklist[hidden]{display:none}
   #checklist span{font-size:11px;font-weight:700;background:#3a2145;border:1px solid #6b4a7a;
     border-radius:99px;padding:2px 7px;color:#e6d7f2}
   #checklist span.done{background:#274d2e;border-color:#7fd08a;color:#c9f2cf}
   #checklist span.next{border-color:#ffb347;color:#ffd9a0}
-  #clients{display:flex;gap:5px;justify-content:center;margin-top:7px;flex-wrap:wrap}
-  .clientCard{flex:1 1 29%;min-width:98px;max-width:190px;background:rgba(255,255,255,.06);border:1px solid #54406b;
-    border-radius:12px;padding:4px 8px 6px;cursor:pointer;text-align:left;color:#f5ead9;font-family:inherit}
-  .clientCard.sel{border-color:#ffb347;background:rgba(255,179,71,.14)}
-  .clientCard .nm{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .clientCard .dr{font-size:11.5px;color:#cdb9d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .patience{height:6px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}
+  #clients{display:flex;gap:5px;margin-top:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #clients::-webkit-scrollbar{display:none}
+  #clients:empty{display:none}
+  .clientCard{flex:1 1 0;min-width:54px;background:rgba(255,255,255,.06);border:1px solid #54406b;
+    border-radius:10px;padding:4px 4px 5px;cursor:pointer;text-align:left;color:#f5ead9;font-family:inherit}
+  .clientCard.sel{border-color:#ffb347;background:rgba(255,179,71,.16);box-shadow:inset 0 0 0 1px #ffb347}
+  .clientCard .nm{font-size:11px;letter-spacing:-.2px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clientCard .dr{font-size:10.5px;color:#cdb9d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .patience{height:5px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:3px;overflow:hidden}
   .patience i{display:block;height:100%;background:#7fd08a;border-radius:99px}
-  #waiterStatus{margin-top:6px;font-size:12.5px;font-weight:800;color:#a8e6cf;background:rgba(31,122,109,.22);
-    border:1px solid #1f7a6d;border-radius:99px;padding:3px 10px;display:inline-block}
   .clientCard.table{border-color:#1f7a6d}
   .clientCard.table.sel{border-color:#ffb347}
   .patience i.low{background:#e05555}
@@ -44,9 +55,9 @@
   .chip{background:rgba(24,14,34,.88);border:1px solid #6b4a7a;color:#f5ead9;border-radius:99px;
     padding:8px 11px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit}
   .chip.on{outline:2px solid #ffb347;background:#3a2145}
-  #toast{left:50%;bottom:calc(232px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    width:min(90vw,480px);text-align:center;background:rgba(58,33,69,.95);border:1px solid #ffb347;
-    border-radius:14px;padding:11px 14px;font-size:15.5px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:15}
+  #toast{left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(88vw,440px);text-align:center;background:rgba(58,33,69,.94);border:1px solid #ffb347;
+    border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:15}
   #toast.show{opacity:1}
   #joy{left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));
     width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.07);
@@ -60,8 +71,8 @@
     box-shadow:0 8px 26px rgba(0,0,0,.5);font-family:inherit}
   #actionBtn:active{transform:scale(.96)}
   #actionBtn.wrong{background:radial-gradient(circle at 35% 30%,#b9a8c9,#6b4a7a);color:#f5ead9;border-color:#cdb9d9}
-  #techWrap{left:50%;bottom:calc(166px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    width:min(70vw,340px);display:none;text-align:center}
+  #techWrap{left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(62vw,300px);display:none;text-align:center}
   #techBar{height:18px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid #ffb347;overflow:hidden}
   #techFill{height:100%;width:0%;background:linear-gradient(90deg,#e07b2a,#ffb347)}
   #techWrap .lbl{font-size:14px;font-weight:800;margin-bottom:5px;text-shadow:0 2px 6px #000}
@@ -81,16 +92,18 @@
   #loadError p{color:#cdb9d9;line-height:1.5;font-size:16px}
   #loadError a{color:#ffb347;font-weight:800}
   @media (max-height:500px){
-    #objective{padding:6px 10px;top:calc(50px + env(safe-area-inset-top));width:min(64vw,600px)}
-    #objective .text{font-size:17px}
-    #objective .sub{display:none}
+    #objective{padding:5px 9px 6px;top:calc(48px + env(safe-area-inset-top));width:min(62vw,560px)}
+    #checklistBtn{min-height:30px;padding:4px 9px}
+    #objText{font-size:15.5px}
+    #objSub{display:none}
     #checklist span{font-size:10.5px;padding:2px 6px}
+    .clientCard{min-width:58px;padding:4px 6px 5px}
     .clientCard .dr{display:none}
-    #waiterStatus{font-size:11px;padding:2px 8px;margin-top:4px}
+    .chip{padding:6px 9px;font-size:12.5px}
     #joy{width:100px;height:100px}
     #actionBtn{width:94px;height:94px;font-size:13px}
-    #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
-    #techWrap{bottom:calc(112px + env(safe-area-inset-bottom))}
+    #toast{bottom:calc(14px + env(safe-area-inset-bottom));width:min(52vw,440px)}
+    #techWrap{bottom:calc(62px + env(safe-area-inset-bottom))}
   }
 </style>
 </head>
@@ -108,12 +121,11 @@
 </div>
 
 <div class="hud" id="objective" aria-live="polite">
-  <div class="kicker" id="objKicker">3D Prototype</div>
-  <div class="text" id="objText">…</div>
-  <div class="sub" id="objSub"></div>
-  <div id="checklist"></div>
+  <div id="objHead"><span id="objKicker">3D Prototype</span><span id="waiterStatus">🍽️ ✓</span></div>
+  <div id="objRow"><span id="objText">…</span><button id="checklistBtn" type="button" aria-expanded="false" hidden></button></div>
+  <div id="objSub" hidden></div>
+  <div id="checklist" hidden></div>
   <div id="clients"></div>
-  <div><span id="waiterStatus">🍽️ …</span></div>
 </div>
 
 <div class="hud" id="toast" aria-live="polite"></div>
@@ -150,7 +162,10 @@
    Página separada: não altera o jogo 2D. 4 cocktails (mexido, agitado, macerado,
    montado), turno misto de 8 pedidos (balcão + mesas), empregado de mesa NPC
    autónomo (tira pedidos, deixa tickets na zona de serviço, levanta e serve),
-   guia flexível com ajuda opcional, sons WebAudio. Receitas do jogo 2D (IBA). */
+   guia flexível com ajuda opcional, sons WebAudio. Receitas do jogo 2D (IBA).
+   Ronda de clareza: HUD mínimo (só o pedido selecionado em detalhe, chips
+   compactos dos restantes, empregado como ícone) e câmara que mantém o
+   bartender enquadrado e visível abaixo do HUD. */
 
 /* ---------- dados: receitas (fiéis ao 2D) ---------- */
 const RECIPES = {
@@ -216,6 +231,7 @@ const TABLE_POS = [{x:-3.9,z:2.2},{x:0.2,z:2.7},{x:4.0,z:2.1}];
 const PASS_POS = { x: 0.35, z: -1.2 };        /* zona de serviço no balcão */
 const PASS_PLAYER = { x: 0.35, z: -2.15 };    /* onde o bartender pousa */
 const PASS_WAITER = { x: 0.35, z: 0.42 };     /* onde o empregado espera/levanta */
+const DRINK_SHORT = { negroni:"Negroni", margarita:"Marg.", mojito:"Mojito", aperol:"Spritz" };
 const GUEST_NAMES = ["Inês","Marco","Sofia","Tomás","Rita","João","Lena","Diogo"];
 const GUEST_LOOKS = [
   { skin:0xc98a5e, shirt:0x7a3b4f, pants:0x333a4a, hair:0x17120e, scale:1.0 },
@@ -263,6 +279,7 @@ const STR = {
     helpOff:"Help off: recipe only, no glowing station. Good luck, bartender!",
     soundOn:"Sound on 🔊", soundOff:"Sound off 🔇",
     patience:"Patience",
+    recipe:"Recipe", showRecipe:"Show recipe", hideRecipe:"Hide recipe",
     table:function(n){ return "Table " + n; },
     barSeat:"Counter",
     pass:"Pass",
@@ -331,6 +348,7 @@ const STR = {
     helpOff:"Ajuda desligada: só a receita, sem estação a brilhar. Boa sorte, bartender!",
     soundOn:"Som ligado 🔊", soundOff:"Som desligado 🔇",
     patience:"Paciência",
+    recipe:"Receita", showRecipe:"Mostrar receita", hideRecipe:"Esconder receita",
     table:function(n){ return "Mesa " + n; },
     barSeat:"Balcão",
     pass:"Zona de serviço",
@@ -451,7 +469,11 @@ const state = {
   techProgress:0, techHolding:false, spawnTimer:0, endTimer:null,
   help:true, fps:0
 };
-try { state.help = localStorage.getItem("tns_proto3d_help") !== "0"; } catch (e) {}
+state.checklistOpen = false;
+try {
+  state.help = localStorage.getItem("tns_proto3d_help") !== "0";
+  state.checklistOpen = localStorage.getItem("tns_proto3d_checklist") === "1";
+} catch (e) {}
 let nextClientId = 1;
 
 function shuffleArr(a){
@@ -539,14 +561,18 @@ function refreshUI(){
   $("backLink").textContent = t().back;
   $("objKicker").textContent = t().kicker(state.resolved, state.queue.length || TOTAL_ORDERS, state.totalScore, state.totalTips);
   const c = currentClient();
+  /* HUD minimo: so o pedido selecionado em detalhe; checklist recolhivel */
+  const chkBtn = $("checklistBtn"), chk = $("checklist"), sub = $("objSub");
   if (state.finished){
     $("objText").textContent = t().panelTitle;
-    $("objSub").textContent = "";
-    $("checklist").innerHTML = "";
+    sub.textContent = ""; sub.hidden = true;
+    chk.innerHTML = ""; chk.hidden = true; chkBtn.hidden = true;
   } else if (c){
     const r = RECIPES[c.recipeId];
-    $("objText").textContent = (c.kind === "table" ? "🎟️ " + t().table(c.table + 1) + " · " : "") + t().order(c.name, c.recipeId);
-    $("objSub").textContent = t().spec[c.recipeId];
+    $("objText").textContent = (c.kind === "table" ? "🎟️ " + t().table(c.table + 1) + " · " : "🍸 ") +
+      c.name + " · " + r.name;
+    $("objText").title = t().order(c.name, c.recipeId);
+    sub.textContent = t().spec[c.recipeId];
     const sug = state.help ? suggestedStation() : null;
     const chips = r.items.map(function(id){
       const done = state.drink && state.drink.added[id];
@@ -561,30 +587,48 @@ function refreshUI(){
     }
     chips.push('<span class="' + (drinkReady() ? "next" : "") + '">' +
       (c.kind === "table" ? "🍽️ " + t().pass : (lang === "pt" ? "Servir" : "Serve")) + "</span>");
-    $("checklist").innerHTML = chips.join("");
+    chk.innerHTML = chips.join("");
+    const doneCount = r.items.filter(function(id){ return state.drink && state.drink.added[id]; }).length +
+      (r.technique && state.drink && state.drink.techniqueDone ? 1 : 0);
+    const totalCount = r.items.length + (r.technique ? 1 : 0);
+    chkBtn.hidden = false;
+    chkBtn.textContent = "📋 " + t().recipe + " " + doneCount + "/" + totalCount + (state.checklistOpen ? " ▴" : " ▾");
+    chkBtn.setAttribute("aria-expanded", state.checklistOpen ? "true" : "false");
+    chkBtn.setAttribute("aria-label", state.checklistOpen ? t().hideRecipe : t().showRecipe);
+    chk.hidden = !state.checklistOpen;
+    sub.hidden = !state.checklistOpen;
   } else {
     $("objText").textContent = t().waiting;
-    $("objSub").textContent = t().hint;
-    $("checklist").innerHTML = "";
+    sub.textContent = t().hint;
+    sub.hidden = true;
+    chk.innerHTML = ""; chk.hidden = true; chkBtn.hidden = true;
   }
-  /* cartões dos clientes (balcão + mesas) com paciência e estado do pedido */
+  /* restantes clientes: chips compactos (icone + nome curto + paciencia) */
   const seated = state.clients.filter(function(x){ return x.state === "seated" || x.state === "entering"; });
   $("clients").innerHTML = seated.map(function(x){
     const pct = Math.max(0, Math.min(100, x.patience / x.maxPatience * 100));
     const cls = pct < 25 ? "low" : pct < 50 ? "mid" : "";
     const where = x.kind === "table" ? "🪑 " + t().table(x.table + 1) : "🍸 " + t().barSeat;
     const whereShort = x.kind === "table" ? "🪑" + (x.table + 1) : "🍸";
+    const statusIcon = x.kind === "table"
+      ? (x.orderState === "await" ? "⏳" : x.orderState === "taking" ? "✍️"
+        : x.orderState === "ticket" ? "🎟️" : x.orderState === "ready" ? "🍽️" : "🚶")
+      : "";
     const status = x.kind === "table"
       ? (x.orderState === "await" ? t().stAwait : x.orderState === "taking" ? t().stTaking
         : x.orderState === "ticket" ? t().stTicket : x.orderState === "ready" ? t().stReady : t().stServing)
       : RECIPES[x.recipeId].name;
     return '<button type="button" class="clientCard' + (x.kind === "table" ? " table" : "") + (x.id === state.currentId ? " sel" : "") +
-      '" data-client="' + x.id + '" aria-label="' + where + " · " + x.name + " · " + RECIPES[x.recipeId].name + " · " + t().patience + '">' +
+      '" data-client="' + x.id + '" aria-label="' + where + " · " + x.name + " · " + RECIPES[x.recipeId].name + " · " + status + " · " + t().patience + '">' +
       '<div class="nm">' + whereShort + " " + x.name + "</div>" +
-      '<div class="dr">🍸 ' + RECIPES[x.recipeId].name + (x.kind === "table" ? " · " + status : "") + "</div>" +
+      '<div class="dr">' + DRINK_SHORT[x.recipeId] + (statusIcon ? " " + statusIcon : "") + "</div>" +
       '<div class="patience"><i class="' + cls + '" data-patience="' + x.id + '" style="width:' + pct + '%"></i></div></button>';
   }).join("");
-  $("waiterStatus").textContent = waiterStatusText();
+  /* empregado: icone discreto resumido; texto completo no title/aria */
+  const wEl = $("waiterStatus");
+  wEl.textContent = waiterShortText();
+  wEl.title = waiterStatusText();
+  wEl.setAttribute("aria-label", waiterStatusText());
   Array.prototype.forEach.call($("clients").querySelectorAll("[data-client]"), function(btn){
     btn.addEventListener("click", function(){ selectClient(parseInt(btn.getAttribute("data-client"), 10)); });
   });
@@ -600,6 +644,17 @@ function waiterStatusText(){
   if (waiter.state === "returning") return t().waiterReturning;
   const pending = state.clients.some(function(x){ return x.kind === "table" && x.orderState === "ticket"; });
   return pending ? t().waiterWaiting : t().waiterIdle;
+}
+/* resumo de uma linha curta para o icone do empregado no HUD / etiqueta 3D */
+function waiterShortText(){
+  if (!waiter) return "🍽️ ✓";
+  const target = state.clients.find(function(x){ return x.id === waiter.targetId; });
+  const n = target && target.kind === "table" ? target.table + 1 : 0;
+  if (waiter.state === "toTable" || waiter.state === "taking") return "🍽️ → " + t().table(n);
+  if (waiter.state === "toPass") return "🍽️ 🎟️";
+  if (waiter.state === "toTableServe" || waiter.state === "serving") return "🍽️ " + t().table(n) + " 🍸";
+  if (waiter.state === "returning") return "🍽️ ↩";
+  return "🍽️ ✓";
 }
 function updatePatienceBars(){
   state.clients.forEach(function(x){
@@ -643,6 +698,12 @@ function setHelp(v){
   try { localStorage.setItem("tns_proto3d_help", state.help ? "1" : "0"); } catch (e) {}
   refreshUI();
 }
+$("checklistBtn").addEventListener("click", function(){
+  state.checklistOpen = !state.checklistOpen;
+  try { localStorage.setItem("tns_proto3d_checklist", state.checklistOpen ? "1" : "0"); } catch (e) {}
+  playSound("click");
+  refreshUI();
+});
 $("helpBtn").addEventListener("click", function(){
   setHelp(!state.help);
   playSound("click");
@@ -678,7 +739,7 @@ let waiter = null, passLabel = null, passRing = null;
 const colliders = [];
 const keys = {};
 const joyVec = { x: 0, y: 0 };
-let camTarget = null;
+let camTarget = null, camLook = null, playerMarker = null, playerRingMat = null;
 const sharedGeo = {};
 function geo(key, make){ if (!sharedGeo[key]) sharedGeo[key] = make(); return sharedGeo[key]; }
 const sharedMat = {};
@@ -742,7 +803,7 @@ function refreshLabels(){
   }
   Object.keys(stationLabels).forEach(function(id){
     stationLabels[id].userData.draw(itemLabel(id));
-    stationLabels[id].material.opacity = (!c || relevant[id]) ? 1 : 0.32;
+    stationLabels[id].material.opacity = !c ? 0.45 : relevant[id] ? 1 : 0.16;
   });
   state.clients.forEach(function(x){
     if (x.label) x.label.userData.draw(x.kind === "table"
@@ -750,7 +811,7 @@ function refreshLabels(){
       : "🍸 " + RECIPES[x.recipeId].name);
   });
   if (passLabel) passLabel.userData.draw("🍽️ " + t().pass);
-  if (waiter && waiter.label) waiter.label.userData.draw(waiterStatusText().replace("🍽️ ", "🍽️ "));
+  if (waiter && waiter.label) waiter.label.userData.draw(waiterShortText());
 }
 function bottle(x, y, z, color, h, parent){
   const g = new THREE.Group(); g.position.set(x, y, z); (parent || scene).add(g);
@@ -889,7 +950,7 @@ function buildStations(){
   cyl(0.02, 0.02, 0.34, 0xd9b36a, PASS_POS.x + 0.55, counterY + 0.17, PASS_POS.z - 0.3, scene, 8);
   const rail = cyl(0.018, 0.018, 1.14, 0xd9b36a, PASS_POS.x, counterY + 0.34, PASS_POS.z - 0.3, scene, 8);
   rail.rotation.z = Math.PI / 2;
-  passLabel = makeLabel("🍽️ " + t().pass, 0.62);
+  passLabel = makeLabel("🍽️ " + t().pass, 0.55);
   passLabel.position.set(PASS_POS.x, 1.95, PASS_POS.z);
   scene.add(passLabel);
   passRing = new THREE.Mesh(geo("ring", function(){ return new THREE.RingGeometry(0.3, 0.42, 28); }),
@@ -909,7 +970,7 @@ function buildStations(){
     scene.add(ring);
     stationRings[id] = ring;
     const front = p.z > -3;
-    const lbl = makeLabel(itemLabel(id), 0.6);
+    const lbl = makeLabel(itemLabel(id), 0.55);
     lbl.position.set(p.x, front ? 1.68 : 1.74, front ? -1.2 : -4.02);
     scene.add(lbl);
     stationLabels[id] = lbl;
@@ -930,7 +991,10 @@ function buildPerson(opts){
   box(0.19, 0.09, 0.3, 0x241a2e, 0, -0.58, 0.04, legR);
   const torso = box(0.52, 0.66, 0.3, shirt, 0, 0.95, 0, g);
   if (opts.vest) box(0.54, 0.5, 0.32, opts.vest, 0, 1.02, 0, g);
-  if (opts.apron) box(0.46, 0.62, 0.05, opts.apronColor || 0x2e2a33, 0, 0.88, 0.16, g);
+  if (opts.apron){
+    box(0.46, 0.62, 0.05, opts.apronColor || 0x2e2a33, 0, 0.88, 0.16, g);
+    box(0.54, 0.1, 0.32, opts.apronColor || 0x2e2a33, 0, 1.14, 0, g);
+  }
   if (opts.bowtie) box(0.16, 0.08, 0.05, 0xc0392b, 0, 1.24, 0.16, g);
   if (opts.bun) ball(0.13, hair, 0, 1.78, -0.14, g);
   const armL = new THREE.Group(); armL.position.set(-0.33, 1.22, 0); g.add(armL);
@@ -1154,7 +1218,7 @@ function spawnClient(){
   person.group.position.set(5.55, 0, 0.9);
   person.group.rotation.y = -Math.PI / 2;
   scene.add(person.group);
-  const label = makeLabel("🍸 " + RECIPES[recipeId].name, 0.85);
+  const label = makeLabel("🍸 " + RECIPES[recipeId].name, 0.72);
   label.visible = false;
   scene.add(label);
   /* mesas: paciência mais generosa (o empregado tem de ir e vir) */
@@ -1294,7 +1358,7 @@ function buildWaiter(){
   /* ticket na mão esquerda (visível ao voltar ao balcão) */
   const ticketHand = box(0.16, 0.22, 0.015, 0xffffff, 0, 0, 0, scene);
   ticketHand.visible = false;
-  const label = makeLabel("🍽️", 0.8);
+  const label = makeLabel("🍽️", 0.62);
   scene.add(label);
   waiter = { person: person, tray: tray, ticketHand: ticketHand, label: label,
     state: "idle", targetId: null, waypoints: [], timer: 0, walkPhase: { v: 0 },
@@ -1695,6 +1759,11 @@ function restart(orders){
   }
   state.techProgress = 0; state.techHolding = false; state.spawnTimer = 2.2;
   if (player){ player.position.set(0, 0, -2.65); player.rotation.y = Math.PI; }
+  if (camTarget && camLook){
+    const portrait = window.innerWidth < window.innerHeight;
+    camTarget.set(0, portrait ? 7.2 : 5.6, portrait ? 4.95 : 3.75);
+    camLook.set(0, portrait ? 0.45 : 0.2, portrait ? -3.4 : -4.6);
+  }
   $("panel").style.display = "none";
   $("techFill").style.width = "0%";
   if (scene) spawnClient();
@@ -1960,20 +2029,30 @@ function updateTechnique(dt, time){
 function updateCamera(dt){
   const aspect = window.innerWidth / window.innerHeight;
   const portrait = aspect < 1;
-  const off = portrait ? { y: 9.3, z: 9.7 } : { y: 6.8, z: 7.9 };
-  const tx = Math.max(-3.6, Math.min(3.6, player.position.x * 0.72));
-  const tz = Math.min(7.1, player.position.z + off.z);
-  camTarget.x += (tx - camTarget.x) * Math.min(1, dt * 4);
-  camTarget.y += (off.y - camTarget.y) * Math.min(1, dt * 4);
-  camTarget.z += (tz - camTarget.z) * Math.min(1, dt * 4);
+  /* mais perto do que na v3 e a olhar ligeiramente para norte do bartender:
+     ele fica abaixo do centro do ecra, sempre visivel e fora do HUD */
+  const off = portrait ? { y: 7.2, z: 7.6 } : { y: 5.6, z: 6.4 };
+  const tx = Math.max(-3.3, Math.min(3.3, player.position.x * 0.86));
+  const tz = Math.min(11, player.position.z + off.z);
+  const kp = Math.min(1, dt * 5), kl = Math.min(1, dt * 6);
+  camTarget.x += (tx - camTarget.x) * kp;
+  camTarget.y += (off.y - camTarget.y) * kp;
+  camTarget.z += (tz - camTarget.z) * kp;
+  camLook.x += (player.position.x * 0.94 - camLook.x) * kl;
+  camLook.y += ((portrait ? 0.45 : 0.2) - camLook.y) * kl;
+  camLook.z += (player.position.z - (portrait ? 0.75 : 1.95) - camLook.z) * kl;
   camera.position.copy(camTarget);
-  camera.lookAt(player.position.x * 0.82, 0.4, player.position.z + 0.85);
+  camera.lookAt(camLook);
+  if (playerMarker){
+    playerMarker.position.set(player.position.x, 0, player.position.z);
+    if (playerRingMat) playerRingMat.opacity = 0.5 + Math.sin(performance.now() / 480) * 0.13;
+  }
 }
 function onResize(){
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = w / h < 1 ? 63 : 52;
+  camera.fov = w / h < 1 ? 62 : 52;
   camera.updateProjectionMatrix();
 }
 
@@ -1986,7 +2065,8 @@ function init(){
   scene.background = new THREE.Color(0x17101f);
   scene.fog = new THREE.Fog(0x17101f, 15, 27);
   camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
-  camTarget = new THREE.Vector3(0, 6.8, 5.0);
+  camTarget = new THREE.Vector3(0, 7.2, 4.95);
+  camLook = new THREE.Vector3(0, 0.45, -3.4);
   clock = new THREE.Clock();
 
   scene.add(new THREE.AmbientLight(0xffe2c4, 0.62));
@@ -1996,10 +2076,27 @@ function init(){
   buildBar();
   buildStations();
 
-  const bartender = buildPerson({ skin: 0xe8b48c, shirt: 0xf5ead9, pants: 0x2e2a33, hair: 0x3a2418, apron: true, bowtie: true });
+  const bartender = buildPerson({ skin: 0xe8b48c, shirt: 0xffffff, pants: 0x23202b, hair: 0x2a1a10,
+    apron: true, apronColor: 0x7a1f2b, bowtie: true, scale: 1.1 });
   player = bartender.group; playerParts = bartender;
   player.position.set(0, 0, -2.65); player.rotation.y = Math.PI;
   scene.add(player);
+  /* destaque discreto: luz quente sobre o bartender + anel de latao no chao */
+  const heroLight = new THREE.PointLight(0xffd9a8, 0.55, 5);
+  heroLight.position.set(0, 2.7, 0.9);
+  player.add(heroLight);
+  playerMarker = new THREE.Group();
+  const shadowBlob = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false }));
+  shadowBlob.rotation.x = -Math.PI / 2; shadowBlob.position.y = 0.018; shadowBlob.renderOrder = 1;
+  playerMarker.add(shadowBlob);
+  playerRingMat = new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.55,
+    side: THREE.DoubleSide, depthWrite: false });
+  const heroRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 36), playerRingMat);
+  heroRing.rotation.x = -Math.PI / 2; heroRing.position.y = 0.026; heroRing.renderOrder = 2;
+  playerMarker.add(heroRing);
+  playerMarker.position.set(0, 0, -2.65);
+  scene.add(playerMarker);
   buildWaiter();
 
   onResize();
@@ -2034,6 +2131,18 @@ window.__proto3d = {
   stationPos: STATION_POS,
   seatX: SEAT_X,
   playerPos: function(){ return player ? { x: player.position.x, z: player.position.z } : null; },
+  playerScreen: function(){
+    if (!player || !camera) return null;
+    function proj(y){
+      const v = new THREE.Vector3(player.position.x, y, player.position.z).project(camera);
+      return { x: Math.round((v.x * 0.5 + 0.5) * window.innerWidth),
+               y: Math.round((-v.y * 0.5 + 0.5) * window.innerHeight), behind: v.z > 1 };
+    }
+    return { head: proj(1.95), feet: proj(0), center: proj(0.95),
+             cam: { x: Math.round(camera.position.x * 100) / 100,
+                    y: Math.round(camera.position.y * 100) / 100,
+                    z: Math.round(camera.position.z * 100) / 100 } };
+  },
   teleport: function(x, z){ if (player){ player.position.x = x; player.position.z = z; } },
   goToStation: function(id){
     if (id === "pass"){ player.position.x = PASS_PLAYER.x; player.position.z = PASS_PLAYER.z; return; }
