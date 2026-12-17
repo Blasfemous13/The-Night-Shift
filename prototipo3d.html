@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Night Shift — 3D Prototype</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="description" content="Experimental 3D prototype of The Night Shift with a persistent career: start as barback (keep the NPC bartender stocked), earn Junior then Main Bartender (levels to maximum), save €20,000 towards opening your own bar. Simulated ads between shifts and simulated optional purchases (remove ads, skip barback, secret recipes pack). Negroni, Margarita, Mojito and Aperol Spritz. The 2D game stays untouched.">
+<meta name="description" content="Experimental 3D prototype of The Night Shift with a persistent career: start as barback (keep the NPC bartender stocked), earn Junior then Main Bartender (levels to maximum), save €20,000 towards opening your own bar. Ads and optional purchases are simulated in the browser build and disabled in the store build. Negroni, Margarita, Mojito and Aperol Spritz. The 2D game stays untouched.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#17101f;color:#f5ead9;
@@ -999,6 +999,17 @@ const PROMO_JUNIOR = { shifts: 6, tasks: 60, reputation: 55 };
 const PROMO_MAIN = { shifts: 4, served: 24, reputation: 60 };
 const LEVEL_REQ = { 2:{ shifts:3, served:24, reputation:62 }, 3:{ shifts:7, served:56, reputation:66 },
                     4:{ shifts:12, served:96, reputation:70 }, 5:{ shifts:18, served:144, reputation:75 } };
+/* Build da loja (Capacitor nativo, teste fechado Play): anuncios/compras
+   SIMULADOS desligados — sem SDK, sem pagamentos, sem dados; declaracoes
+   da loja verdadeiras (Ads: Nao, Compras: Nao). No browser a simulacao
+   mantem-se, marcada. ?store=1 forca o modo loja para testes. */
+const STORE_BUILD = (function(){
+  try {
+    if (new URLSearchParams(location.search).get("store") === "1") return true;
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform &&
+              window.Capacitor.isNativePlatform());
+  } catch (e) { return false; }
+})();
 const AD_EVERY_SHIFTS = 2;                /* anuncio simulado a cada 2 turnos, so entre turnos */
 const PRICES = { removeAds: 4.99, skipBarback: 2.99, secretPack: 3.99 };  /* precos de referencia */
 const RECIPE_UNLOCK = { aperol:"junior", negroni:"junior", margarita:"main", mojito:2,
@@ -1069,7 +1080,7 @@ function repairUnlocks(c){
   if (c.role === "junior" || c.role === "main"){ add("aperol"); add("negroni"); }
   if (c.role === "main") add("margarita");
   if (c.shifts.main >= 2) add("mojito");
-  if (c.secretPack && c.role !== "barback"){ add("midnight"); add("golden"); }
+  if (!STORE_BUILD && c.secretPack && c.role !== "barback"){ add("midnight"); add("golden"); }
 }
 let career = loadCareer();
 function saveCareer(){
@@ -1188,7 +1199,9 @@ function renderCareer(){
   if (!card) return;
   const pct = Math.min(100, Math.round(career.money / CAREER_GOAL * 100));
   const totalShifts = career.shifts.barback + career.shifts.junior + career.shifts.main;
-  const recipesHtml = RECIPE_ORDER.map(function(id){
+  const recipesHtml = RECIPE_ORDER.filter(function(id){
+    return !(STORE_BUILD && RECIPE_UNLOCK[id] === "secret");
+  }).map(function(id){
     const unlocked = career.recipesUnlocked.indexOf(id) >= 0;
     if (unlocked){
       const n = career.recipesServed[id] || 0;
@@ -1239,6 +1252,7 @@ function renderCareer(){
     (!midShift && career.role !== "barback"
       ? '<button class="roleBtn" id="careerTrainingBtn" type="button"><span class="rt">' + t().trainingBarback +
         '</span><span class="rd">' + t().trainingNote + '</span></button>' : '') +
+    (STORE_BUILD ? '' :
     '<div class="careerH">' + t().shopH + '</div>' +
     '<p style="margin:2px 0 4px;font-size:13px">' + t().shopNote + '<br>' +
       (career.adsRemoved ? t().adsOff : t().adsOn) + '</p>' +
@@ -1251,7 +1265,7 @@ function renderCareer(){
       '</span><span class="rd">' + t().buySkipBarbackDesc + '</span></button>' +
     '<button class="shopBtn" id="buySecretBtn" type="button"' + (career.secretPack ? " disabled" : "") +
       '><span class="rt">' + (career.secretPack ? t().owned + " · " : "") + t().buySecretPack +
-      '</span><span class="rd">' + t().buySecretPackDesc + '</span></button>' +
+      '</span><span class="rd">' + t().buySecretPackDesc + '</span></button>') +
     '<div class="careerH">' + t().optionsH + '</div>' +
     '<div class="optRow">' +
       '<button class="chip' + (lang === 'en' ? ' on' : '') + '" id="careerLangEn" type="button">EN</button>' +
@@ -1274,9 +1288,11 @@ function renderCareer(){
   if (trainingBtn) trainingBtn.addEventListener("click", function(){
     maybeShowAd(function(){ chooseRole("barback"); });
   });
-  $("buyRemoveAdsBtn").addEventListener("click", function(){ openBuy("removeAds"); });
-  $("buySkipBtn").addEventListener("click", function(){ openBuy("skipBarback"); });
-  $("buySecretBtn").addEventListener("click", function(){ openBuy("secretPack"); });
+  if (!STORE_BUILD){
+    $("buyRemoveAdsBtn").addEventListener("click", function(){ openBuy("removeAds"); });
+    $("buySkipBtn").addEventListener("click", function(){ openBuy("skipBarback"); });
+    $("buySecretBtn").addEventListener("click", function(){ openBuy("secretPack"); });
+  }
   $("careerLangEn").addEventListener("click", function(){ setLang("en"); });
   $("careerLangPt").addEventListener("click", function(){ setLang("pt"); });
   $("careerHelpBtn").addEventListener("click", function(){
@@ -1299,7 +1315,7 @@ function renderCareer(){
 /* ---------- anuncios simulados + compras simuladas (sem SDK, sem rede) ---------- */
 let adCallback = null, adTimer = null, buyProduct = null;
 function maybeShowAd(cb){
-  if (career.adsRemoved || career.shiftsSinceAd < AD_EVERY_SHIFTS){ cb(); return; }
+  if (STORE_BUILD || career.adsRemoved || career.shiftsSinceAd < AD_EVERY_SHIFTS){ cb(); return; }
   adCallback = cb;
   $("adSimTag").textContent = t().simTag;
   $("adTitle").textContent = t().adTitle;
@@ -1326,6 +1342,7 @@ function closeAd(){
   if (cb) cb();
 }
 function openBuy(product){
+  if (STORE_BUILD) return;
   buyProduct = product;
   const names = { removeAds: t().buyRemoveAds, skipBarback: t().buySkipBarback, secretPack: t().buySecretPack };
   $("buySimTag").textContent = t().simTag;
@@ -1661,8 +1678,11 @@ $("helpBtn").addEventListener("click", function(){
     : (state.help ? t().helpOn : t().helpOff));
 });
 
-/* ---------- carregamento do Three.js (CDN fixa + fallbacks) ---------- */
+/* ---------- carregamento do Three.js (vendored local + CDN fallback) ----------
+   vendor/three.min.js (Three.js r186, MIT — ver vendor/THREE-LICENSE.txt)
+   vai dentro da app/PWA: joga sem internet. CDN so como fallback web. */
 const THREE_CDNS = [
+  "vendor/three.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js",
   "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js",
   "https://unpkg.com/three@0.158.0/build/three.min.js"
@@ -4026,7 +4046,7 @@ window.__proto3d = {
   openCareer: openCareerPanel,
   careerGoal: CAREER_GOAL, maxLevel: MAX_LEVEL, prices: PRICES,
   promoJunior: PROMO_JUNIOR, promoMain: PROMO_MAIN, levelReq: LEVEL_REQ,
-  maybeShowAd: maybeShowAd, closeAd: closeAd, openBuy: openBuy, confirmBuy: confirmBuy,
+  maybeShowAd: maybeShowAd, STORE_BUILD: STORE_BUILD, closeAd: closeAd, openBuy: openBuy, confirmBuy: confirmBuy,
   stocks: function(){ return Object.assign({}, state.stocks); },
   setStock: function(id, n){ state.stocks[id] = n; refreshUI(); },
   tasks: function(){

@@ -18,6 +18,9 @@ const www = join(root, "www");
 // if it is not listed, it will not ship inside the Android app.
 const ASSETS = [
   "index.html",
+  "prototipo3d.html",
+  "vendor/three.min.js",
+  "vendor/THREE-LICENSE.txt",
   "manifest.json",
   "sw.js",
   "icon.svg",
@@ -36,6 +39,7 @@ mkdirSync(www, { recursive: true });
 
 let total = 0;
 for (const name of ASSETS) {
+  mkdirSync(dirname(join(www, name)), { recursive: true });
   cpSync(join(root, name), join(www, name));
   const size = statSync(join(www, name)).size;
   total += size;
