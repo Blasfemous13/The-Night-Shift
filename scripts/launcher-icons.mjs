@@ -17,6 +17,12 @@
  * the workflow's stale default can never ship a wrong versionName again:
  * bump package.json and the Android build follows.
  *
+ * And it floors VERSION_CODE at ANDROID_VERSION_CODE below: Play consumed
+ * versionCode 1 on the first (rejected) closed-test upload on
+ * 18 Dec 2026, so every later bundle must carry a higher code. A
+ * workflow_dispatch input above the floor is respected; anything at or
+ * below it is raised to the floor. Bump the constant on every Play upload.
+ *
  * And it pins SDK levels: minSdkVersion 24 (Play automatic protection
  * rejects bundles below 24) and compile/targetSdkVersion 36 (Play now
  * requires targeting API 36), while Capacitor 7's generated template
@@ -72,8 +78,23 @@ writeFileSync(output, Buffer.from(b64, "base64"));
 console.log("launcher icon " + key + " -> " + output);
 `;
 
+// Minimum Android versionCode. Play has already consumed 1, so the next
+// uploadable bundle is 2. Bump this on every Play upload.
+export const ANDROID_VERSION_CODE = 2;
+
 export function prepareAndroidCi(root) {
   if (process.env.GITHUB_ACTIONS !== "true") return;
+  // versionCode floor: never ship a code Play has already consumed.
+  try {
+    const requested = parseInt(process.env.VERSION_CODE || "", 10);
+    const code = Math.max(ANDROID_VERSION_CODE, Number.isFinite(requested) ? requested : 0);
+    if (process.env.GITHUB_ENV) {
+      appendFileSync(process.env.GITHUB_ENV, `VERSION_CODE=${code}\n`);
+      console.log(`sync-www: VERSION_CODE pinned to ${code} (floor ${ANDROID_VERSION_CODE})`);
+    }
+  } catch (err) {
+    console.warn(`sync-www: could not pin VERSION_CODE (${err.message})`);
+  }
   // versionName always follows package.json (single source of truth).
   try {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

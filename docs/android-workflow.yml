@@ -15,7 +15,7 @@ on:
       version_code:
         description: "versionCode (integer, must increase on every Play upload)"
         required: true
-        default: "1"
+        default: "2"
       version_name:
         description: "versionName (shown to users, e.g. 8.11.2)"
         required: true
@@ -40,7 +40,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VERSION_CODE: ${{ inputs.version_code || '1' }}
+      VERSION_CODE: ${{ inputs.version_code || '2' }}
       VERSION_NAME: ${{ inputs.version_name || '8.11.2' }}
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
