@@ -258,10 +258,10 @@
   <div id="techBar"><div id="techFill"></div></div>
 </div>
 
-<div class="hud" id="joy" aria-label="Joystick"><div id="joyKnob"></div></div>
+<div class="hud" id="joy" role="application" aria-label="Joystick — drag to move, or use WASD/arrow keys"><div id="joyKnob"></div></div>
 <button class="hud" id="actionBtn" type="button"></button>
 
-<div class="hud" id="panel">
+<div class="hud" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
   <div class="card">
     <h1 id="panelTitle"></h1>
     <div class="big" id="panelScore"></div>
@@ -272,11 +272,11 @@
   </div>
 </div>
 
-<div class="hud" id="rolePanel">
+<div class="hud" id="rolePanel" role="dialog" aria-modal="true" aria-label="Career">
   <div class="card" id="careerCard"></div>
 </div>
 
-<div class="hud" id="promoPanel">
+<div class="hud" id="promoPanel" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
   <div class="card">
     <div class="big">🍸🎉</div>
     <h1 id="promoTitle"></h1>
@@ -285,7 +285,7 @@
   </div>
 </div>
 
-<div class="hud" id="adPanel">
+<div class="hud" id="adPanel" role="dialog" aria-modal="true" aria-labelledby="adTitle">
   <div class="card">
     <span class="simTag" id="adSimTag"></span>
     <h1 id="adTitle"></h1>
@@ -295,7 +295,7 @@
   </div>
 </div>
 
-<div class="hud" id="buyPanel">
+<div class="hud" id="buyPanel" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
   <div class="card">
     <span class="simTag" id="buySimTag"></span>
     <h1 id="buyTitle"></h1>
@@ -305,7 +305,7 @@
   </div>
 </div>
 
-<div class="hud" id="resetPanel">
+<div class="hud" id="resetPanel" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetBody">
   <div class="card">
     <h1 id="resetTitle"></h1>
     <p id="resetBody"></p>
@@ -314,7 +314,7 @@
   </div>
 </div>
 
-<div class="hud" id="lookPanel">
+<div class="hud" id="lookPanel" role="dialog" aria-modal="true" aria-label="Customise character">
   <div class="card" id="lookCard"></div>
 </div>
 
@@ -362,7 +362,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -572,6 +572,7 @@ const STR = {
     returned: function(stock){ return stock + " put back in storage."; },
     refilled: function(stock, pts){ return stock + " restocked. +" + pts + " ⭐"; },
     refilledFast: function(stock, pts){ return stock + " restocked just in time! +" + pts + " ⭐"; },
+    toppedUp: function(stock){ return stock + " topped up. (No task credit — stock was healthy.)"; },
     bartenderThanks:"Bartender: “Thank you!” 🙏",
     lowStock: function(stock){ return "Bartender: “" + stock + " is running low!”"; },
     collected: function(n, pts){ return "Dirty glass collected (" + n + "/3). +" + pts + " ⭐"; },
@@ -680,7 +681,7 @@ const STR = {
     optionsH:"Options",
     resetCareer:"Reset career",
     resetTitle:"Reset career? ⚠️",
-    resetBody:"Role goes back to barback, savings to €0, XP and skills reset and recipes lock again. Language, sound and help preferences are kept. This can't be undone.",
+    resetBody:"Role goes back to barback, savings to €0, XP and skills reset and recipes lock again. Your character customisation, simulated purchases and language/sound/help preferences are kept. This can't be undone.",
     resetConfirm:"Yes, reset everything",
     cancel:"Cancel",
     resetDone:"Career reset — back to barback, €0 saved. Fresh start! 🧹",
@@ -828,6 +829,7 @@ const STR = {
     returned: function(stock){ return stock + " devolvido à despensa."; },
     refilled: function(stock, pts){ return stock + " reposto. +" + pts + " ⭐"; },
     refilledFast: function(stock, pts){ return stock + " reposto mesmo a tempo! +" + pts + " ⭐"; },
+    toppedUp: function(stock){ return stock + " atestado. (Sem crédito de tarefa — o stock estava saudável.)"; },
     bartenderThanks:"Bartender: «Obrigado!» 🙏",
     lowStock: function(stock){ return "Bartender: «" + stock + " está a acabar!»"; },
     collected: function(n, pts){ return "Copo sujo recolhido (" + n + "/3). +" + pts + " ⭐"; },
@@ -936,7 +938,7 @@ const STR = {
     optionsH:"Opções",
     resetCareer:"Repor carreira",
     resetTitle:"Repor a carreira? ⚠️",
-    resetBody:"O posto volta a barback, a poupança a €0, o XP e as competências a zero e as receitas bloqueiam outra vez. As preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
+    resetBody:"O posto volta a barback, a poupança a €0, o XP e as competências a zero e as receitas bloqueiam outra vez. A personalização da personagem, as compras simuladas e as preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
     resetConfirm:"Sim, repor tudo",
     cancel:"Cancelar",
     resetDone:"Carreira reposta — outra vez barback, €0 poupados. Recomeço! 🧹",
@@ -1274,7 +1276,7 @@ const state = {
   mode:null, choosing:true,
   stocks:{}, carry:null, dirty:[], spill:null, cleanProgress:0,
   tasksDone:0, dirtyCollected:0, blocks:0, blockedSecs:0, focusTask:null,
-  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false, xpEarned:0
+  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false, xpEarned:0, xpPending:0
 };
 state.checklistOpen = false;
 try {
@@ -1310,6 +1312,17 @@ const STORE_BUILD = (function(){
               window.Capacitor.isNativePlatform());
   } catch (e) { return false; }
 })();
+/* Hooks de teste (?plan=/?orders=/window.__proto3d) SO em desenvolvimento
+   local (localhost/file) e nunca na build da loja: em producao (Pages) e no
+   Capacitor nao existem, para nao farmar carreira/dinheiro/XP por URL ou
+   consola. Os testes headless servem a pasta em localhost, por isso mantem
+   acesso; o jogador normal nao. */
+const TEST_HOOKS = !STORE_BUILD && (function(){
+  try {
+    const h = location.hostname;
+    return location.protocol === "file:" || h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+  } catch (e) { return false; }
+})();
 const AD_EVERY_SHIFTS = 2;                /* anuncio simulado a cada 2 turnos, so entre turnos */
 const PRICES = { removeAds: 4.99, skipBarback: 2.99, secretPack: 3.99 };  /* precos de referencia */
 /* XP e competencias (decisao do Rafa, 17 dez 2026 20:06: abandonar o 2D e
@@ -1335,11 +1348,14 @@ function tipFactor(){ return 1 + 0.08 * skillLvl("perception"); }
 function xpFactor(){ return 1 + 0.10 * skillLvl("knowledge"); }
 function waiterSpeed(){ return 2.35 * (1 + 0.04 * skillLvl("management")); }
 function stockMax(id){ return STOCKS[id].max + stockBonusFor(skillLvl("management")); }
+/* XP do turno fica PENDENTE em memoria e so entra na carreira em
+   bankShift() (turno concluido): servir/fazer tarefas, recarregar a pagina
+   e repetir ja nao acumula XP — o pendente perde-se com o reload, como o
+   salario/gorjetas/tarefas, que tambem so contam no fim do turno. */
 function gainXp(raw){
   const amt = Math.max(raw, Math.round(raw * xpFactor()));
-  career.xp += amt; career.xpTotal += amt;
+  state.xpPending = (state.xpPending || 0) + amt;
   state.xpEarned = (state.xpEarned || 0) + amt;
-  saveCareer();
   return amt;
 }
 function canAffordAnySkill(){
@@ -1519,7 +1535,13 @@ function bankShift(secs){
   career.money = Math.round((career.money + total) * 100) / 100;
   career.totalEarned = Math.round((career.totalEarned + total) * 100) / 100;
   career.shiftsSinceAd++;
-  let repDelta = mode === "bartender"
+  /* Treino de barback (junior/main a fazer turno de barback): salario,
+     gorjetas e XP contam, mas reputacao e promocao NAO — alinhado com o
+     texto "o treino nao muda o teu posto". Sem isto, reputacao ganha em
+     treino promovia Junior->Main e subia nivel Main. */
+  const isTraining = mode === "barback" && career.role !== "barback";
+  let repDelta = isTraining ? 0
+    : mode === "bartender"
     ? state.served - state.missed * 2
     : Math.round(state.tasksDone / 2) - state.blocks - state.missed * 2;
   repDelta = Math.max(-10, Math.min(10, repDelta));
@@ -1529,18 +1551,21 @@ function bankShift(secs){
   });
   const before = career.recipesUnlocked.slice();
   let promotion = null;
-  if (career.role === "barback" && career.shifts.barback >= PROMO_JUNIOR.shifts &&
+  if (!isTraining && career.role === "barback" && career.shifts.barback >= PROMO_JUNIOR.shifts &&
       career.barbackTasks >= PROMO_JUNIOR.tasks && career.reputation >= PROMO_JUNIOR.reputation){
     career.role = "junior"; promotion = "junior";
-  } else if (career.role === "junior" && career.shifts.junior >= PROMO_MAIN.shifts &&
+  } else if (!isTraining && career.role === "junior" && career.shifts.junior >= PROMO_MAIN.shifts &&
       career.juniorServed >= PROMO_MAIN.served && career.reputation >= PROMO_MAIN.reputation){
     career.role = "main"; career.level = 1; promotion = "main";
-  } else if (career.role === "main" && career.level < MAX_LEVEL){
+  } else if (!isTraining && career.role === "main" && career.level < MAX_LEVEL){
     const nl = levelForMain(career.shifts.main, career.mainServed, career.reputation);
     if (nl > career.level){ career.level = nl; promotion = "level"; }
   }
   repairUnlocks(career);
   const xpBonus = gainXp(Math.max(10, 25 + state.served * 2 - state.missed * 5));
+  career.xp += state.xpPending || 0;
+  career.xpTotal += state.xpPending || 0;
+  state.xpPending = 0;
   const newRecipes = career.recipesUnlocked.filter(function(id){ return before.indexOf(id) < 0; });
   let goalNow = false;
   if (!career.goalReached && canOpenBar()){ career.goalReached = true; goalNow = true; }
@@ -1831,13 +1856,23 @@ function abandonShift(){
   state.queue = []; state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
-  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.xpEarned = 0;
+  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.xpEarned = 0; state.xpPending = 0;
   state.finished = false; state.mode = null; state.currentId = null;
   state.summaryToken = (state.summaryToken || 0) + 1;
   $("panel").style.display = "none";
 }
 function resetCareer(){
+  /* Reset de carreira preserva personalizacao e compras simuladas (numa
+     loja real as compras tem de ser restauraveis; apagar a personagem que
+     o jogador fez nao e o que "repor carreira" promete). O texto de
+     confirmacao diz isto. */
+  const keep = { appearance: career.appearance, adsRemoved: career.adsRemoved,
+                 secretPack: career.secretPack };
   career = freshCareer();
+  career.appearance = keep.appearance;
+  career.adsRemoved = keep.adsRemoved;
+  career.secretPack = keep.secretPack;
+  repairUnlocks(career);
   saveCareer();
   state.careerNotice = null;
   abandonShift();
@@ -1852,6 +1887,16 @@ function resetCareer(){
 /* ---------- personalizacao da personagem ---------- */
 let lookPreviewRole = "bartender";
 let lookRenderer = null, lookScene = null, lookCamera = null, lookPerson = null, lookAnim = null;
+let lookCanvas = null;  /* canvas persistente: um so contexto WebGL de preview */
+function disposePerson(person){
+  if (!person || !person.group) return;
+  person.group.traverse(function(o){
+    if (o.geometry) o.geometry.dispose();
+    if (o.material){
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ m.dispose(); });
+    }
+  });
+}
 function playerOpts(role){
   const a = career.appearance;
   const base = { gender:a.gender, skin:SKIN_TONES[a.skin], hair:HAIR_COLORS[a.hairColor],
@@ -1878,6 +1923,7 @@ function rebuildPlayers(){
       keep[pair[0]] = { pos:pair[1].group.position.clone(), rot:pair[1].group.rotation.y,
                         visible:pair[1].group.visible };
       scene.remove(pair[1].group);
+      disposePerson(pair[1]);
     }
   });
   playerBartender = buildPerson(playerOpts("bartender"));
@@ -1923,7 +1969,7 @@ function renderLookPanel(){
   card.innerHTML =
     '<h1>' + t().lookTitle + '</h1>' +
     '<p>' + t().lookSub + '</p>' +
-    '<div id="lookPreviewWrap"><canvas id="lookPreview" width="440" height="500"></canvas></div>' +
+    '<div id="lookPreviewWrap"></div>' +
     '<div class="lookRow"><span class="lookLbl">' + t().lookPreviewRole + '</span>' +
       '<button class="lookOpt' + (lookPreviewRole === "bartender" ? " on" : "") +
         '" type="button" data-look-preview="bartender">🍸 ' + t().roleNames.main + '</button>' +
@@ -1948,6 +1994,15 @@ function renderLookPanel(){
       '<button class="lookOpt' + (a.cap ? " on" : "") + '" type="button" data-look-cap="1">' + t().lookCapOn + '</button>' +
       '<button class="lookOpt' + (!a.cap ? " on" : "") + '" type="button" data-look-cap="0">' + t().lookCapOff + '</button></div>' +
     '<button class="primaryBtn" id="lookDoneBtn" type="button">' + t().lookDone + '</button>';
+  /* canvas persistente reaproveitado entre renders: o innerHTML acima ja
+     nao o recria, por isso o renderer/contexto WebGL e criado uma so vez
+     (antes cada clique criava contexto novo — risco de esgotar contextos
+     no telemovel em sessoes longas). */
+  if (!lookCanvas){
+    lookCanvas = document.createElement("canvas");
+    lookCanvas.id = "lookPreview"; lookCanvas.width = 440; lookCanvas.height = 500;
+  }
+  $("lookPreviewWrap").appendChild(lookCanvas);
   card.querySelectorAll("[data-look-field]").forEach(function(btn){
     btn.addEventListener("click", function(){
       const field = btn.getAttribute("data-look-field");
@@ -1979,7 +2034,7 @@ function renderLookPanel(){
   startLookPreview();
 }
 function startLookPreview(){
-  const canvas = $("lookPreview");
+  const canvas = lookCanvas;
   if (!canvas || typeof THREE === "undefined") return;
   if (!lookRenderer){
     lookRenderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
@@ -1995,14 +2050,9 @@ function startLookPreview(){
       new THREE.MeshBasicMaterial({ color:0xffb347, transparent:true, opacity:0.28 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01;
     lookScene.add(floor);
-  } else if (lookRenderer.domElement !== canvas){
-    /* o canvas e recriado a cada render; reaproveita cena/camara */
-    lookRenderer.dispose();
-    lookRenderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
-    lookRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   }
   lookRenderer.setSize(440, 500, false);
-  if (lookPerson) lookScene.remove(lookPerson.group);
+  if (lookPerson){ lookScene.remove(lookPerson.group); disposePerson(lookPerson); }
   lookPerson = buildPerson(playerOpts(lookPreviewRole));
   lookScene.add(lookPerson.group);
   cancelAnimationFrame(lookAnim);
@@ -2042,9 +2092,11 @@ function shuffledQueue(){
   const kinds = ["bar","table"].concat(shuffleArr(["bar","bar","bar","table","table","table"]));
   return recipes.map(function(recipeId, i){ return { recipeId: recipeId, kind: kinds[i], spawned: false }; });
 }
-/* ?plan=/?orders= sao hooks explicitos de teste/depuracao: definem a fila
-   tal como pedida. O jogo normal usa shuffledQueue() (receitas desbloqueadas). */
+/* ?plan=/?orders= sao hooks de teste SO em desenvolvimento local
+   (TEST_HOOKS): em producao/build loja sao ignorados e a fila e sempre a
+   normal (receitas desbloqueadas). */
 function queueFromUrl(){
+  if (!TEST_HOOKS) return null;
   try {
     const params = new URLSearchParams(location.search);
     const plan = params.get("plan");
@@ -3754,17 +3806,25 @@ function barbackAction(){
     const blockDur = wasBlocked ? (state.elapsed || 0) - npc.blockSince : Infinity;
     const taskAge = taskSince[arg] !== undefined ? (state.elapsed || 0) - taskSince[arg] : Infinity;
     const fast = (wasBlocked && blockDur < 20) || (before === 0 && taskAge < 20);
-    const pts = 20 + (fast ? 10 : 0);
+    /* Credito de tarefa so com necessidade real (stock <=1, o mesmo limiar
+       de computeTasks, ou NPC bloqueado): repor por cima com stock saudavel
+       continua possivel como top-up, mas nao conta tarefa/pontos/XP — sem
+       isto, os stocks iniciais abaixo do maximo davam tarefas gratis e
+       cada unidade consumida permitia farmar outra. */
+    const needed = before <= 1 || wasBlocked;
+    const pts = needed ? 20 + (fast ? 10 : 0) : 0;
     state.stocks[arg] = stockMax(arg);
     delete taskSince[arg];
     setCarry(null);
-    state.tasksDone++;
+    if (needed) state.tasksDone++;
     state.totalScore += pts;
-    const xpGot = gainXp(fast ? 10 : 6);
+    const xpGot = needed ? gainXp(fast ? 10 : 6) : 0;
     if (state.focusTask === "stock:" + arg || state.focusTask === "deposit:" + arg) state.focusTask = null;
     playSound(arg === "ice" ? "ice" : "add"); vibrate(25);
-    toast((fast ? t().refilledFast(stockName(arg), pts) : t().refilled(stockName(arg), pts)) +
-      " · +" + xpGot + " XP ✨" + (wasBlocked ? " " + t().bartenderThanks : ""));
+    toast(needed
+      ? (fast ? t().refilledFast(stockName(arg), pts) : t().refilled(stockName(arg), pts)) +
+        " · +" + xpGot + " XP ✨" + (wasBlocked ? " " + t().bartenderThanks : "")
+      : t().toppedUp(stockName(arg)));
   } else if (kind === "dirty"){
     const idx = state.dirty.findIndex(function(d){ return d.id === parseInt(arg, 10); });
     if (idx < 0) return;
@@ -3900,7 +3960,13 @@ function updateBarbackStations(time){
 /* ---------- lógica de preparação (guia flexível) ---------- */
 function penalize(points){
   state.mistakes++;
-  if (state.drink) state.drink.mistakes++;
+  if (state.drink){
+    state.drink.mistakes++;
+    /* pontos anunciados no toast (-2/-3/-5) sao os pontos reais tirados
+       no scoreDrink — antes cada erro custava sempre 4, dissesse o que
+       dissesse o texto. */
+    state.drink.penaltyPoints = (state.drink.penaltyPoints || 0) + (points || 0);
+  }
   playSound("error"); vibrate(45);
 }
 function isTechniqueStation(id){ return id === "stir" || id === "shaker" || id === "muddle"; }
@@ -4010,7 +4076,9 @@ function advanceTechnique(amount){
 }
 function scoreDrink(c, mistakes){
   const patienceFrac = Math.max(0, c.patience / c.maxPatience);
-  let score = 100 - (mistakes === undefined ? state.drink.mistakes : mistakes) * 4;
+  let score = 100 - (mistakes === undefined
+    ? (state.drink.penaltyPoints || 0)
+    : mistakes * 4);
   if (state.mode === "bartender") score += 2 * skillLvl("mixology");
   if (patienceFrac < 0.25) score -= 5;
   score = Math.max(40, Math.min(100, score));
@@ -4172,7 +4240,7 @@ function restart(orders){
   state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
-  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.shiftBanked = false; state.xpEarned = 0;
+  state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.shiftBanked = false; state.xpEarned = 0; state.xpPending = 0;
   if (waiter){
     waiter.state = "idle"; waiter.targetId = null; waiter.waypoints = [];
     waiter.carryingId = null; waiter.ticketHand.visible = false; waiter.pickupDelay = 0;
@@ -4623,8 +4691,9 @@ function init(){
   });
 }
 
-/* hooks de teste discretos (também úteis para depurar no telemóvel) */
-window.__proto3d = {
+/* hooks de teste: SO em desenvolvimento local (TEST_HOOKS). Em producao e
+   na build da loja window.__proto3d nao existe. */
+if (TEST_HOOKS) window.__proto3d = {
   state: state,
   recipes: RECIPES,
   stationPos: STATION_POS,
@@ -4754,6 +4823,13 @@ window.__proto3d = {
 
 ["pointerdown","keydown","touchstart","touchend","click"].forEach(function(ev){
   window.addEventListener(ev, function(){ if (musicOn || sfxOn) ensureAudio(); }, { passive:true });
+});
+/* Escape fecha paineis secundarios (acessibilidade basica de teclado) */
+window.addEventListener("keydown", function(e){
+  if (e.key !== "Escape") return;
+  if ($("resetPanel").style.display === "flex") $("resetPanel").style.display = "none";
+  else if ($("buyPanel").style.display === "flex") $("buyPanel").style.display = "none";
+  else if ($("lookPanel").style.display === "flex"){ closeLookPanel(); renderCareer(); }
 });
 window.addEventListener("blur", function(){
   Object.keys(keys).forEach(function(k){ keys[k] = false; });
