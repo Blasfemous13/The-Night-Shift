@@ -199,6 +199,26 @@
   .xpBal{background:rgba(255,179,71,.16);border:1px solid #ffb347;color:#ffd9a0;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:900;white-space:nowrap}
   .simTag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:#ffb347;color:#2b1408;border-radius:99px;padding:2px 8px;margin-bottom:6px}
   #adPanel .adBox{background:linear-gradient(135deg,#3a2145,#173a35);border:2px dashed #ffb347;border-radius:16px;padding:26px 16px;margin:10px 0;font-size:20px;font-weight:900;line-height:1.4}
+  #ownerPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
+  #ownerPanel .card{background:#241433;border:1px solid #6b4a7a;border-radius:20px;padding:18px;
+    width:min(94vw,470px);max-height:94dvh;overflow-y:auto;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #ownerPanel h1{margin:0 0 4px;font-size:23px;text-align:center}
+  #ownerPanel p{margin:4px 0 8px;font-size:14px;color:#cdb9d9;line-height:1.45}
+  .ownInput{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:13px;border:2px solid #6b4a7a;
+    background:rgba(255,255,255,.06);color:#f5ead9;font-family:inherit;font-size:17px;font-weight:800}
+  .ownRow{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid #54406b;
+    border-radius:13px;padding:9px 10px;margin-top:7px}
+  .ownRow .om{flex:1;min-width:0}
+  .ownRow .on2{font-size:15px;font-weight:900;display:block}
+  .ownRow .od{font-size:12.5px;color:#cdb9d9;font-weight:700;line-height:1.35;display:block}
+  .ownStep{display:flex;align-items:center;gap:5px;flex:none}
+  .ownStep button{width:38px;height:38px;border-radius:11px;border:1.5px solid #6b4a7a;background:#3a2145;
+    color:#f5ead9;font-family:inherit;font-size:17px;font-weight:900;cursor:pointer}
+  .ownStep button[disabled]{opacity:.4;cursor:default}
+  .ownVal{min-width:64px;text-align:center;font-weight:900;font-size:14.5px}
+  .ownToggle{flex:none;padding:9px 12px;border-radius:99px;border:1.5px solid #6b4a7a;background:rgba(255,255,255,.05);
+    color:#f5ead9;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+  .ownToggle.on{background:#1f7a6d;border-color:#7fd08a}
   .promoBanner{background:rgba(255,179,71,.16);border:1px solid #ffb347;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:900;font-size:16px;line-height:1.45}
   @media (max-height:500px){
     #objective{padding:5px 9px 6px;top:calc(48px + env(safe-area-inset-top));width:min(62vw,560px)}
@@ -318,6 +338,10 @@
   <div class="card" id="lookCard"></div>
 </div>
 
+<div class="hud" id="ownerPanel" role="dialog" aria-modal="true" aria-label="Your bar">
+  <div class="card" id="ownerCard"></div>
+</div>
+
 <div class="hud" id="loadError">
   <div class="card">
     <h1>🍸 The Night Shift — 3D</h1>
@@ -362,7 +386,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -636,7 +660,7 @@ const STR = {
         (cNeed ? " · ⭐ " + Math.min(c, cNeed) + "/" + cNeed : "");
     },
     objSave:function(amount){ return "🏠 Save " + amount + " more (€20,000) and reach the maximum bartender level to open your own bar."; },
-    objGoalReached:"🏠 Both conditions met — €20,000 saved and maximum bartender level. You can open your own bar! (Owner mode is the next chapter.)",
+    objGoalReached:"🏠 Both conditions met — €20,000 saved and maximum bartender level. Open your own bar below!",
     openBarH:"Opening your own bar — two conditions",
     condMoney:function(money, goal){ return "Save " + goal + " (now " + money + ")"; },
     condLevel:function(level, maxLevel){ return "Maximum bartender level " + maxLevel + " (now " + (level ? "level " + level : "not Main Bartender yet") + ")"; },
@@ -681,7 +705,7 @@ const STR = {
     optionsH:"Options",
     resetCareer:"Reset career",
     resetTitle:"Reset career? ⚠️",
-    resetBody:"Role goes back to barback, savings to €0, XP and skills reset and recipes lock again. Your character customisation, simulated purchases and language/sound/help preferences are kept. This can't be undone.",
+    resetBody:"Role goes back to barback, savings to €0, XP and skills reset, recipes lock again and your bar (if open) is sold/closed. Your character customisation, simulated purchases and language/sound/help preferences are kept. This can't be undone.",
     resetConfirm:"Yes, reset everything",
     cancel:"Cancel",
     resetDone:"Career reset — back to barback, €0 saved. Fresh start! 🧹",
@@ -699,7 +723,45 @@ const STR = {
     shiftTotalLbl:"Shift total",
     savingsNow:function(money, goal, pct){ return "Savings: <b>" + money + "</b> of " + goal + " (" + pct + "%)"; },
     newRecipe:function(name){ return "📖 New recipe unlocked: <b>" + name + "</b> — it joins the orders from the next shift!"; },
-    goalBanner:function(goal){ return "🏠 Both opening conditions met (" + goal + " + maximum level) — you can open your own bar! Owner mode is the next chapter."; },
+    goalBanner:function(goal){ return "🏠 Both opening conditions met (" + goal + " + maximum level) — open your own bar from the career screen!"; },
+    ownOpenBtn:"🏠 Open your own bar", ownManageBtn:"🏠 Manage your bar",
+    ownOpenTitle:"Open your own bar 🏠",
+    ownOpenBody:function(inv, left){ return "Both conditions met. Opening invests " + inv + " (deposit, licences, works, equipment and first stock) and leaves you " + left + " working capital. From now on you choose the team, the menu and the prices — and you pay rent, wages and stock every shift. You still work behind your own counter."; },
+    ownNameLbl:"Bar name", ownNamePh:"e.g. The Night Shift",
+    ownStyleCounter:"Counter", ownStyleTop:"Counter top", ownStyleTables:"Tables", ownStyleWalls:"Walls",
+    ownConfirmOpen:"Open the bar 🎉", ownCancel:"Not yet",
+    ownOpened:function(name){ return "🏠 " + name + " is open! Hire your team, set the menu and prices, then run your first shift as owner."; },
+    ownTitle:function(name){ return "🏠 " + name; },
+    ownSub:function(shifts, profit){ return shifts + " owner shifts · lifetime profit " + profit; },
+    ownCash:function(money){ return "Cash: " + money; },
+    ownDebtWarn:"⚠️ You're in overdraft. Interest is charged each owner shift; employed shifts still pay a salary if you need to recover. Below -€3,000 the bar closes until you're back above it.",
+    ownClosedDebt:"🔒 The bar is closed by debt. Work employed shifts to get back above -€3,000.",
+    ownStaffH:"Team — cost per shift vs quality",
+    ownStaffNames:{ barback:"🧹 Barback", waiter:"🍽️ Waiter", junior:"🍸 Junior bartender", main:"🌟 Main bartender" },
+    ownStaffDesc:{ barback:"Clean bar, glasses ready: patience drains slower, less stock waste.",
+      waiter:"Table service. No waiter = tables closed. Better waiters are faster.",
+      junior:"Helps behind the counter with built/stirred drinks only.",
+      main:"Helps behind the counter with the whole menu, faster and better." },
+    ownTierNames:["Nobody","Apprentice","Experienced","Star"],
+    ownTierNone:"—", ownPerShift:function(v){ return v + "/shift"; },
+    ownMenuH:"Menu & prices",
+    ownMenuNote:"Fair prices fill the bar. Too expensive and guests order less — or walk out. Too cheap and you work hard for no profit.",
+    ownRefPrice:function(v){ return "fair ≈ " + v; },
+    ownOn:"On menu", ownOff:"Off",
+    ownDemandH:"Tonight's forecast",
+    ownForecast:function(orders, fixed, wages){ return "≈" + orders + " orders expected · fixed costs " + fixed + " (rent, utilities, licences) · wages " + wages; },
+    ownForecastWarn:"⚠️ Prices look high: expect few orders and walk-outs. Fixed costs don't care.",
+    ownForecastCheap:"⚠️ Prices look low: full house, thin margins. Stock and wages still have to be paid.",
+    ownStartShift:"▶️ Run shift at your bar",
+    ownBackCareer:"Back to career",
+    ownWalkout:function(name){ return "🚶 " + name + " saw the prices and left!"; },
+    ownPanelTitle:"End of night 🏠",
+    ownRevenue:"Revenue (drinks)", ownTips:"Tips", ownStockCost:"Stock / ingredients",
+    ownWages:"Team wages", ownRent:"Rent", ownUtilities:"Utilities & licences", ownInterest:"Overdraft interest",
+    ownProfit:"Night profit", ownLoss:"Night loss",
+    ownCashNow:function(money){ return "Cash now: " + money; },
+    ownObj:function(name){ return "🏠 " + name + " is yours. Manage the team, menu and prices — profit is your salary now."; },
+    ownShiftToast:function(name){ return "🏠 Your bar, your rules: " + name; },
     repChange:function(d){ return "Reputation " + (d >= 0 ? "+" : "") + d; },
     careerBtn:"🌙 Career",
     nextShiftBtn:function(role){ return "Next shift · " + role + " ▶"; },
@@ -893,7 +955,7 @@ const STR = {
         (cNeed ? " · ⭐ " + Math.min(c, cNeed) + "/" + cNeed : "");
     },
     objSave:function(amount){ return "🏠 Junta mais " + amount + " (20.000 €) e chega ao nível máximo de bartender para abrir o teu bar."; },
-    objGoalReached:"🏠 As duas condições cumpridas — 20.000 € poupados e nível máximo. Já podes abrir o teu bar! (O modo dono é o próximo capítulo.)",
+    objGoalReached:"🏠 As duas condições cumpridas — 20.000 € poupados e nível máximo. Abre o teu bar aqui em baixo!",
     openBarH:"Abrir o teu bar — duas condições",
     condMoney:function(money, goal){ return "Poupar " + goal + " (agora " + money + ")"; },
     condLevel:function(level, maxLevel){ return "Nível máximo de bartender " + maxLevel + " (agora " + (level ? "nível " + level : "ainda não és Main Bartender") + ")"; },
@@ -938,7 +1000,7 @@ const STR = {
     optionsH:"Opções",
     resetCareer:"Repor carreira",
     resetTitle:"Repor a carreira? ⚠️",
-    resetBody:"O posto volta a barback, a poupança a €0, o XP e as competências a zero e as receitas bloqueiam outra vez. A personalização da personagem, as compras simuladas e as preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
+    resetBody:"O posto volta a barback, a poupança a €0, o XP e as competências a zero, as receitas bloqueiam outra vez e o teu bar (se aberto) é vendido/fechado. A personalização da personagem, as compras simuladas e as preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
     resetConfirm:"Sim, repor tudo",
     cancel:"Cancelar",
     resetDone:"Carreira reposta — outra vez barback, €0 poupados. Recomeço! 🧹",
@@ -956,7 +1018,45 @@ const STR = {
     shiftTotalLbl:"Total do turno",
     savingsNow:function(money, goal, pct){ return "Poupança: <b>" + money + "</b> de " + goal + " (" + pct + "%)"; },
     newRecipe:function(name){ return "📖 Receita nova desbloqueada: <b>" + name + "</b> — entra nos pedidos já no próximo turno!"; },
-    goalBanner:function(goal){ return "🏠 As duas condições cumpridas (" + goal + " + nível máximo) — já podes abrir o teu bar! O modo dono é o próximo capítulo."; },
+    goalBanner:function(goal){ return "🏠 As duas condições cumpridas (" + goal + " + nível máximo) — abre o teu bar no ecrã de carreira!"; },
+    ownOpenBtn:"🏠 Abrir o teu próprio bar", ownManageBtn:"🏠 Gerir o teu bar",
+    ownOpenTitle:"Abrir o teu próprio bar 🏠",
+    ownOpenBody:function(inv, left){ return "As duas condições estão cumpridas. Abrir investe " + inv + " (caução, licenças, obras, equipamento e primeiro stock) e deixa-te " + left + " de fundo de maneio. A partir daqui escolhes a equipa, a carta e os preços — e pagas renda, salários e stock em cada turno. Continuas a trabalhar atrás do teu balcão."; },
+    ownNameLbl:"Nome do bar", ownNamePh:"ex.: The Night Shift",
+    ownStyleCounter:"Balcão", ownStyleTop:"Tampo do balcão", ownStyleTables:"Mesas", ownStyleWalls:"Paredes",
+    ownConfirmOpen:"Abrir o bar 🎉", ownCancel:"Ainda não",
+    ownOpened:function(name){ return "🏠 " + name + " está aberto! Contrata a equipa, define carta e preços e faz o teu primeiro turno como dono."; },
+    ownTitle:function(name){ return "🏠 " + name; },
+    ownSub:function(shifts, profit){ return shifts + " turnos como dono · lucro acumulado " + profit; },
+    ownCash:function(money){ return "Caixa: " + money; },
+    ownDebtWarn:"⚠️ Estás em descoberto. Cobram-se juros em cada turno de dono; os turnos como empregado continuam a pagar salário se precisares de recuperar. Abaixo de -3.000 € o bar fecha até voltares acima disso.",
+    ownClosedDebt:"🔒 O bar está fechado por dívidas. Trabalha turnos como empregado para voltares acima de -3.000 €.",
+    ownStaffH:"Equipa — custo por turno vs qualidade",
+    ownStaffNames:{ barback:"🧹 Barback", waiter:"🍽️ Empregado de mesa", junior:"🍸 Junior bartender", main:"🌟 Main bartender" },
+    ownStaffDesc:{ barback:"Bar limpo e copos prontos: a paciência desce mais devagar e há menos desperdício de stock.",
+      waiter:"Serviço às mesas. Sem empregado, as mesas fecham. Os melhores são mais rápidos.",
+      junior:"Ajuda atrás do balcão só com montados/mexidos.",
+      main:"Ajuda atrás do balcão com a carta toda, mais rápido e melhor." },
+    ownTierNames:["Ninguém","Aprendiz","Experiente","Estrela"],
+    ownTierNone:"—", ownPerShift:function(v){ return v + "/turno"; },
+    ownMenuH:"Carta e preços",
+    ownMenuNote:"Preços justos enchem a casa. Demasiado caros e os clientes pedem menos — ou vão-se embora. Demasiado baratos e trabalhas muito sem lucro.",
+    ownRefPrice:function(v){ return "justo ≈ " + v; },
+    ownOn:"Na carta", ownOff:"Fora",
+    ownDemandH:"Previsão para esta noite",
+    ownForecast:function(orders, fixed, wages){ return "≈" + orders + " pedidos esperados · custos fixos " + fixed + " (renda, utilidades, licenças) · salários " + wages; },
+    ownForecastWarn:"⚠️ Os preços parecem altos: espera poucos pedidos e clientes a sair. Os custos fixos não querem saber.",
+    ownForecastCheap:"⚠️ Os preços parecem baixos: casa cheia, margem fina. O stock e os salários pagam-se na mesma.",
+    ownStartShift:"▶️ Fazer turno no teu bar",
+    ownBackCareer:"Voltar à carreira",
+    ownWalkout:function(name){ return "🚶 " + name + " viu os preços e foi-se embora!"; },
+    ownPanelTitle:"Fim da noite 🏠",
+    ownRevenue:"Receita (bebidas)", ownTips:"Gorjetas", ownStockCost:"Stock / ingredientes",
+    ownWages:"Salários da equipa", ownRent:"Renda", ownUtilities:"Utilidades e licenças", ownInterest:"Juros do descoberto",
+    ownProfit:"Lucro da noite", ownLoss:"Prejuízo da noite",
+    ownCashNow:function(money){ return "Caixa agora: " + money; },
+    ownObj:function(name){ return "🏠 " + name + " é teu. Gere equipa, carta e preços — o lucro é agora o teu salário."; },
+    ownShiftToast:function(name){ return "🏠 O teu bar, as tuas regras: " + name; },
     repChange:function(d){ return "Reputação " + (d >= 0 ? "+" : "") + d; },
     careerBtn:"🌙 Carreira",
     nextShiftBtn:function(role){ return "Próximo turno · " + role + " ▶"; },
@@ -1276,7 +1376,8 @@ const state = {
   mode:null, choosing:true,
   stocks:{}, carry:null, dirty:[], spill:null, cleanProgress:0,
   tasksDone:0, dirtyCollected:0, blocks:0, blockedSecs:0, focusTask:null,
-  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false, xpEarned:0, xpPending:0
+  servedByRecipe:{}, lastSummary:null, careerNotice:null, pendingPromotion:false, shiftBanked:false, xpEarned:0, xpPending:0,
+  ownerShift:false, revenue:0, stockCost:0, walkouts:0
 };
 state.checklistOpen = false;
 try {
@@ -1346,7 +1447,8 @@ function patienceFactor(){ return 1 - 0.08 * skillLvl("charm"); }
 function techFactor(){ return 1 - 0.08 * skillLvl("mixology"); }
 function tipFactor(){ return 1 + 0.08 * skillLvl("perception"); }
 function xpFactor(){ return 1 + 0.10 * skillLvl("knowledge"); }
-function waiterSpeed(){ return 2.35 * (1 + 0.04 * skillLvl("management")); }
+function waiterSpeed(){ return 2.35 * (1 + 0.04 * skillLvl("management")) *
+  (state.ownerShift ? (STAFF_SPEED[staffTier("waiter")] || 1) : 1); }
 function stockMax(id){ return STOCKS[id].max + stockBonusFor(skillLvl("management")); }
 /* XP do turno fica PENDENTE em memoria e so entra na carreira em
    bankShift() (turno concluido): servir/fazer tarefas, recarregar a pagina
@@ -1402,6 +1504,75 @@ function saneAppearance(raw){
   if (typeof raw.cap === "boolean") a.cap = raw.cap;
   return a;
 }
+/* ---------- modo dono: abrir e gerir o proprio bar ----------
+   Desenho (decisao do Rafa, 18 dez 2026): ao cumprir 20.000 EUR + nivel
+   maximo, o jogador abre o bar (nome + personalizacao do espaco), contrata
+   equipa (barback, empregado de mesa, junior e main bartender — quanto mais
+   caro por turno, melhor), monta a carta com precos proprios e paga os
+   custos de ter a casa aberta. Precos altos reduzem a procura e fazem
+   clientes sair; precos baixos enchem a casa sem margem. O dono continua
+   a trabalhar atras do balcao.
+   Escala: um turno jogavel representa uma noite; cada pedido servido
+   representa uma ronda/mesa (OWN_COVERS consumos equivalentes), para a
+   receita ser coerente com salarios/renda a esta escala. */
+const OWN_INVESTMENT = 14000;      /* caucao, licencas, obras, equipamento, 1o stock */
+const OWN_RENT = 240;              /* por turno */
+const OWN_UTILITIES = 65;          /* utilidades + licencas, por turno */
+const OWN_COVERS = 6;              /* consumos equivalentes por pedido servido */
+const OWN_DEBT_LIMIT = -3000;      /* abaixo disto o bar fecha ate recuperar */
+const REF_PRICE = { aperol:11, negroni:13, margarita:13, mojito:12, midnight:16, golden:15 };
+const ING_COST = { aperol:3.2, negroni:4.0, margarita:3.8, mojito:3.0, midnight:4.6, golden:4.2 };
+const STAFF_ORDER = ["barback", "waiter", "junior", "main"];
+const STAFF_WAGE = {               /* [ninguem, aprendiz, experiente, estrela] EUR/turno */
+  barback:[0, 70, 100, 140], waiter:[0, 80, 120, 170],
+  junior:[0, 120, 170, 240], main:[0, 220, 320, 450]
+};
+const STAFF_SPEED = [0, 0.8, 1.0, 1.25];        /* bartender NPC / empregado */
+const STAFF_SCORE_CAP = [0, 78, 90, 98];        /* qualidade do bartender NPC */
+const BARBACK_PATIENCE = [1, 0.95, 0.88, 0.8];  /* paciencia desce mais devagar */
+const BARBACK_WASTE = [0, 0.05, 0.10, 0.15];    /* desconto no custo de stock */
+const OWN_STYLES = {
+  counter:[0x4a2f52, 0x1f4a3a, 0x5a2a1c, 0x24304a, 0x17171c],
+  top:[0x7a5233, 0xd9c9a8, 0x2b2b33, 0x8e3b46],
+  tables:[0x6e4a2f, 0x1f4a3a, 0x54406b, 0x8e3b46, 0x24304a],
+  walls:[0x2e1f3d, 0x173a35, 0x3d2417, 0x14263f]
+};
+function freshBar(name){
+  const menu = {};
+  RECIPE_ORDER.forEach(function(id){
+    menu[id] = { on: BASE_RECIPES.indexOf(id) >= 0, price: REF_PRICE[id] };
+  });
+  return { name: name || "The Night Shift",
+    style: { counter:0, top:0, tables:0, walls:0 },
+    staff: { barback:0, waiter:2, junior:0, main:0 },
+    menu: menu, shifts:0, totalProfit:0, openedAt: Date.now() };
+}
+function saneBar(raw){
+  if (!raw || typeof raw !== "object") return null;
+  const b = freshBar(typeof raw.name === "string" && raw.name.trim()
+    ? raw.name.trim().slice(0, 28) : "The Night Shift");
+  if (raw.style && typeof raw.style === "object")
+    Object.keys(OWN_STYLES).forEach(function(k){
+      b.style[k] = Math.floor(saneNum(raw.style[k], 0, OWN_STYLES[k].length - 1, 0));
+    });
+  if (raw.staff && typeof raw.staff === "object")
+    STAFF_ORDER.forEach(function(r){
+      b.staff[r] = Math.floor(saneNum(raw.staff[r], 0, 3, b.staff[r]));
+    });
+  if (raw.menu && typeof raw.menu === "object")
+    RECIPE_ORDER.forEach(function(id){
+      const m = raw.menu[id];
+      if (m && typeof m === "object"){
+        b.menu[id].on = m.on === true;
+        b.menu[id].price = Math.round(saneNum(m.price, 5, 40, REF_PRICE[id]) * 2) / 2;
+      }
+    });
+  b.shifts = Math.floor(saneNum(raw.shifts, 0, 100000, 0));
+  b.totalProfit = Math.round(saneNum(raw.totalProfit, -10000000, 10000000, 0) * 100) / 100;
+  if (RECIPE_ORDER.filter(function(id){ return b.menu[id].on; }).length < 2)
+    BASE_RECIPES.forEach(function(id){ b.menu[id].on = true; });
+  return b;
+}
 function freshCareer(){
   return { v:3, role:"barback", level:0, shifts:{ barback:0, junior:0, main:0 },
     barbackTasks:0, juniorServed:0, mainServed:0, money:0, totalEarned:0, reputation:50,
@@ -1409,7 +1580,7 @@ function freshCareer(){
     skills:{ speed:0, charm:0, mixology:0, perception:0, knowledge:0, management:0 },
     recipesUnlocked:[], recipesServed:{}, goalReached:false,
     adsRemoved:false, skippedBarback:false, secretPack:false, shiftsSinceAd:0,
-    appearance:freshAppearance() };
+    appearance:freshAppearance(), bar:null };
 }
 function saneNum(v, min, max, dflt){
   v = Number(v);
@@ -1443,7 +1614,7 @@ function loadCareer(){
   c.barbackTasks = Math.floor(saneNum(raw.barbackTasks, 0, 1000000, 0));
   c.juniorServed = Math.floor(saneNum(raw.juniorServed, 0, 1000000, 0));
   c.mainServed = Math.floor(saneNum(raw.mainServed, 0, 1000000, oldBartender ? c.shifts.main * 8 : 0));
-  c.money = Math.round(saneNum(raw.money, 0, 100000000, 0) * 100) / 100;
+  c.money = Math.round(saneNum(raw.money, -1000000, 100000000, 0) * 100) / 100;
   c.totalEarned = Math.max(c.money, Math.round(saneNum(raw.totalEarned, 0, 100000000, c.money) * 100) / 100);
   c.reputation = Math.round(saneNum(raw.reputation, 0, 100, 50));
   if (Array.isArray(raw.recipesUnlocked))
@@ -1479,6 +1650,7 @@ function loadCareer(){
     c.xpTotal = c.xp;
   }
   c.appearance = saneAppearance(raw.appearance);
+  c.bar = saneBar(raw.bar);
   repairUnlocks(c);
   c.goalReached = c.money >= CAREER_GOAL && c.role === "main" && c.level >= MAX_LEVEL;
   return c;
@@ -1523,6 +1695,7 @@ function shiftInProgress(){
 function bankShift(secs){
   if (state.shiftBanked) return state.lastSummary;
   state.shiftBanked = true;
+  if (state.ownerShift && career.bar) return bankOwnerShift(secs);
   const mode = state.mode === "barback" ? "barback" : "bartender";
   const shiftRole = mode === "barback" ? "barback" : career.role;  /* junior ou main */
   const salary = salaryFor(shiftRole, career.level);
@@ -1583,6 +1756,7 @@ function bankShift(secs){
   return state.lastSummary;
 }
 function nextObjectiveText(){
+  if (career.bar) return t().ownObj(career.bar.name);
   if (career.role === "barback")
     return t().objPromotion(Math.max(0, PROMO_JUNIOR.shifts - career.shifts.barback),
       Math.max(0, PROMO_JUNIOR.tasks - career.barbackTasks),
@@ -1683,6 +1857,10 @@ function renderCareer(){
       '</span><span class="rd">' + t().lookBtnDesc + '</span></button>' +
     '<div class="careerH">' + t().nextObjectiveH + '</div>' +
     '<div class="objectiveBox" style="margin-top:0">' + nextObjectiveText() + '</div>' +
+    (!midShift && (career.bar || canOpenBar())
+      ? '<button class="primaryBtn" id="careerOwnerBtn" type="button">' +
+        (career.bar ? t().ownManageBtn + " · " + escHtml(career.bar.name) : t().ownOpenBtn) +
+        '</button>' : '') +
     (state.careerNotice ? '<div class="noticeBox">' + state.careerNotice + '</div>' : '') +
     '<button class="primaryBtn" id="careerStartBtn" type="button">' +
       (midShift ? t().continueShift : t().startShift(roleLabel())) + '</button>' +
@@ -1716,6 +1894,10 @@ function renderCareer(){
     (STORE_BUILD ? '' : '<a class="careerBack" href="./legado2d.html">' + t().back + '</a>');
   card.querySelectorAll(".skillBuy").forEach(function(btn){
     btn.addEventListener("click", function(){ buySkill(btn.getAttribute("data-skill")); });
+  });
+  const ownerBtn = $("careerOwnerBtn");
+  if (ownerBtn) ownerBtn.addEventListener("click", function(){
+    playSound("click"); openOwnerPanel();
   });
   $("careerLookBtn").addEventListener("click", function(){
     playSound("click"); openLookPanel();
@@ -1857,6 +2039,7 @@ function abandonShift(){
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
   state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.xpEarned = 0; state.xpPending = 0;
+  state.ownerShift = false; state.revenue = 0; state.stockCost = 0; state.walkouts = 0;
   state.finished = false; state.mode = null; state.currentId = null;
   state.summaryToken = (state.summaryToken || 0) + 1;
   $("panel").style.display = "none";
@@ -1883,6 +2066,333 @@ function resetCareer(){
   toast(t().resetDone);
 }
 
+
+function menuItemsOf(bar){
+  /* sem depender de career: saneBar() corre durante loadCareer() */
+  return RECIPE_ORDER.filter(function(id){
+    return bar.menu[id] && bar.menu[id].on &&
+      !(STORE_BUILD && RECIPE_UNLOCK[id] === "secret");
+  });
+}
+function menuItems(){
+  return career.bar ? menuItemsOf(career.bar).filter(function(id){
+    return career.recipesUnlocked.indexOf(id) >= 0;
+  }) : [];
+}
+function priceOf(id){ return career.bar && career.bar.menu[id] ? career.bar.menu[id].price : REF_PRICE[id]; }
+function staffTier(role){ return career.bar ? (career.bar.staff[role] || 0) : 0; }
+function staffWages(){
+  if (!career.bar) return 0;
+  return STAFF_ORDER.reduce(function(sum, r){ return sum + STAFF_WAGE[r][staffTier(r)]; }, 0);
+}
+function ownerFixedCosts(){ return OWN_RENT + OWN_UTILITIES; }
+/* Procura sensivel a preco: atratividade de cada cocktail =
+   (preco justo / preco)^1.9; reputacao multiplica. Precos altos -> menos
+   pedidos, menos paciencia e clientes que veem a carta e saem. */
+function ownerDemand(){
+  const items = menuItems();
+  if (!items.length) return { orders:0, attractiveness:0, avgRatio:1, walkout:0 };
+  let attr = 0, ratio = 0;
+  items.forEach(function(id){
+    const r = priceOf(id) / REF_PRICE[id];
+    ratio += r;
+    attr += Math.pow(1 / r, 1.9);
+  });
+  attr /= items.length; ratio /= items.length;
+  const repFactor = 0.75 + career.reputation / 200;
+  const cap = 10 + (staffTier("main") || staffTier("junior") ? 2 : 0) +
+    (staffTier("waiter") >= 3 ? 1 : 0) + (staffTier("barback") >= 2 ? 1 : 0);
+  const orders = Math.max(2, Math.min(cap, Math.round(11 * attr * repFactor)));
+  const walkout = ratio <= 1.25 ? 0 : Math.min(0.55, (ratio - 1.25) * 0.55);
+  return { orders: orders, attractiveness: Math.round(attr * 100) / 100,
+    avgRatio: Math.round(ratio * 100) / 100, walkout: Math.round(walkout * 100) / 100, cap: cap };
+}
+function ownerQueue(){
+  const items = menuItems();
+  const demand = ownerDemand();
+  const weights = items.map(function(id){ return Math.pow(REF_PRICE[id] / priceOf(id), 1.9); });
+  const totalW = weights.reduce(function(a, b){ return a + b; }, 0);
+  const hasWaiter = staffTier("waiter") > 0;
+  const queue = [];
+  for (let i = 0; i < demand.orders; i++){
+    let pick = Math.random() * totalW, id = items[0];
+    for (let j = 0; j < items.length; j++){ pick -= weights[j]; if (pick <= 0){ id = items[j]; break; } }
+    const ratio = priceOf(id) / REF_PRICE[id];
+    const walkout = ratio > 1.35 && Math.random() < Math.min(0.6, (ratio - 1.35) * 0.6);
+    queue.push({ recipeId: id, kind: hasWaiter && i % 2 === 1 ? "table" : "bar",
+      spawned: false, walkout: walkout });
+  }
+  return queue;
+}
+function recordSale(recipeId){
+  if (!state.ownerShift) return;
+  state.revenue = Math.round((state.revenue + priceOf(recipeId) * OWN_COVERS) * 100) / 100;
+  const waste = BARBACK_WASTE[staffTier("barback")] || 0;
+  state.stockCost = Math.round((state.stockCost +
+    ING_COST[recipeId] * OWN_COVERS * (1 - waste)) * 100) / 100;
+}
+function barClosedByDebt(){ return !!career.bar && career.money < OWN_DEBT_LIMIT; }
+function bankOwnerShift(secs){
+  const wages = staffWages();
+  const interest = career.money < 0 ? Math.max(10, Math.round(-career.money * 0.02)) : 0;
+  const revenue = state.revenue, stock = state.stockCost, tips = state.totalTips;
+  const profit = Math.round((revenue + tips - stock - wages - OWN_RENT -
+    OWN_UTILITIES - interest) * 100) / 100;
+  career.money = Math.round((career.money + profit) * 100) / 100;
+  if (profit > 0) career.totalEarned = Math.round((career.totalEarned + profit) * 100) / 100;
+  career.bar.shifts++;
+  career.bar.totalProfit = Math.round((career.bar.totalProfit + profit) * 100) / 100;
+  career.shifts.main++;
+  career.mainServed += state.served;
+  career.shiftsSinceAd++;
+  /* reputacao: servico conta; precos abusivos e clientes a sair penalizam */
+  const ratio = ownerDemand().avgRatio;
+  let repDelta = state.served - state.missed * 2 - state.walkouts * 2;
+  if (ratio > 1.4) repDelta -= 3; else if (ratio < 0.85 && state.served >= 6) repDelta += 1;
+  repDelta = Math.max(-10, Math.min(10, repDelta));
+  career.reputation = Math.max(0, Math.min(100, career.reputation + repDelta));
+  Object.keys(state.servedByRecipe).forEach(function(id){
+    career.recipesServed[id] = (career.recipesServed[id] || 0) + state.servedByRecipe[id];
+  });
+  const xpBonus = gainXp(Math.max(10, 25 + state.served * 2 - state.missed * 5));
+  career.xp += state.xpPending || 0;
+  career.xpTotal += state.xpPending || 0;
+  state.xpPending = 0;
+  saveCareer();
+  state.lastSummary = {
+    mode: "owner", shiftRole: "main", secs: secs, served: state.served,
+    total: state.queue.length, missed: state.missed, mistakes: state.mistakes,
+    score: state.totalScore, servedBar: state.servedBar, servedTable: state.servedTable,
+    tasksDone: 0, dirtyCollected: 0, blocks: 0, blockedSecs: 0,
+    salary: 0, tips: tips, shiftTotal: profit, money: career.money,
+    repDelta: repDelta, promoted: null, newRecipes: [], goalNow: false,
+    xpEarned: state.xpEarned || 0, xpBonus: xpBonus, xpBalance: career.xp,
+    revenue: revenue, stockCost: stock, wages: wages, rent: OWN_RENT,
+    utilities: OWN_UTILITIES, interest: interest, profit: profit,
+    walkouts: state.walkouts
+  };
+  return state.lastSummary;
+}
+function chooseOwnerShift(){
+  if (!career.bar || barClosedByDebt()){ openOwnerPanel(); return; }
+  state.ownerShift = true;
+  state.mode = "bartender";
+  state.choosing = false;
+  $("rolePanel").style.display = "none";
+  $("ownerPanel").style.display = "none";
+  $("panel").style.display = "none";
+  $("promoPanel").style.display = "none";
+  applyRoleVisuals("bartender");
+  applyBarStyle();
+  lastBbSig = null;
+  playSound("click");
+  restart();
+  toast(t().ownShiftToast(career.bar.name));
+  refreshUI();
+}
+/* personalizacao do espaco: cores do balcao/tampo/mesas/paredes + neon */
+let barParts = null, ownerBarbackNPC = null;
+function applyBarStyle(){
+  if (!barParts || !window.THREE) return;
+  const style = career.bar ? career.bar.style : { counter:0, top:0, tables:0, walls:0 };
+  if (barParts.counterFront) barParts.counterFront.material = mat(OWN_STYLES.counter[style.counter]);
+  if (barParts.counterTop) barParts.counterTop.material = mat(OWN_STYLES.top[style.top]);
+  (barParts.tableTops || []).forEach(function(m){ m.material = mat(OWN_STYLES.tables[style.tables]); });
+  (barParts.walls || []).forEach(function(m){ m.material = mat(OWN_STYLES.walls[style.walls]); });
+  if (barParts.neon && barParts.neon.userData.draw)
+    barParts.neon.userData.draw(career.bar ? career.bar.name.toUpperCase() : "THE NIGHT SHIFT");
+}
+/* barback contratado: presenca visual atras do balcao a repor/limpar */
+function buildOwnerBarback(){
+  const person = buildPerson({ skin: 0xd69a6b, shirt: 0x2e2a33, pants: 0x333a4a,
+    hair: 0x17120e, apron: true, apronColor: 0x2e4a6b, cap: true, scale: 0.98 });
+  person.group.position.set(-4.35, 0, -2.65);
+  person.group.visible = false;
+  scene.add(person.group);
+  ownerBarbackNPC = { person: person, target: null, timer: 0, walkPhase: { v: 0 } };
+  return ownerBarbackNPC;
+}
+function updateOwnerBarback(dt, time){
+  if (!ownerBarbackNPC) return;
+  const show = state.ownerShift && staffTier("barback") > 0 && !state.choosing;
+  ownerBarbackNPC.person.group.visible = show;
+  if (!show) return;
+  const g = ownerBarbackNPC.person.group;
+  ownerBarbackNPC.timer -= dt;
+  if (!ownerBarbackNPC.target || ownerBarbackNPC.timer <= 0){
+    const spots = [{ x:-4.35, z:-2.65 }, { x:-3.4, z:-3.15 }, { x:4.65, z:-2.65 },
+      { x:-5.0, z:-2.3 }, { x:2.6, z:-2.65 }];
+    ownerBarbackNPC.target = spots[Math.floor(Math.random() * spots.length)];
+    ownerBarbackNPC.timer = 4 + Math.random() * 3;
+  }
+  const speed = 1.7 * (STAFF_SPEED[staffTier("barback")] || 1);
+  const arrived = walkAlong(ownerBarbackNPC.person, [ownerBarbackNPC.target], speed, dt,
+    ownerBarbackNPC.walkPhase);
+  const swing = arrived ? 0 : Math.sin(ownerBarbackNPC.walkPhase.v) * 0.45;
+  ownerBarbackNPC.person.armL.rotation.x = arrived ? -0.9 + Math.sin(time * 5) * 0.25 : swing;
+  ownerBarbackNPC.person.armR.rotation.x = arrived ? -0.9 - Math.sin(time * 5) * 0.25 : -swing;
+  g.position.y = 0;
+}
+/* ---------- ecra de gestao / abertura ---------- */
+let ownerDraft = null;
+function escHtml(v){
+  return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function styleSwatches(key, current){
+  return OWN_STYLES[key].map(function(color, i){
+    const hex = "#" + color.toString(16).padStart(6, "0");
+    return '<button class="lookSw' + (i === current ? " on" : "") + '" type="button" ' +
+      'data-ownstyle="' + key + ':' + i + '" style="background:' + hex + '" ' +
+      'aria-label="' + key + " " + (i + 1) + '"></button>';
+  }).join("");
+}
+function renderOwnerPanel(){
+  const card = $("ownerCard");
+  if (!card) return;
+  if (!career.bar){
+    if (!ownerDraft){ ownerDraft = freshBar(""); ownerDraft.name = ""; }
+    const left = career.money - OWN_INVESTMENT;
+    card.innerHTML =
+      "<h1>" + t().ownOpenTitle + "</h1>" +
+      "<p>" + t().ownOpenBody(fmtMoney(OWN_INVESTMENT), fmtMoney(left)) + "</p>" +
+      '<div class="careerH">' + t().ownNameLbl + "</div>" +
+      '<input class="ownInput" id="ownNameInput" maxlength="28" placeholder="' +
+        t().ownNamePh + '" value="' + escHtml(ownerDraft.name) + '">' +
+      ["counter", "top", "tables", "walls"].map(function(key){
+        const lbl = { counter:t().ownStyleCounter, top:t().ownStyleTop,
+          tables:t().ownStyleTables, walls:t().ownStyleWalls }[key];
+        return '<div class="lookRow"><span class="lookLbl">' + lbl + "</span>" +
+          styleSwatches(key, ownerDraft.style[key]) + "</div>";
+      }).join("") +
+      '<button class="primaryBtn" id="ownConfirmBtn" type="button">' + t().ownConfirmOpen + "</button>" +
+      '<button class="ghostBtn" id="ownCancelBtn" type="button">' + t().ownCancel + "</button>";
+    $("ownNameInput").addEventListener("input", function(e){ ownerDraft.name = e.target.value; });
+    card.querySelectorAll("[data-ownstyle]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        const parts = btn.getAttribute("data-ownstyle").split(":");
+        ownerDraft.style[parts[0]] = parseInt(parts[1], 10);
+        playSound("click"); renderOwnerPanel();
+      });
+    });
+    $("ownConfirmBtn").addEventListener("click", function(){
+      const name = (ownerDraft.name || "").trim().slice(0, 28) || "The Night Shift";
+      career.bar = freshBar(name);
+      career.bar.style = Object.assign({}, ownerDraft.style);
+      career.money = Math.round((career.money - OWN_INVESTMENT) * 100) / 100;
+      ownerDraft = null;
+      saveCareer();
+      applyBarStyle();
+      playSound("fanfare"); vibrate([40, 60, 40, 60, 120]);
+      toast(t().ownOpened(name));
+      renderOwnerPanel();
+      refreshUI();
+    });
+    $("ownCancelBtn").addEventListener("click", function(){
+      playSound("click"); closeOwnerPanel(); openCareerPanel();
+    });
+    return;
+  }
+  const bar = career.bar, demand = ownerDemand();
+  const staffHtml = STAFF_ORDER.map(function(role){
+    const tier = staffTier(role), wage = STAFF_WAGE[role][tier];
+    return '<div class="ownRow"><span class="om"><span class="on2">' + t().ownStaffNames[role] +
+      '</span><span class="od">' + t().ownStaffDesc[role] + "</span></span>" +
+      '<span class="ownStep"><button type="button" data-staff="' + role + ':-1"' +
+      (tier <= 0 ? " disabled" : "") + '>−</button>' +
+      '<span class="ownVal">' + t().ownTierNames[tier] + "<br>" +
+      (tier ? t().ownPerShift(fmtMoney(wage)) : t().ownTierNone) + "</span>" +
+      '<button type="button" data-staff="' + role + ':1"' +
+      (tier >= 3 ? " disabled" : "") + '>+</button></span></div>';
+  }).join("");
+  const menuHtml = RECIPE_ORDER.filter(function(id){
+    return career.recipesUnlocked.indexOf(id) >= 0 &&
+      !(STORE_BUILD && RECIPE_UNLOCK[id] === "secret");
+  }).map(function(id){
+    const m = bar.menu[id];
+    return '<div class="ownRow"><span class="om"><span class="on2">' + RECIPES[id].name +
+      '</span><span class="od">' + t().ownRefPrice(fmtMoney(REF_PRICE[id])) + "</span></span>" +
+      '<button class="ownToggle' + (m.on ? " on" : "") + '" type="button" data-menu="' + id + '">' +
+      (m.on ? t().ownOn : t().ownOff) + "</button>" +
+      '<span class="ownStep"><button type="button" data-price="' + id + ':-0.5">−</button>' +
+      '<span class="ownVal">' + fmtMoney(m.price) + "</span>" +
+      '<button type="button" data-price="' + id + ':0.5">+</button></span></div>';
+  }).join("");
+  card.innerHTML =
+    "<h1>" + t().ownTitle(escHtml(bar.name)) + "</h1>" +
+    "<p>" + t().ownSub(bar.shifts, fmtMoney(bar.totalProfit)) + " · " +
+      t().ownCash(fmtMoney(career.money)) + " · ⭐ " + career.reputation + "/100</p>" +
+    (career.money < 0 ? '<div class="noticeBox">' + t().ownDebtWarn + "</div>" : "") +
+    ["counter", "top", "tables", "walls"].map(function(key){
+      const lbl = { counter:t().ownStyleCounter, top:t().ownStyleTop,
+        tables:t().ownStyleTables, walls:t().ownStyleWalls }[key];
+      return '<div class="lookRow"><span class="lookLbl">' + lbl + "</span>" +
+        styleSwatches(key, bar.style[key]) + "</div>";
+    }).join("") +
+    '<div class="careerH">' + t().ownStaffH + "</div>" + staffHtml +
+    '<div class="careerH">' + t().ownMenuH + "</div>" +
+    "<p>" + t().ownMenuNote + "</p>" + menuHtml +
+    '<div class="careerH">' + t().ownDemandH + "</div>" +
+    '<div class="objectiveBox" style="margin-top:0">' +
+      t().ownForecast(demand.orders, fmtMoney(ownerFixedCosts()), fmtMoney(staffWages())) +
+      (demand.avgRatio > 1.35 ? "<br>" + t().ownForecastWarn
+        : demand.avgRatio < 0.8 ? "<br>" + t().ownForecastCheap : "") + "</div>" +
+    (barClosedByDebt() ? '<div class="noticeBox">' + t().ownClosedDebt + "</div>" : "") +
+    '<button class="primaryBtn" id="ownStartBtn" type="button"' +
+      (barClosedByDebt() ? " disabled" : "") + ">" + t().ownStartShift + "</button>" +
+    '<button class="ghostBtn" id="ownBackBtn" type="button">' + t().ownBackCareer + "</button>";
+  card.querySelectorAll("[data-ownstyle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const parts = btn.getAttribute("data-ownstyle").split(":");
+      career.bar.style[parts[0]] = parseInt(parts[1], 10);
+      saveCareer(); applyBarStyle(); playSound("click"); renderOwnerPanel();
+    });
+  });
+  card.querySelectorAll("[data-staff]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const parts = btn.getAttribute("data-staff").split(":");
+      const role = parts[0];
+      career.bar.staff[role] = Math.max(0, Math.min(3,
+        staffTier(role) + parseInt(parts[1], 10)));
+      saveCareer(); playSound("click"); renderOwnerPanel(); refreshUI();
+    });
+  });
+  card.querySelectorAll("[data-menu]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const id = btn.getAttribute("data-menu");
+      if (career.bar.menu[id].on && menuItems().length <= 2){
+        playSound("error"); return;
+      }
+      career.bar.menu[id].on = !career.bar.menu[id].on;
+      saveCareer(); playSound("click"); renderOwnerPanel();
+    });
+  });
+  card.querySelectorAll("[data-price]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const parts = btn.getAttribute("data-price").split(":");
+      const m = career.bar.menu[parts[0]];
+      m.price = Math.max(5, Math.min(40,
+        Math.round((m.price + parseFloat(parts[1])) * 2) / 2));
+      saveCareer(); playSound("click"); renderOwnerPanel();
+    });
+  });
+  $("ownStartBtn").addEventListener("click", function(){
+    maybeShowAd(function(){ chooseOwnerShift(); });
+  });
+  $("ownBackBtn").addEventListener("click", function(){
+    playSound("click"); closeOwnerPanel(); openCareerPanel();
+  });
+}
+function openOwnerPanel(){
+  state.choosing = true;
+  $("rolePanel").style.display = "none";
+  renderOwnerPanel();
+  $("ownerPanel").style.display = "flex";
+  refreshUI();
+}
+function closeOwnerPanel(){
+  $("ownerPanel").style.display = "none";
+}
 
 /* ---------- personalizacao da personagem ---------- */
 let lookPreviewRole = "bartender";
@@ -2170,11 +2680,12 @@ function refreshUI(){
   $("backChip").style.display = STORE_BUILD ? "none" : "";
   $("loadErrorBack").style.display = STORE_BUILD ? "none" : "";
   $("roleAgainBtn").textContent = t().careerBtn;
-  $("roleBtn").textContent = roleIcon(career.role) + " " + fmtMoney(career.money);
+  $("roleBtn").textContent = (career.bar ? "🏠" : roleIcon(career.role)) + " " + fmtMoney(career.money);
   $("roleBtn").title = t().moneyChipTitle;
   $("roleBtn").setAttribute("aria-label", t().moneyChipTitle);
   if ($("rolePanel").style.display === "flex") renderCareer();
   if ($("lookPanel") && $("lookPanel").style.display === "flex") renderLookPanel();
+  if ($("ownerPanel") && $("ownerPanel").style.display === "flex") renderOwnerPanel();
   if ($("panel").style.display === "flex" && state.lastSummary) renderSummaryPanel();
   if ($("promoPanel").style.display === "flex") renderPromoPanel();
   if ($("resetPanel").style.display === "flex") renderResetPanel();
@@ -2494,9 +3005,10 @@ function buildBar(){
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 9.4), mat(0x4a3226));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
   for (let i = -5; i <= 5; i++) box(0.06, 0.012, 9.4, 0x3c281d, i * 1.15, 0.006, 0);
-  box(12.4, 3.6, 0.2, 0x2e1f3d, 0, 1.8, -4.6);
-  box(0.2, 3.6, 9.4, 0x352447, -6.2, 1.8, 0);
-  box(0.2, 3.6, 9.4, 0x352447, 6.2, 1.8, 0);
+  barParts = { walls: [], tableTops: [] };
+  barParts.walls.push(box(12.4, 3.6, 0.2, 0x2e1f3d, 0, 1.8, -4.6));
+  barParts.walls.push(box(0.2, 3.6, 9.4, 0x352447, -6.2, 1.8, 0));
+  barParts.walls.push(box(0.2, 3.6, 9.4, 0x352447, 6.2, 1.8, 0));
   box(12.4, 0.5, 0.22, 0x1f1429, 0, 3.35, -4.58);
   box(0.06, 1.5, 2.2, 0x14263f, -6.08, 2.0, 1.6);
   ball(0.16, 0xf7ead0, -6.02, 2.45, 1.05);
@@ -2505,6 +3017,7 @@ function buildBar(){
   box(0.1, 2.42, 1.24, 0xd9b36a, 6.1, 1.21, 0.9).material = mat(0x6e4a2f);
   const neon = makeLabel("THE NIGHT SHIFT", 1.7);
   neon.position.set(0, 3.15, -4.42); scene.add(neon);
+  barParts.neon = neon;
 
   const shelfColors = [0x7fb069,0xc0392b,0xe67e22,0x2980b9,0x8e44ad,0xd4ac0d,0x16a085,0xb03a2e,0x2e86c1,0xca6f1e,0x229954,0x884ea0];
   [1.95, 2.52].forEach(function(y, row){
@@ -2519,8 +3032,8 @@ function buildBar(){
   box(7.8, 0.09, 0.8, 0x6e4a2f, 0, 0.99, -4.05);
   addCollider(0, -4.05, 7.8, 0.85);
 
-  box(7.2, 1.05, 0.85, 0x4a2f52, 0, 0.525, -1.2);
-  box(7.5, 0.1, 1.05, 0x7a5233, 0, 1.1, -1.2);
+  barParts.counterFront = box(7.2, 1.05, 0.85, 0x4a2f52, 0, 0.525, -1.2);
+  barParts.counterTop = box(7.5, 0.1, 1.05, 0x7a5233, 0, 1.1, -1.2);
   box(7.5, 0.06, 0.08, 0xd9b36a, 0, 0.98, -0.72);
   addCollider(0, -1.2, 7.5, 1.1);
 
@@ -2533,7 +3046,7 @@ function buildBar(){
 
   TABLE_POS.forEach(function(p, ti){
     const x = p.x, z = p.z;
-    cyl(0.62, 0.62, 0.07, 0x6e4a2f, x, 0.76, z, scene, 20);
+    barParts.tableTops.push(cyl(0.62, 0.62, 0.07, 0x6e4a2f, x, 0.76, z, scene, 20));
     cyl(0.06, 0.06, 0.73, 0x2b2b33, x, 0.37, z);
     cyl(0.34, 0.38, 0.05, 0x2b2b33, x, 0.03, z);
     addCollider(x, z, 1.25, 1.25);
@@ -2925,7 +3438,11 @@ function spawnClient(){
   label.visible = false;
   scene.add(label);
   /* mesas: paciência mais generosa (o empregado tem de ir e vir) */
-  const maxPatience = kind === "table" ? 150 + (idx % 3) * 15 : 95 + (idx % 3) * 12;
+  let maxPatience = kind === "table" ? 150 + (idx % 3) * 15 : 95 + (idx % 3) * 12;
+  if (state.ownerShift){
+    const ratio = priceOf(recipeId) / REF_PRICE[recipeId];
+    maxPatience = Math.round(maxPatience * Math.max(0.55, Math.min(1.15, 1.12 - (ratio - 1) * 0.45)));
+  }
   const dest = kind === "table" ? tableApproach(table) : { x: SEAT_X[seat], z: 0.75 };
   const waypoints = findPath({ x: 5.55, z: 0.9 }, dest);
   if (kind === "table") waypoints.push(tableChair(table));
@@ -2938,7 +3455,8 @@ function spawnClient(){
     person: person, label: label, walkPhase: { v: Math.random() * 6 },
     waypoints: waypoints,
     leaveTimer: null, celebrate: false, servedDrink: null, score: null, tip: null,
-    ticketMesh: null, passSlot: -1, pendingScore: null, pendingTip: null
+    ticketMesh: null, passSlot: -1, pendingScore: null, pendingTip: null,
+    walkout: !!entry.walkout, walkoutTimer: entry.walkout ? 2.6 : null
   };
   state.clients.push(client);
   refreshUI();
@@ -2977,7 +3495,9 @@ function clientLeaves(c, happy){
 }
 function pickNextCurrent(){
   if (state.currentId && currentClient()) return;
-  const next = state.clients.find(function(c){ return producible(c); });
+  const next = state.clients.find(function(c){
+    return producible(c) && !(state.ownerShift && npc && npc.clientId === c.id);
+  });
   state.currentId = next ? next.id : null;
 }
 function updateClients(dt, time){
@@ -3024,8 +3544,22 @@ function updateClients(dt, time){
         c.leaveTimer -= dt;
         c.person.armR.rotation.x = -2.4 + Math.sin(time * 6) * 0.3;
         if (c.leaveTimer <= 0) clientLeaves(c, true);
+      } else if (!state.finished && c.walkout && c.walkoutTimer !== null){
+        c.walkoutTimer -= dt;
+        if (c.walkoutTimer <= 0){
+          c.walkoutTimer = null;
+          state.missed++; state.resolved++; state.walkouts++;
+          if (c.kind === "table") state.missedTable++; else state.missedBar++;
+          playSound("error"); vibrate(50);
+          toast(t().ownWalkout(c.name));
+          if (state.drink && state.drink.clientId === c.id) discardDrink();
+          clientLeaves(c, false);
+          checkShiftEnd();
+          changed = true;
+        }
       } else if (!state.finished && !(c.kind === "table" && (c.orderState === "ready" || c.orderState === "serving"))){
-        c.patience -= dt * patienceFactor();
+        c.patience -= dt * patienceFactor() *
+          (state.ownerShift ? BARBACK_PATIENCE[staffTier("barback")] : 1);
         if (c.patience <= 0){
           c.patience = 0;
           state.missed++; state.resolved++;
@@ -3224,6 +3758,7 @@ function finishTableServe(c){
     c.servedDrink.group.rotation.set(0, 0, 0);
   }
   waiter.carryingId = null;
+  recordSale(c.recipeId);
   c.score = c.pendingScore; c.tip = c.pendingTip;
   if (state.mode !== "barback") state.totalScore += c.pendingScore || 0;
   state.totalTips += c.pendingTip || 0;
@@ -3571,11 +4106,20 @@ function npcStartDrink(client){
   npc.hadBlock = false;
   npc.drink = null;
   npc.state = "toStation";
-  state.currentId = client.id;
+  if (!state.ownerShift) state.currentId = client.id;
   refreshUI();
 }
 function npcDecide(){
-  const client = state.clients.find(function(c){ return producible(c); });
+  const client = state.clients.find(function(c){
+    if (!producible(c) || c.walkout) return false;
+    if (state.ownerShift){
+      if (c.id === state.currentId) return false; /* o selecionado e do jogador */
+      const mainTier = staffTier("main"), juniorTier = staffTier("junior");
+      if (!mainTier && !juniorTier) return false;
+      if (!mainTier && ["aperol", "negroni", "golden"].indexOf(c.recipeId) < 0) return false;
+    }
+    return true;
+  });
   if (client) npcStartDrink(client);
 }
 function npcBeginStep(){
@@ -3584,7 +4128,7 @@ function npcBeginStep(){
   if (!step || !client){ npcDiscardDrink(); return; }
   if (step.type === "item"){
     const stockId = STOCK_FOR_ITEM[step.id];
-    if (stockId && state.stocks[stockId] <= 0){
+    if (!state.ownerShift && stockId && state.stocks[stockId] <= 0){
       npc.state = "blocked";
       npc.blockedStock = stockId;
       npc.blockSince = state.elapsed || 0;
@@ -3597,7 +4141,7 @@ function npcBeginStep(){
       refreshUI();
       return;
     }
-    if (stockId){
+    if (!state.ownerShift && stockId){
       state.stocks[stockId]--;
       if (state.stocks[stockId] <= 1 && taskSince[stockId] === undefined){
         taskSince[stockId] = state.elapsed || 0;
@@ -3611,8 +4155,10 @@ function npcBeginStep(){
     }
   }
   npc.state = "acting";
-  npc.timer = step.type === "tech" ? TECHNIQUES[step.id].secs
-    : step.type === "serve" ? 0.8 : step.id === "glass" ? 0.7 : 0.85;
+  npc.timer = (step.type === "tech" ? TECHNIQUES[step.id].secs
+    : step.type === "serve" ? 0.8 : step.id === "glass" ? 0.7 : 0.85) /
+    (state.ownerShift ? (STAFF_SPEED[Math.max(staffTier("main"), staffTier("junior"))] || 1) *
+      (staffTier("main") && staffTier("junior") ? 1.15 : 1) : 1);
   refreshUI();
 }
 function npcFinishStep(){
@@ -3640,7 +4186,16 @@ function npcFinishStep(){
   refreshUI();
 }
 function npcServe(client){
-  const st = scoreDrink(client, 0);
+  let st = scoreDrink(client, 0);
+  if (state.ownerShift){
+    const tier = Math.max(staffTier("main"), staffTier("junior"));
+    const cap = STAFF_SCORE_CAP[tier] || 90;
+    if (st.score > cap){
+      st = { score: cap, tip: Math.round(st.tip * cap / st.score * 100) / 100 };
+    }
+    recordSale(client.recipeId);
+    state.servedByRecipe[client.recipeId] = (state.servedByRecipe[client.recipeId] || 0) + 1;
+  }
   const bonus = npc.hadBlock ? 0 : 15;
   if (bonus) state.totalScore += bonus;
   gainXp(3 + (bonus ? 4 : 0));
@@ -3682,7 +4237,7 @@ function npcServe(client){
   refreshUI();
 }
 function updateNPC(dt, time){
-  if (!npc || state.mode !== "barback" || state.choosing) return;
+  if (!npc || (state.mode !== "barback" && !state.ownerShift) || state.choosing) return;
   const g = npc.person.group;
   npc.label.position.set(g.position.x, 2.42, g.position.z);
   const client = state.clients.find(function(c){ return c.id === npc.clientId; });
@@ -4148,6 +4703,7 @@ function serveAt(seat){
   c.score = score; c.tip = tip;
   state.totalScore += score;
   state.totalTips += tip;
+  recordSale(c.recipeId);
   state.served++; state.servedBar++; state.resolved++;
   if (state.mode === "bartender") state.servedByRecipe[c.recipeId] = (state.servedByRecipe[c.recipeId] || 0) + 1;
   /* copo pousado no balcão, depois o cliente leva-o ao sair */
@@ -4172,11 +4728,29 @@ function renderSummaryPanel(){
   const sm = state.lastSummary;
   if (!sm) return;
   $("panelScore").textContent = t().score(sm.score);
-  $("panelTitle").textContent = sm.mode === "barback" ? t().bbPanelTitle : t().panelTitle;
+  $("panelTitle").textContent = sm.mode === "barback" ? t().bbPanelTitle
+    : sm.mode === "owner" ? t().ownPanelTitle : t().panelTitle;
   let html = sm.mode === "barback"
     ? t().bbPanelBody(sm.served, sm.total, sm.tasksDone, sm.dirtyCollected, sm.blocks, sm.blockedSecs, sm.tips, sm.secs, sm.missed)
     : t().panelBody(sm.served, sm.total, sm.tips, sm.secs, sm.missed, sm.mistakes, sm.servedBar, sm.servedTable);
   const pct = Math.min(100, Math.round(sm.money / CAREER_GOAL * 100));
+  if (sm.mode === "owner"){
+    html += '<div class="earnBox">' +
+      '<div class="row"><span>' + t().ownRevenue + '</span><b>' + fmtMoney(sm.revenue) + '</b></div>' +
+      '<div class="row"><span>' + t().ownTips + '</span><b>' + fmtMoney(sm.tips) + '</b></div>' +
+      '<div class="row"><span>' + t().ownStockCost + '</span><b>-' + fmtMoney(sm.stockCost) + '</b></div>' +
+      '<div class="row"><span>' + t().ownWages + '</span><b>-' + fmtMoney(sm.wages) + '</b></div>' +
+      '<div class="row"><span>' + t().ownRent + '</span><b>-' + fmtMoney(sm.rent) + '</b></div>' +
+      '<div class="row"><span>' + t().ownUtilities + '</span><b>-' + fmtMoney(sm.utilities) + '</b></div>' +
+      (sm.interest ? '<div class="row"><span>' + t().ownInterest + '</span><b>-' + fmtMoney(sm.interest) + '</b></div>' : '') +
+      '<div class="row total"><span>' + (sm.profit >= 0 ? t().ownProfit : t().ownLoss) + '</span><span>' +
+        (sm.profit >= 0 ? "+" : "") + fmtMoney(sm.profit) + '</span></div>' +
+      '<div class="row"><span>' + t().ownCashNow(fmtMoney(sm.money)) + '</span><span>⭐ ' + t().repChange(sm.repDelta) + '</span></div>' +
+      '<div class="row" style="margin-top:6px"><span>✨ ' + t().xpEarnedLbl + '</span><b>+' +
+        (sm.xpEarned || 0) + ' XP</b></div></div>';
+    $("panelBody").innerHTML = html;
+    return;
+  }
   html += '<div class="earnBox">' +
     '<div class="row"><span>' + t().salaryLbl + ' (' + t().roleNames[sm.shiftRole] + ')</span><b>' + fmtMoney(sm.salary) + '</b></div>' +
     '<div class="row"><span>' + (sm.mode === "barback" ? t().sharedTipsLbl : t().tipsLbl) + '</span><b>' + fmtMoney(sm.tips) + '</b></div>' +
@@ -4226,7 +4800,8 @@ function restart(orders){
     npcDiscardDrink();
     npc.person.group.position.set(NPC_HOME.x, 0, NPC_HOME.z);
     npc.person.group.rotation.y = Math.PI;
-    npc.person.group.visible = state.mode === "barback";
+    npc.person.group.visible = state.mode === "barback" ||
+      (state.ownerShift && (staffTier("main") > 0 || staffTier("junior") > 0));
   }
   state.finished = false;
   state.startedAt = state.mode === "barback" ? performance.now() : null;
@@ -4236,12 +4811,16 @@ function restart(orders){
       return typeof o === "string" ? { recipeId: o, kind: "bar", spawned: false }
         : { recipeId: o.recipeId, kind: o.kind || "bar", spawned: false };
     });
-  } else state.queue = queueFromUrl() || shuffledQueue();
+  } else state.queue = queueFromUrl() || (state.ownerShift ? ownerQueue() : shuffledQueue());
   state.spawned = 0; state.resolved = 0; state.served = 0; state.missed = 0;
   state.servedBar = 0; state.servedTable = 0; state.missedBar = 0; state.missedTable = 0;
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
   state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.shiftBanked = false; state.xpEarned = 0; state.xpPending = 0;
+  state.revenue = 0; state.stockCost = 0; state.walkouts = 0;
   if (waiter){
+    waiter.person.group.visible = !(state.ownerShift && staffTier("waiter") <= 0);
+    waiter.tray.visible = waiter.person.group.visible;
+    waiter.label.visible = waiter.person.group.visible;
     waiter.state = "idle"; waiter.targetId = null; waiter.waypoints = [];
     waiter.carryingId = null; waiter.ticketHand.visible = false; waiter.pickupDelay = 0;
     waiter.person.group.position.set(PASS_WAITER.x, 0, PASS_WAITER.z);
@@ -4262,7 +4841,9 @@ function restart(orders){
 }
 $("restartBtn").addEventListener("click", function(){
   playSound("click");
-  maybeShowAd(function(){ chooseRole(career.role); });
+  if (state.lastSummary && state.lastSummary.mode === "owner" && career.bar && !barClosedByDebt())
+    maybeShowAd(function(){ chooseOwnerShift(); });
+  else maybeShowAd(function(){ chooseRole(career.role); });
 });
 $("adCloseBtn").addEventListener("click", function(){ playSound("click"); closeAd(); });
 $("buyConfirmBtn").addEventListener("click", function(){ playSound("click"); confirmBuy(); });
@@ -4274,7 +4855,8 @@ function applyRoleVisuals(role){
   if (playerBarback) playerBarback.group.visible = role === "barback";
   const active = role === "barback" ? playerBarback : playerBartender;
   if (active){ player = active.group; playerParts = active; }
-  if (npc) npc.person.group.visible = role === "barback";
+  if (npc) npc.person.group.visible = role === "barback" ||
+    (state.ownerShift && (staffTier("main") > 0 || staffTier("junior") > 0));
 }
 function chooseRole(role){
   if (role === "bartender") role = career.role === "barback" ? "main" : career.role;
@@ -4288,6 +4870,7 @@ function chooseRole(role){
     return;
   }
   state.careerNotice = null;
+  state.ownerShift = false;
   state.mode = modeForRole(role);
   state.choosing = false;
   $("rolePanel").style.display = "none";
@@ -4321,6 +4904,7 @@ $("resetConfirmBtn").addEventListener("click", function(){ playSound("click"); r
 
 /* ---------- controlos ---------- */
 window.addEventListener("keydown", function(e){
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   keys[e.key.toLowerCase()] = true;
   ensureAudio();
   if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
@@ -4657,6 +5241,8 @@ function init(){
   buildWaiter();
   buildBarbackProps();
   buildNPC();
+  buildOwnerBarback();
+  applyBarStyle();
 
   onResize();
   window.addEventListener("resize", onResize);
@@ -4681,6 +5267,7 @@ function init(){
       updateClients(dt, elapsed);
       updateWaiter(dt, elapsed);
       updateNPC(dt, elapsed);
+      updateOwnerBarback(dt, elapsed);
       updateStations(elapsed);
       updateTechnique(dt, elapsed);
     }
@@ -4817,6 +5404,11 @@ if (TEST_HOOKS) window.__proto3d = {
   spill: function(){ return state.spill ? { x: state.spill.x, z: state.spill.z, station: state.spill.station } : null; },
   forceSpill: function(){ if (!state.spill) spawnSpill(); },
   nearAction: function(){ return state.nearStation; },
+  owner: function(){ return { bar: career.bar ? JSON.parse(JSON.stringify(career.bar)) : null,
+    demand: ownerDemand(), wages: staffWages(), fixed: ownerFixedCosts(),
+    revenue: state.revenue, stockCost: state.stockCost, walkouts: state.walkouts,
+    ownerShift: state.ownerShift, canOpen: canOpenBar(), closedByDebt: barClosedByDebt() }; },
+  openOwner: openOwnerPanel, chooseOwnerShift: chooseOwnerShift,
   fps: function(){ return state.fps; },
   triangles: function(){ return renderer ? renderer.info.render.triangles : 0; }
 };
@@ -4830,6 +5422,7 @@ window.addEventListener("keydown", function(e){
   if ($("resetPanel").style.display === "flex") $("resetPanel").style.display = "none";
   else if ($("buyPanel").style.display === "flex") $("buyPanel").style.display = "none";
   else if ($("lookPanel").style.display === "flex"){ closeLookPanel(); renderCareer(); }
+  else if ($("ownerPanel").style.display === "flex"){ closeOwnerPanel(); openCareerPanel(); }
 });
 window.addEventListener("blur", function(){
   Object.keys(keys).forEach(function(k){ keys[k] = false; });
