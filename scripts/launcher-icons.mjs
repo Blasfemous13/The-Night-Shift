@@ -17,12 +17,13 @@
  * the workflow's stale default can never ship a wrong versionName again:
  * bump package.json and the Android build follows.
  *
- * And it pins minSdkVersion to 24: Play automatic protection rejects
- * bundles with minSdk below 24, but Capacitor 7's generated template
- * (android/variables.gradle) still defaults to 23. The icon shim runs
- * after `cap add android`, so it rewrites variables.gradle in place; a
- * Gradle init script installed here is the belt-and-suspenders fallback
- * that forces minSdk 24 on every Android module at build time.
+ * And it pins SDK levels: minSdkVersion 24 (Play automatic protection
+ * rejects bundles below 24) and compile/targetSdkVersion 36 (Play now
+ * requires targeting API 36), while Capacitor 7's generated template
+ * (android/variables.gradle) still defaults to 23/35/35. The icon shim
+ * runs after `cap add android`, so it rewrites variables.gradle in
+ * place; a Gradle init script installed here is the belt-and-suspenders
+ * fallback that forces the same levels on every Android module.
  */
 import { appendFileSync, chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -60,10 +61,13 @@ try {
   const vf = "android/variables.gradle";
   if (existsSync(vf)) {
     const before = readFileSync(vf, "utf8");
-    const after = before.replace(/minSdkVersion\\s*=\\s*\\d+/, "minSdkVersion = 24");
-    if (after !== before) { writeFileSync(vf, after); console.log("minSdkVersion pinned to 24 in " + vf); }
+    const after = before
+      .replace(/minSdkVersion\\s*=\\s*\\d+/, "minSdkVersion = 24")
+      .replace(/compileSdkVersion\\s*=\\s*\\d+/, "compileSdkVersion = 36")
+      .replace(/targetSdkVersion\\s*=\\s*\\d+/, "targetSdkVersion = 36");
+    if (after !== before) { writeFileSync(vf, after); console.log("SDK levels pinned (min 24, compile/target 36) in " + vf); }
   }
-} catch (e) { console.error("minSdk patch failed: " + e.message); process.exit(1); }
+} catch (e) { console.error("SDK patch failed: " + e.message); process.exit(1); }
 writeFileSync(output, Buffer.from(b64, "base64"));
 console.log("launcher icon " + key + " -> " + output);
 `;
@@ -92,22 +96,24 @@ export function prepareAndroidCi(root) {
   } catch (err) {
     console.warn(`sync-www: could not install icon shim (${err.message})`);
   }
-  // Gradle init script fallback: force minSdk 24 on every Android module,
+  // Gradle init script fallback: force minSdk 24 + compile/target 36,
   // in case the generated variables.gradle ever stops being the source.
   try {
     const initDir = join(homedir(), ".gradle", "init.d");
     mkdirSync(initDir, { recursive: true });
-    writeFileSync(join(initDir, "tns-minsdk24.gradle"), [
+    writeFileSync(join(initDir, "tns-sdk-levels.gradle"), [
       "allprojects {",
       "    afterEvaluate { project ->",
       '        if (project.plugins.hasPlugin("com.android.application") || project.plugins.hasPlugin("com.android.library")) {',
+      "            project.android.compileSdkVersion 36",
       "            project.android.defaultConfig.minSdkVersion 24",
+      "            project.android.defaultConfig.targetSdkVersion 36",
       "        }",
       "    }",
       "}",
       "",
     ].join("\n"));
-    console.log("sync-www: Gradle init script installed (minSdk 24)");
+    console.log("sync-www: Gradle init script installed (minSdk 24, compile/target 36)");
   } catch (err) {
     console.warn(`sync-www: could not install Gradle init script (${err.message})`);
   }

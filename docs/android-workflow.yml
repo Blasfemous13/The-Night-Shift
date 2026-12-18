@@ -116,15 +116,16 @@ jobs:
               sys.exit("versionName not found in android/app/build.gradle")
           print(f"Version set: versionCode={code} versionName={name}")
 
-          # Play automatic protection requires minSdk >= 24; Capacitor 7's
-          # generated template still defaults to 23.
+          # Play requires minSdk >= 24 (automatic protection) and
+          # targetSdk >= 36; Capacitor 7's template defaults to 23/35/35.
           variables_path = "android/variables.gradle"
           variables = open(variables_path).read()
-          variables, n = re.subn(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", variables, count=1)
-          if n == 0:
-              sys.exit("minSdkVersion not found in android/variables.gradle")
+          for key, value in [("minSdkVersion", 24), ("compileSdkVersion", 36), ("targetSdkVersion", 36)]:
+              variables, n = re.subn(rf"{key}\s*=\s*\d+", f"{key} = {value}", variables, count=1)
+              if n == 0:
+                  sys.exit(f"{key} not found in android/variables.gradle")
           open(variables_path, "w").write(variables)
-          print("minSdkVersion pinned to 24")
+          print("SDK levels pinned: min 24, compile/target 36")
 
           keystore_b64 = os.environ.get("ANDROID_KEYSTORE_BASE64", "").strip()
           if keystore_b64:
