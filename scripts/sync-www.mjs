@@ -12,6 +12,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { prepareAndroidCi } from "./launcher-icons.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const www = join(root, "www");
@@ -48,3 +49,7 @@ for (const name of ASSETS) {
   console.log(`  www/${name} (${size} bytes)`);
 }
 console.log(`sync-www: ${ASSETS.length} files, ${total} bytes -> www/`);
+
+// CI only: launcher-icon shim + VERSION_NAME from package.json (see
+// launcher-icons.mjs for why this lives here and not in the workflow).
+prepareAndroidCi(root);
