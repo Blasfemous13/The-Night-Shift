@@ -362,7 +362,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -438,7 +438,7 @@ const TABLE_POS = [{x:-3.9,z:2.2},{x:0.2,z:2.7},{x:4.0,z:2.1}];
 const PASS_POS = { x: 3.05, z: -1.2 };        /* zona de serviço na lateral direita do balcão */
 const PASS_PLAYER = { x: 3.05, z: -2.15 };    /* onde o bartender pousa (atrás do balcão) */
 const PASS_WAITER = { x: 3.05, z: 0.32 };     /* onde o empregado espera/levanta (frente da lateral) */
-const DRINK_SHORT = { negroni:"Negroni", margarita:"Marg.", mojito:"Mojito", aperol:"Spritz" };
+const DRINK_SHORT = { negroni:"Negroni", margarita:"Marg.", mojito:"Mojito", aperol:"Spritz", midnight:"Midnight", golden:"Golden" };
 const GUEST_NAMES = ["Inês","Marco","Sofia","Tomás","Rita","João","Lena","Diogo"];
 const GUEST_LOOKS = [
   { skin:0xc98a5e, shirt:0x7a3b4f, pants:0x333a4a, hair:0x17120e, scale:1.0 },
@@ -534,8 +534,8 @@ const STR = {
         (mistakes ? "<br>Gentle detours: " + mistakes : "<br>Flawless service!");
     },
     restart:"Restart shift ↻", back:"Legacy 2D version (archived)",
-    loadError:"A biblioteca 3D (Three.js) não carregou. Verifica a ligação e recarrega a página.",
-    loadBack:"← Versão 2D antiga (arquivada)",
+    loadError:"The 3D library (Three.js) did not load. Check your connection and reload the page.",
+    loadBack:"← Legacy 2D version (archived)",
     roleTitle:"Choose your shift 🌙",
     roleSub:"Same bar, two jobs. The career starts as barback — promotion is earned.",
     roleBartender:"🍸 Bartender",
@@ -1174,6 +1174,10 @@ function scheduleBar(bar, t0){
 }
 function startMusic(){
   if (!audioCtx || !musicOn || musicTimer) return;
+  if (musicGain){
+    musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    musicGain.gain.setTargetAtTime(0.95, audioCtx.currentTime, 0.08);
+  }
   nextBarTime = Math.max(nextBarTime, audioCtx.currentTime + 0.08);
   const tick = function(){
     if (!audioCtx || !musicOn) return;
@@ -1188,6 +1192,10 @@ function startMusic(){
 function stopMusic(){
   if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
   nextBarTime = 0;
+  if (musicGain && audioCtx){
+    musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    musicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.03);
+  }
 }
 function playSound(name){
   if (!sfxOn) return;
@@ -1413,17 +1421,20 @@ function loadCareer(){
   if (raw.shifts && typeof raw.shifts === "object"){
     c.shifts.barback = Math.floor(saneNum(raw.shifts.barback, 0, 100000, 0));
     c.shifts.junior = Math.floor(saneNum(raw.shifts.junior, 0, 100000, 0));
-    c.shifts.main = Math.floor(saneNum(raw.shifts.main, 0, 100000,
-      Math.floor(saneNum(raw.shifts.bartender, 0, 100000, 0))));
+    c.shifts.main = Math.max(Math.floor(saneNum(raw.shifts.main, 0, 100000, 0)),
+      Math.floor(saneNum(raw.shifts.bartender, 0, 100000, 0)));
   }
   c.barbackTasks = Math.floor(saneNum(raw.barbackTasks, 0, 1000000, 0));
   c.juniorServed = Math.floor(saneNum(raw.juniorServed, 0, 1000000, 0));
   c.mainServed = Math.floor(saneNum(raw.mainServed, 0, 1000000, oldBartender ? c.shifts.main * 8 : 0));
   c.money = Math.round(saneNum(raw.money, 0, 100000000, 0) * 100) / 100;
-  c.totalEarned = Math.round(saneNum(raw.totalEarned, 0, 100000000, c.money) * 100) / 100;
+  c.totalEarned = Math.max(c.money, Math.round(saneNum(raw.totalEarned, 0, 100000000, c.money) * 100) / 100);
   c.reputation = Math.round(saneNum(raw.reputation, 0, 100, 50));
   if (Array.isArray(raw.recipesUnlocked))
-    c.recipesUnlocked = raw.recipesUnlocked.filter(function(id){ return RECIPES[id]; });
+    c.recipesUnlocked = raw.recipesUnlocked.filter(function(id, i, arr){
+      return RECIPE_ORDER.indexOf(id) >= 0 && arr.indexOf(id) === i &&
+        !(STORE_BUILD && (id === "midnight" || id === "golden"));
+    });
   if (raw.recipesServed && typeof raw.recipesServed === "object")
     Object.keys(RECIPES).forEach(function(id){
       c.recipesServed[id] = Math.floor(saneNum(raw.recipesServed[id], 0, 1000000, 0));
@@ -1768,7 +1779,9 @@ function openBuy(product){
   playSound("click");
 }
 function confirmBuy(){
+  if (STORE_BUILD) return;
   const product = buyProduct;
+  if (["removeAds","skipBarback","secretPack"].indexOf(product) < 0) return;
   $("buyPanel").style.display = "none";
   if (product === "removeAds"){
     career.adsRemoved = true;
@@ -1820,6 +1833,7 @@ function abandonShift(){
   state.totalScore = 0; state.totalTips = 0; state.mistakes = 0;
   state.servedByRecipe = {}; state.lastSummary = null; state.pendingPromotion = false; state.xpEarned = 0;
   state.finished = false; state.mode = null; state.currentId = null;
+  state.summaryToken = (state.summaryToken || 0) + 1;
   $("panel").style.display = "none";
 }
 function resetCareer(){
@@ -2102,6 +2116,7 @@ function refreshUI(){
   $("backLink").textContent = t().back;
   $("backLink").style.display = STORE_BUILD ? "none" : "";
   $("backChip").style.display = STORE_BUILD ? "none" : "";
+  $("loadErrorBack").style.display = STORE_BUILD ? "none" : "";
   $("roleAgainBtn").textContent = t().careerBtn;
   $("roleBtn").textContent = roleIcon(career.role) + " " + fmtMoney(career.money);
   $("roleBtn").title = t().moneyChipTitle;
@@ -4116,7 +4131,9 @@ function checkShiftEnd(){
     state.pendingPromotion = sm.promoted || false;
     renderSummaryPanel();
     refreshUI();
+    const summaryToken = state.summaryToken = (state.summaryToken || 0) + 1;
     setTimeout(function(){
+      if (state.summaryToken !== summaryToken || !state.finished) return;
       if (state.pendingPromotion){
         renderPromoPanel();
         $("promoPanel").style.display = "flex";
@@ -4737,6 +4754,10 @@ window.__proto3d = {
 
 ["pointerdown","keydown","touchstart","touchend","click"].forEach(function(ev){
   window.addEventListener(ev, function(){ if (musicOn || sfxOn) ensureAudio(); }, { passive:true });
+});
+window.addEventListener("blur", function(){
+  Object.keys(keys).forEach(function(k){ keys[k] = false; });
+  joyVec.x = 0; joyVec.y = 0; state.techHolding = false;
 });
 document.addEventListener("visibilitychange", function(){
   if (!audioCtx) return;
