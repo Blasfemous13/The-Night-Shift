@@ -149,7 +149,25 @@
   .optRow .spacer{flex:1}
   #resetCareerBtn{color:#ffc9c9;border-color:#8e3b3b}
   .careerBack{display:block;text-align:center;margin-top:12px;color:#cdb9d9;font-weight:700;font-size:14px}
-  #promoPanel,#resetPanel,#adPanel,#buyPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
+  #promoPanel,#resetPanel,#adPanel,#buyPanel,#lookPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
+  #lookPanel .card{background:#241433;border:1px solid #6b4a7a;border-radius:20px;padding:18px 18px;
+    width:min(94vw,460px);max-height:94dvh;overflow-y:auto;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #lookPanel h1{margin:0 0 4px;font-size:23px;text-align:center}
+  #lookPanel p{margin:4px 0 8px;font-size:14px;color:#cdb9d9;line-height:1.45;text-align:center}
+  #lookPreviewWrap{display:flex;justify-content:center;background:radial-gradient(circle at 50% 30%,#3a2145,#17101f 75%);
+    border:1px solid #54406b;border-radius:16px;padding:6px 0 2px}
+  #lookPreview{width:220px;height:250px;display:block}
+  .lookRow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .lookRow .lookLbl{flex:0 0 104px;font-size:13px;font-weight:900;color:#e8b4d8;text-transform:uppercase;letter-spacing:.04em}
+  .lookOpt{padding:8px 11px;border-radius:99px;border:1.5px solid #6b4a7a;background:rgba(255,255,255,.05);
+    color:#f5ead9;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .lookOpt.on{background:#ffb347;color:#2b1408;border-color:#ffb347}
+  .lookSw{width:34px;height:34px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+  .lookSw.on{border-color:#ffb347;box-shadow:0 0 0 2.5px #ffb347}
+  .lookBtn{display:block;width:100%;margin-top:11px;padding:14px 16px;border-radius:16px;cursor:pointer;
+    text-align:left;font-family:inherit;border:2px solid #6b4a7a;background:#3a2145;color:#f5ead9}
+  .lookBtn .rt{font-size:17px;font-weight:900;display:block}
+  .lookBtn .rd{font-size:13px;color:#e6d7f2;line-height:1.4;display:block;margin-top:2px}
   #promoPanel .card,#resetPanel .card,#adPanel .card,#buyPanel .card{background:#241433;border:1px solid #ffb347;border-radius:20px;padding:24px 22px;
     width:min(92vw,450px);max-height:94dvh;overflow-y:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
   #resetPanel .card{border-color:#8e3b3b}
@@ -296,6 +314,10 @@
   </div>
 </div>
 
+<div class="hud" id="lookPanel">
+  <div class="card" id="lookCard"></div>
+</div>
+
 <div class="hud" id="loadError">
   <div class="card">
     <h1>🍸 The Night Shift — 3D</h1>
@@ -340,7 +362,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -643,6 +665,18 @@ const STR = {
     continueShift:"▶ Continue shift",
     trainingBarback:"🧹 Barback training shift",
     trainingNote:"Training doesn't change your role or savings — salary and shared tips still count.",
+    lookBtn:"👤 Customize your character",
+    lookBtnDesc:"Gender, skin tone, hair, beard and uniform colours — yours in every shift.",
+    lookTitle:"Your character 👤",
+    lookSub:"Changes apply instantly and are saved with your career.",
+    lookGender:"Gender", lookMale:"♂ Male", lookFemale:"♀ Female",
+    lookSkin:"Skin tone", lookHairStyle:"Hairstyle", lookHairColor:"Hair colour",
+    lookBeard:"Beard", lookShirt:"Shirt / tee", lookApron:"Apron", lookCap:"Cap (barback)",
+    lookCapOn:"🧢 On", lookCapOff:"Off",
+    lookPreviewRole:"Preview as",
+    hairStyles:{ short:"Short", buzz:"Buzz cut", long:"Long", bun:"Bun", ponytail:"Ponytail", mohawk:"Mohawk", bald:"Bald" },
+    beardStyles:{ none:"None", short:"Short", full:"Full" },
+    lookDone:"✓ Done — back to career",
     optionsH:"Options",
     resetCareer:"Reset career",
     resetTitle:"Reset career? ⚠️",
@@ -887,6 +921,18 @@ const STR = {
     continueShift:"▶ Continuar turno",
     trainingBarback:"🧹 Turno de treino de barback",
     trainingNote:"O treino não muda o teu posto nem a poupança — salário e gorjetas partilhadas contam na mesma.",
+    lookBtn:"👤 Personalizar a personagem",
+    lookBtnDesc:"Género, tom de pele, cabelo, barba e cores do uniforme — tua em todos os turnos.",
+    lookTitle:"A tua personagem 👤",
+    lookSub:"As alterações aplicam-se já e ficam guardadas na carreira.",
+    lookGender:"Género", lookMale:"♂ Masculino", lookFemale:"♀ Feminino",
+    lookSkin:"Tom de pele", lookHairStyle:"Penteado", lookHairColor:"Cor do cabelo",
+    lookBeard:"Barba", lookShirt:"Camisa / t-shirt", lookApron:"Avental", lookCap:"Boné (barback)",
+    lookCapOn:"🧢 Com boné", lookCapOff:"Sem boné",
+    lookPreviewRole:"Ver como",
+    hairStyles:{ short:"Curto", buzz:"Rapado", long:"Comprido", bun:"Carrapito", ponytail:"Rabo de cavalo", mohawk:"Moicano", bald:"Careca" },
+    beardStyles:{ none:"Sem barba", short:"Curta", full:"Cheia" },
+    lookDone:"✓ Pronto — voltar à carreira",
     optionsH:"Opções",
     resetCareer:"Repor carreira",
     resetTitle:"Repor a carreira? ⚠️",
@@ -1306,13 +1352,40 @@ const RECIPE_UNLOCK = { aperol:"junior", negroni:"junior", margarita:"main", moj
                         midnight:"secret", golden:"secret" };
 const RECIPE_ORDER = ["aperol", "negroni", "margarita", "mojito", "midnight", "golden"];
 const BASE_RECIPES = ["aperol", "negroni", "margarita", "mojito"];
+/* Personalizacao da personagem (decisao do Rafa, 18 dez 2026): genero, tom
+   de pele, penteado e cor, barba, cores de camisa/avental e bone de barback.
+   Guardada no save da carreira; saves antigos ganham o aspeto por omissao. */
+const SKIN_TONES = [0xf6d7b8, 0xe8b48c, 0xd69a6b, 0xb97a4e, 0x8d5a33, 0x5f3a20];
+const HAIR_COLORS = [0x17120e, 0x2a1a10, 0x5a3a1c, 0x8a5a2b, 0xc9a24b, 0xd8d3c8, 0xb03a2e, 0x3a6ea5, 0x7d4fa0, 0x2e8e6e];
+const SHIRT_COLORS = [0xffffff, 0x3a3f4a, 0x7a1f2b, 0x1f4a7a, 0x1f7a6d, 0xe8b4d8, 0xffb347, 0x2e8e4f];
+const APRON_COLORS = [0x7a1f2b, 0x2e4a6b, 0x23202b, 0x1f7a6d, 0x5a3a1c, 0x7d4fa0, 0xc0392b, 0xf5ead9];
+const HAIR_STYLES = ["short", "buzz", "long", "bun", "ponytail", "mohawk", "bald"];
+const BEARD_STYLES = ["none", "short", "full"];
+function freshAppearance(){
+  return { gender:"male", skin:1, hairStyle:"short", hairColor:1, beard:"none",
+           shirt:0, apron:0, cap:true };
+}
+function saneAppearance(raw){
+  const a = freshAppearance();
+  if (!raw || typeof raw !== "object") return a;
+  if (raw.gender === "male" || raw.gender === "female") a.gender = raw.gender;
+  a.skin = Math.floor(saneNum(raw.skin, 0, SKIN_TONES.length - 1, a.skin));
+  if (HAIR_STYLES.indexOf(raw.hairStyle) >= 0) a.hairStyle = raw.hairStyle;
+  a.hairColor = Math.floor(saneNum(raw.hairColor, 0, HAIR_COLORS.length - 1, a.hairColor));
+  if (BEARD_STYLES.indexOf(raw.beard) >= 0) a.beard = raw.beard;
+  a.shirt = Math.floor(saneNum(raw.shirt, 0, SHIRT_COLORS.length - 1, a.shirt));
+  a.apron = Math.floor(saneNum(raw.apron, 0, APRON_COLORS.length - 1, a.apron));
+  if (typeof raw.cap === "boolean") a.cap = raw.cap;
+  return a;
+}
 function freshCareer(){
   return { v:3, role:"barback", level:0, shifts:{ barback:0, junior:0, main:0 },
     barbackTasks:0, juniorServed:0, mainServed:0, money:0, totalEarned:0, reputation:50,
     xp:0, xpTotal:0,
     skills:{ speed:0, charm:0, mixology:0, perception:0, knowledge:0, management:0 },
     recipesUnlocked:[], recipesServed:{}, goalReached:false,
-    adsRemoved:false, skippedBarback:false, secretPack:false, shiftsSinceAd:0 };
+    adsRemoved:false, skippedBarback:false, secretPack:false, shiftsSinceAd:0,
+    appearance:freshAppearance() };
 }
 function saneNum(v, min, max, dflt){
   v = Number(v);
@@ -1378,6 +1451,7 @@ function loadCareer(){
       : c.role === "main" ? 250 + c.level * 50 : 0);
     c.xpTotal = c.xp;
   }
+  c.appearance = saneAppearance(raw.appearance);
   repairUnlocks(c);
   c.goalReached = c.money >= CAREER_GOAL && c.role === "main" && c.level >= MAX_LEVEL;
   return c;
@@ -1569,6 +1643,8 @@ function renderCareer(){
         (cost === null || career.xp < cost ? " disabled" : "") + '>' +
         (cost === null ? t().skillMax : t().skillBuy(cost)) + '</button></div>';
     }).join("") +
+    '<button class="lookBtn" id="careerLookBtn" type="button"><span class="rt">' + t().lookBtn +
+      '</span><span class="rd">' + t().lookBtnDesc + '</span></button>' +
     '<div class="careerH">' + t().nextObjectiveH + '</div>' +
     '<div class="objectiveBox" style="margin-top:0">' + nextObjectiveText() + '</div>' +
     (state.careerNotice ? '<div class="noticeBox">' + state.careerNotice + '</div>' : '') +
@@ -1604,6 +1680,9 @@ function renderCareer(){
     (STORE_BUILD ? '' : '<a class="careerBack" href="./legado2d.html">' + t().back + '</a>');
   card.querySelectorAll(".skillBuy").forEach(function(btn){
     btn.addEventListener("click", function(){ buySkill(btn.getAttribute("data-skill")); });
+  });
+  $("careerLookBtn").addEventListener("click", function(){
+    playSound("click"); openLookPanel();
   });
   $("careerStartBtn").addEventListener("click", function(){
     playSound("click");
@@ -1748,12 +1827,189 @@ function resetCareer(){
   saveCareer();
   state.careerNotice = null;
   abandonShift();
+  rebuildPlayers();
   applyRoleVisuals("barback");
   $("resetPanel").style.display = "none";
   openCareerPanel();
   toast(t().resetDone);
 }
 
+
+/* ---------- personalizacao da personagem ---------- */
+let lookPreviewRole = "bartender";
+let lookRenderer = null, lookScene = null, lookCamera = null, lookPerson = null, lookAnim = null;
+function playerOpts(role){
+  const a = career.appearance;
+  const base = { gender:a.gender, skin:SKIN_TONES[a.skin], hair:HAIR_COLORS[a.hairColor],
+    hairStyle:a.hairStyle, beard:a.gender === "female" ? "none" : a.beard,
+    pants:0x23202b, apron:true, apronColor:APRON_COLORS[a.apron] };
+  if (role === "barback"){
+    /* barback casual: t-shirt (cor escolhida, escurecida se for branca para
+       manter leitura do posto), avental de ganga/cor escolhida, bone opcional */
+    base.shirt = a.shirt === 0 ? 0x3a3f4a : SHIRT_COLORS[a.shirt];
+    if (a.cap) base.cap = 0x1c1426;
+    base.scale = 1.08;
+  } else {
+    base.shirt = SHIRT_COLORS[a.shirt];
+    base.bowtie = true;
+    base.scale = 1.1;
+  }
+  return base;
+}
+function rebuildPlayers(){
+  if (!scene) return;
+  const keep = {};
+  [["bartender", playerBartender], ["barback", playerBarback]].forEach(function(pair){
+    if (pair[1]){
+      keep[pair[0]] = { pos:pair[1].group.position.clone(), rot:pair[1].group.rotation.y,
+                        visible:pair[1].group.visible };
+      scene.remove(pair[1].group);
+    }
+  });
+  playerBartender = buildPerson(playerOpts("bartender"));
+  playerBarback = buildPerson(playerOpts("barback"));
+  [["bartender", playerBartender, 0], ["barback", playerBarback, -4.35]].forEach(function(t3){
+    const k = keep[t3[0]];
+    t3[1].group.position.copy(k ? k.pos : new THREE.Vector3(t3[2], 0, -2.65));
+    t3[1].group.rotation.y = k ? k.rot : Math.PI;
+    t3[1].group.visible = k ? k.visible : t3[0] === "bartender";
+    const heroLight = new THREE.PointLight(0xffd9a8, 0.55, 5);
+    heroLight.position.set(0, 2.7, 0.9);
+    t3[1].group.add(heroLight);
+    scene.add(t3[1].group);
+  });
+  applyRoleVisuals(state.mode || modeForRole(career.role));
+}
+function setAppearance(patch){
+  Object.assign(career.appearance, patch);
+  career.appearance = saneAppearance(career.appearance);
+  saveCareer();
+  rebuildPlayers();
+  renderLookPanel();
+}
+function lookSwatches(field, colors){
+  return colors.map(function(c, i){
+    const hex = "#" + c.toString(16).padStart(6, "0");
+    return '<button class="lookSw' + (career.appearance[field] === i ? " on" : "") +
+      '" type="button" data-look-field="' + field + '" data-look-value="' + i +
+      '" style="background:' + hex + '" aria-label="' + field + " " + (i + 1) + '"></button>';
+  }).join("");
+}
+function lookOptions(field, values, labels){
+  return values.map(function(v){
+    return '<button class="lookOpt' + (career.appearance[field] === v ? " on" : "") +
+      '" type="button" data-look-field="' + field + '" data-look-value="' + v + '">' +
+      labels[v] + '</button>';
+  }).join("");
+}
+function renderLookPanel(){
+  const card = $("lookCard");
+  if (!card) return;
+  const a = career.appearance;
+  card.innerHTML =
+    '<h1>' + t().lookTitle + '</h1>' +
+    '<p>' + t().lookSub + '</p>' +
+    '<div id="lookPreviewWrap"><canvas id="lookPreview" width="440" height="500"></canvas></div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookPreviewRole + '</span>' +
+      '<button class="lookOpt' + (lookPreviewRole === "bartender" ? " on" : "") +
+        '" type="button" data-look-preview="bartender">🍸 ' + t().roleNames.main + '</button>' +
+      '<button class="lookOpt' + (lookPreviewRole === "barback" ? " on" : "") +
+        '" type="button" data-look-preview="barback">🧹 ' + t().roleNames.barback + '</button></div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookGender + '</span>' +
+      lookOptions("gender", ["male", "female"], { male:t().lookMale, female:t().lookFemale }) + '</div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookSkin + '</span>' +
+      lookSwatches("skin", SKIN_TONES) + '</div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookHairStyle + '</span>' +
+      lookOptions("hairStyle", HAIR_STYLES, t().hairStyles) + '</div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookHairColor + '</span>' +
+      lookSwatches("hairColor", HAIR_COLORS) + '</div>' +
+    (a.gender === "female" ? "" :
+    '<div class="lookRow"><span class="lookLbl">' + t().lookBeard + '</span>' +
+      lookOptions("beard", BEARD_STYLES, t().beardStyles) + '</div>') +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookShirt + '</span>' +
+      lookSwatches("shirt", SHIRT_COLORS) + '</div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookApron + '</span>' +
+      lookSwatches("apron", APRON_COLORS) + '</div>' +
+    '<div class="lookRow"><span class="lookLbl">' + t().lookCap + '</span>' +
+      '<button class="lookOpt' + (a.cap ? " on" : "") + '" type="button" data-look-cap="1">' + t().lookCapOn + '</button>' +
+      '<button class="lookOpt' + (!a.cap ? " on" : "") + '" type="button" data-look-cap="0">' + t().lookCapOff + '</button></div>' +
+    '<button class="primaryBtn" id="lookDoneBtn" type="button">' + t().lookDone + '</button>';
+  card.querySelectorAll("[data-look-field]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const field = btn.getAttribute("data-look-field");
+      let value = btn.getAttribute("data-look-value");
+      if (["skin", "hairColor", "shirt", "apron"].indexOf(field) >= 0) value = parseInt(value, 10);
+      playSound("click");
+      const patch = {}; patch[field] = value;
+      setAppearance(patch);
+    });
+  });
+  card.querySelectorAll("[data-look-preview]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      lookPreviewRole = btn.getAttribute("data-look-preview");
+      playSound("click");
+      renderLookPanel();
+    });
+  });
+  card.querySelectorAll("[data-look-cap]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      playSound("click");
+      setAppearance({ cap: btn.getAttribute("data-look-cap") === "1" });
+    });
+  });
+  $("lookDoneBtn").addEventListener("click", function(){
+    playSound("click");
+    closeLookPanel();
+    renderCareer();
+  });
+  startLookPreview();
+}
+function startLookPreview(){
+  const canvas = $("lookPreview");
+  if (!canvas || typeof THREE === "undefined") return;
+  if (!lookRenderer){
+    lookRenderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
+    lookRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    lookScene = new THREE.Scene();
+    lookCamera = new THREE.PerspectiveCamera(38, 440 / 500, 0.1, 30);
+    lookCamera.position.set(0, 1.4, 3.55);
+    lookCamera.lookAt(0, 0.95, 0);
+    lookScene.add(new THREE.AmbientLight(0xffe2c4, 1.05));
+    const key = new THREE.DirectionalLight(0xffd9a8, 0.9);
+    key.position.set(2, 4, 3); lookScene.add(key);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.85, 32),
+      new THREE.MeshBasicMaterial({ color:0xffb347, transparent:true, opacity:0.28 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01;
+    lookScene.add(floor);
+  } else if (lookRenderer.domElement !== canvas){
+    /* o canvas e recriado a cada render; reaproveita cena/camara */
+    lookRenderer.dispose();
+    lookRenderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
+    lookRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  }
+  lookRenderer.setSize(440, 500, false);
+  if (lookPerson) lookScene.remove(lookPerson.group);
+  lookPerson = buildPerson(playerOpts(lookPreviewRole));
+  lookScene.add(lookPerson.group);
+  cancelAnimationFrame(lookAnim);
+  const spin = function(){
+    if ($("lookPanel").style.display !== "flex") return;
+    if (lookPerson) lookPerson.group.rotation.y += 0.012;
+    lookRenderer.render(lookScene, lookCamera);
+    lookAnim = requestAnimationFrame(spin);
+  };
+  spin();
+}
+function openLookPanel(){
+  lookPreviewRole = career.role === "barback" ? "barback" : "bartender";
+  renderLookPanel();
+  $("lookPanel").style.display = "flex";
+  startLookPreview();
+}
+function closeLookPanel(){
+  $("lookPanel").style.display = "none";
+  cancelAnimationFrame(lookAnim);
+}
 
 function shuffleArr(a){
   for (let i = a.length - 1; i > 0; i--){
@@ -1851,6 +2107,7 @@ function refreshUI(){
   $("roleBtn").title = t().moneyChipTitle;
   $("roleBtn").setAttribute("aria-label", t().moneyChipTitle);
   if ($("rolePanel").style.display === "flex") renderCareer();
+  if ($("lookPanel") && $("lookPanel").style.display === "flex") renderLookPanel();
   if ($("panel").style.display === "flex" && state.lastSummary) renderSummaryPanel();
   if ($("promoPanel").style.display === "flex") renderPromoPanel();
   if ($("resetPanel").style.display === "flex") renderResetPanel();
@@ -2327,13 +2584,14 @@ function buildStations(){
 function buildPerson(opts){
   const g = new THREE.Group();
   const skin = opts.skin, shirt = opts.shirt, pants = opts.pants, hair = opts.hair;
+  const female = opts.gender === "female";
   const legL = new THREE.Group(); legL.position.set(-0.13, 0.62, 0); g.add(legL);
   box(0.17, 0.62, 0.2, pants, 0, -0.31, 0, legL);
   box(0.19, 0.09, 0.3, 0x241a2e, 0, -0.58, 0.04, legL);
   const legR = new THREE.Group(); legR.position.set(0.13, 0.62, 0); g.add(legR);
   box(0.17, 0.62, 0.2, pants, 0, -0.31, 0, legR);
   box(0.19, 0.09, 0.3, 0x241a2e, 0, -0.58, 0.04, legR);
-  const torso = box(0.52, 0.66, 0.3, shirt, 0, 0.95, 0, g);
+  const torso = box(female ? 0.46 : 0.52, 0.66, 0.3, shirt, 0, 0.95, 0, g);
   if (opts.vest) box(0.54, 0.5, 0.32, opts.vest, 0, 1.02, 0, g);
   if (opts.apron){
     box(0.46, 0.62, 0.05, opts.apronColor || 0x2e2a33, 0, 0.88, 0.16, g);
@@ -2341,6 +2599,32 @@ function buildPerson(opts){
   }
   if (opts.bowtie) box(0.16, 0.08, 0.05, 0xc0392b, 0, 1.24, 0.16, g);
   if (opts.bun) ball(0.13, hair, 0, 1.78, -0.14, g);
+  /* penteados low-poly por codigo (personalizacao do jogador) */
+  const hs = opts.hairStyle;
+  if (hs === "long"){
+    const back = box(0.44, 0.72, 0.14, hair, 0, 1.32, -0.2, g);
+    back.rotation.x = 0.06;
+    box(0.1, 0.5, 0.12, hair, -0.25, 1.38, -0.05, g);
+    box(0.1, 0.5, 0.12, hair, 0.25, 1.38, -0.05, g);
+  } else if (hs === "bun"){
+    ball(0.14, hair, 0, 1.86, -0.1, g);
+  } else if (hs === "ponytail"){
+    const tail = box(0.15, 0.58, 0.15, hair, 0, 1.42, -0.3, g);
+    tail.rotation.x = 0.22;
+    ball(0.1, hair, 0, 1.72, -0.22, g);
+  } else if (hs === "mohawk"){
+    box(0.09, 0.24, 0.46, hair, 0, 1.9, -0.02, g);
+  }
+  /* barba: curta (queixo) ou cheia (queixo + laterais), cor do cabelo */
+  if (opts.beard === "short" || opts.beard === "full"){
+    const full = opts.beard === "full";
+    const chin = ball(full ? 0.2 : 0.16, hair, 0, full ? 1.38 : 1.42, 0.1, g);
+    chin.scale.set(1, full ? 1.05 : 0.8, 0.85);
+    if (full){
+      box(0.09, 0.3, 0.2, hair, -0.2, 1.44, 0.02, g);
+      box(0.09, 0.3, 0.2, hair, 0.2, 1.44, 0.02, g);
+    }
+  }
   if (opts.cap){
     const capTop = ball(0.255, opts.cap, 0, 1.68, -0.02, g);
     capTop.scale.set(1, 0.62, 1);
@@ -2353,8 +2637,10 @@ function buildPerson(opts){
   box(0.14, 0.56, 0.16, shirt, 0, -0.24, 0, armR);
   ball(0.085, skin, 0, -0.56, 0, armR);
   ball(0.24, skin, 0, 1.56, 0, g);
-  const hairMesh = ball(0.25, hair, 0, 1.64, -0.03, g);
-  hairMesh.scale.set(1, 0.82, 1);
+  if (hs !== "bald" && hs !== "mohawk"){
+    const hairMesh = ball(0.25, hair, 0, hs === "buzz" ? 1.6 : 1.64, -0.03, g);
+    hairMesh.scale.set(1, hs === "buzz" ? 0.72 : 0.82, 1);
+  }
   ball(0.035, 0x241a2e, -0.09, 1.58, 0.215, g);
   ball(0.035, 0x241a2e, 0.09, 1.58, 0.215, g);
   if (opts.scale) g.scale.setScalar(opts.scale);
@@ -4267,23 +4553,10 @@ function init(){
   buildBar();
   buildStations();
 
-  playerBartender = buildPerson({ skin: 0xe8b48c, shirt: 0xffffff, pants: 0x23202b, hair: 0x2a1a10,
-    apron: true, apronColor: 0x7a1f2b, bowtie: true, scale: 1.1 });
-  playerBartender.group.position.set(0, 0, -2.65); playerBartender.group.rotation.y = Math.PI;
-  scene.add(playerBartender.group);
-  /* barback distinguivel: t-shirt escura, avental de ganga, bone ao contrario */
-  playerBarback = buildPerson({ skin: 0xc98a5e, shirt: 0x3a3f4a, pants: 0x23202b, hair: 0x17120e,
-    apron: true, apronColor: 0x2e4a6b, cap: 0x1c1426, scale: 1.08 });
-  playerBarback.group.position.set(-4.35, 0, -2.65); playerBarback.group.rotation.y = Math.PI;
-  playerBarback.group.visible = false;
-  scene.add(playerBarback.group);
+  /* personagem personalizavel (aparencia guardada na carreira); barback
+     casual com bone opcional, bartender camisa + avental + laco */
+  rebuildPlayers();
   player = playerBartender.group; playerParts = playerBartender;
-  /* destaque discreto: luz quente sobre o bartender + anel de latao no chao */
-  [playerBartender, playerBarback].forEach(function(p){
-    const heroLight = new THREE.PointLight(0xffd9a8, 0.55, 5);
-    heroLight.position.set(0, 2.7, 0.9);
-    p.group.add(heroLight);
-  });
   playerMarker = new THREE.Group();
   const shadowBlob = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false }));
@@ -4427,6 +4700,9 @@ window.__proto3d = {
   careerGoal: CAREER_GOAL, maxLevel: MAX_LEVEL, prices: PRICES,
   promoJunior: PROMO_JUNIOR, promoMain: PROMO_MAIN, levelReq: LEVEL_REQ,
   maybeShowAd: maybeShowAd, STORE_BUILD: STORE_BUILD, closeAd: closeAd, openBuy: openBuy, confirmBuy: confirmBuy,
+  appearance: function(){ return JSON.parse(JSON.stringify(career.appearance)); },
+  setAppearance: setAppearance, openLook: openLookPanel,
+  playerOpts: playerOpts,
   skills: function(){ return JSON.parse(JSON.stringify(career.skills)); },
   skillOrder: SKILL_ORDER, skillCosts: SKILL_COSTS, skillCost: skillCost, buySkill: buySkill,
   gainXp: gainXp, stockMax: stockMax,
