@@ -386,7 +386,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -755,6 +755,7 @@ const STR = {
     ownStartShift:"▶️ Run shift at your bar",
     ownBackCareer:"Back to career",
     ownWalkout:function(name){ return "🚶 " + name + " saw the prices and left!"; },
+    ownNpcBusy:"Your bartender is already making that one.",
     ownPanelTitle:"End of night 🏠",
     ownRevenue:"Revenue (drinks)", ownTips:"Tips", ownStockCost:"Stock / ingredients",
     ownWages:"Team wages", ownRent:"Rent", ownUtilities:"Utilities & licences", ownInterest:"Overdraft interest",
@@ -1050,6 +1051,7 @@ const STR = {
     ownStartShift:"▶️ Fazer turno no teu bar",
     ownBackCareer:"Voltar à carreira",
     ownWalkout:function(name){ return "🚶 " + name + " viu os preços e foi-se embora!"; },
+    ownNpcBusy:"O teu bartender já está a fazer essa bebida.",
     ownPanelTitle:"Fim da noite 🏠",
     ownRevenue:"Receita (bebidas)", ownTips:"Gorjetas", ownStockCost:"Stock / ingredientes",
     ownWages:"Salários da equipa", ownRent:"Renda", ownUtilities:"Utilidades e licenças", ownInterest:"Juros do descoberto",
@@ -1652,6 +1654,19 @@ function loadCareer(){
   c.appearance = saneAppearance(raw.appearance);
   c.bar = saneBar(raw.bar);
   repairUnlocks(c);
+  /* carta tem de ter >=2 itens vendaveis NESTA build: um save do browser
+     com carta so de secretas nao pode deixar a build da loja (sem
+     secretas) com carta vazia e turno sem pedidos. */
+  if (c.bar){
+    const sellable = RECIPE_ORDER.filter(function(id){
+      return c.bar.menu[id].on && c.recipesUnlocked.indexOf(id) >= 0 &&
+        !(STORE_BUILD && RECIPE_UNLOCK[id] === "secret");
+    });
+    if (sellable.length < 2)
+      BASE_RECIPES.forEach(function(id){
+        if (c.recipesUnlocked.indexOf(id) >= 0) c.bar.menu[id].on = true;
+      });
+  }
   c.goalReached = c.money >= CAREER_GOAL && c.role === "main" && c.level >= MAX_LEVEL;
   return c;
 }
@@ -1659,7 +1674,7 @@ function repairUnlocks(c){
   function add(id){ if (c.recipesUnlocked.indexOf(id) < 0) c.recipesUnlocked.push(id); }
   if (c.role === "junior" || c.role === "main"){ add("aperol"); add("negroni"); }
   if (c.role === "main") add("margarita");
-  if (c.shifts.main >= 2) add("mojito");
+  if (c.role === "main" && c.shifts.main >= 2) add("mojito");
   if (!STORE_BUILD && c.secretPack && c.role !== "barback"){ add("midnight"); add("golden"); }
 }
 let career = loadCareer();
@@ -2055,6 +2070,7 @@ function resetCareer(){
   career.appearance = keep.appearance;
   career.adsRemoved = keep.adsRemoved;
   career.secretPack = keep.secretPack;
+  ownerDraft = null;
   repairUnlocks(career);
   saveCareer();
   state.careerNotice = null;
@@ -2134,7 +2150,7 @@ function recordSale(recipeId){
 function barClosedByDebt(){ return !!career.bar && career.money < OWN_DEBT_LIMIT; }
 function bankOwnerShift(secs){
   const wages = staffWages();
-  const interest = career.money < 0 ? Math.max(10, Math.round(-career.money * 0.02)) : 0;
+  const interest = career.money < 0 ? Math.round(-career.money * 0.02 * 100) / 100 : 0;
   const revenue = state.revenue, stock = state.stockCost, tips = state.totalTips;
   const profit = Math.round((revenue + tips - stock - wages - OWN_RENT -
     OWN_UTILITIES - interest) * 100) / 100;
@@ -2174,7 +2190,7 @@ function bankOwnerShift(secs){
   return state.lastSummary;
 }
 function chooseOwnerShift(){
-  if (!career.bar || barClosedByDebt()){ openOwnerPanel(); return; }
+  if (!career.bar || barClosedByDebt() || menuItems().length < 2){ openOwnerPanel(); return; }
   state.ownerShift = true;
   state.mode = "bartender";
   state.choosing = false;
@@ -2276,6 +2292,7 @@ function renderOwnerPanel(){
       });
     });
     $("ownConfirmBtn").addEventListener("click", function(){
+      if (career.bar || !ownerDraft || !canOpenBar()) return;
       const name = (ownerDraft.name || "").trim().slice(0, 28) || "The Night Shift";
       career.bar = freshBar(name);
       career.bar.style = Object.assign({}, ownerDraft.style);
@@ -2339,7 +2356,7 @@ function renderOwnerPanel(){
         : demand.avgRatio < 0.8 ? "<br>" + t().ownForecastCheap : "") + "</div>" +
     (barClosedByDebt() ? '<div class="noticeBox">' + t().ownClosedDebt + "</div>" : "") +
     '<button class="primaryBtn" id="ownStartBtn" type="button"' +
-      (barClosedByDebt() ? " disabled" : "") + ">" + t().ownStartShift + "</button>" +
+      ((barClosedByDebt() || menuItems().length < 2) ? " disabled" : "") + ">" + t().ownStartShift + "</button>" +
     '<button class="ghostBtn" id="ownBackBtn" type="button">' + t().ownBackCareer + "</button>";
   card.querySelectorAll("[data-ownstyle]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -2763,6 +2780,7 @@ function refreshUI(){
   }).join("");
   /* empregado: icone discreto resumido; texto completo no title/aria */
   const wEl = $("waiterStatus");
+  wEl.style.display = (state.ownerShift && staffTier("waiter") <= 0) ? "none" : "";
   wEl.textContent = waiterShortText();
   wEl.title = waiterStatusText();
   wEl.setAttribute("aria-label", waiterStatusText());
@@ -2807,6 +2825,9 @@ function selectClient(id){
   const c = state.clients.find(function(x){ return x.id === id && x.state === "seated"; });
   if (!c || c.id === state.currentId) return;
   if (!producible(c)){ toast(t().notOrderedYet(c.table + 1)); playSound("click"); return; }
+  if (state.ownerShift && npc && npc.clientId === c.id){
+    toast(t().ownNpcBusy); playSound("click"); return;
+  }
   if (state.drink){ toast(t().locked); playSound("error"); return; }
   state.currentId = id;
   playSound("click");
@@ -4116,7 +4137,7 @@ function npcDecide(){
       if (c.id === state.currentId) return false; /* o selecionado e do jogador */
       const mainTier = staffTier("main"), juniorTier = staffTier("junior");
       if (!mainTier && !juniorTier) return false;
-      if (!mainTier && ["aperol", "negroni", "golden"].indexOf(c.recipeId) < 0) return false;
+      if (!mainTier && ["aperol", "negroni", "golden", "midnight"].indexOf(c.recipeId) < 0) return false;
     }
     return true;
   });
@@ -4193,8 +4214,12 @@ function npcServe(client){
     if (st.score > cap){
       st = { score: cap, tip: Math.round(st.tip * cap / st.score * 100) / 100 };
     }
-    recordSale(client.recipeId);
-    state.servedByRecipe[client.recipeId] = (state.servedByRecipe[client.recipeId] || 0) + 1;
+    /* venda de mesa so conta em finishTableServe (quando o empregado
+       serve); contar aqui tambem duplicava receita e stock. */
+    if (client.kind !== "table"){
+      recordSale(client.recipeId);
+      state.servedByRecipe[client.recipeId] = (state.servedByRecipe[client.recipeId] || 0) + 1;
+    }
   }
   const bonus = npc.hadBlock ? 0 : 15;
   if (bonus) state.totalScore += bonus;
@@ -4218,6 +4243,7 @@ function npcServe(client){
     toast(t().npcPlaced(RECIPES[client.recipeId].name, client.table + 1) + bonusTxt);
   } else {
     client.score = st.score; client.tip = st.tip;
+    if (state.ownerShift) state.totalScore += st.score;
     state.totalTips += st.tip;
     state.served++; state.servedBar++; state.resolved++;
     if (client.servedDrink){
