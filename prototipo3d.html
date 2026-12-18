@@ -386,7 +386,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -749,7 +749,7 @@ const STR = {
     ownRefPrice:function(v){ return "fair ≈ " + v; },
     ownOn:"On menu", ownOff:"Off",
     ownDemandH:"Tonight's forecast",
-    ownForecast:function(orders, fixed, wages){ return "≈" + orders + " orders expected · fixed costs " + fixed + " (rent, utilities, licences) · wages " + wages; },
+    ownForecast:function(orders, fixed, wages, profit){ return "≈" + orders + " orders expected · fixed costs " + fixed + " (rent, utilities, licences) · wages " + wages + "<br>Expected result tonight: <b>" + profit + "</b> (if you serve as forecast)"; },
     ownForecastWarn:"⚠️ Prices look high: expect few orders and walk-outs. Fixed costs don't care.",
     ownForecastCheap:"⚠️ Prices look low: full house, thin margins. Stock and wages still have to be paid.",
     ownStartShift:"▶️ Run shift at your bar",
@@ -1045,7 +1045,7 @@ const STR = {
     ownRefPrice:function(v){ return "justo ≈ " + v; },
     ownOn:"Na carta", ownOff:"Fora",
     ownDemandH:"Previsão para esta noite",
-    ownForecast:function(orders, fixed, wages){ return "≈" + orders + " pedidos esperados · custos fixos " + fixed + " (renda, utilidades, licenças) · salários " + wages; },
+    ownForecast:function(orders, fixed, wages, profit){ return "≈" + orders + " pedidos esperados · custos fixos " + fixed + " (renda, utilidades, licenças) · salários " + wages + "<br>Resultado esperado esta noite: <b>" + profit + "</b> (se servires como previsto)"; },
     ownForecastWarn:"⚠️ Os preços parecem altos: espera poucos pedidos e clientes a sair. Os custos fixos não querem saber.",
     ownForecastCheap:"⚠️ Os preços parecem baixos: casa cheia, margem fina. O stock e os salários pagam-se na mesma.",
     ownStartShift:"▶️ Fazer turno no teu bar",
@@ -1518,16 +1518,16 @@ function saneAppearance(raw){
    representa uma ronda/mesa (OWN_COVERS consumos equivalentes), para a
    receita ser coerente com salarios/renda a esta escala. */
 const OWN_INVESTMENT = 14000;      /* caucao, licencas, obras, equipamento, 1o stock */
-const OWN_RENT = 240;              /* por turno */
-const OWN_UTILITIES = 65;          /* utilidades + licencas, por turno */
-const OWN_COVERS = 6;              /* consumos equivalentes por pedido servido */
+const OWN_RENT = 130;              /* por turno: ~3.900/mes, bar pequeno no Porto */
+const OWN_UTILITIES = 45;          /* utilidades + licencas, por turno */
+const OWN_COVERS = 10;             /* consumos equivalentes por ronda/mesa servida */
 const OWN_DEBT_LIMIT = -3000;      /* abaixo disto o bar fecha ate recuperar */
 const REF_PRICE = { aperol:11, negroni:13, margarita:13, mojito:12, midnight:16, golden:15 };
-const ING_COST = { aperol:3.2, negroni:4.0, margarita:3.8, mojito:3.0, midnight:4.6, golden:4.2 };
+const ING_COST = { aperol:2.7, negroni:3.3, margarita:3.1, mojito:2.5, midnight:3.9, golden:3.6 }; /* pour cost ~24% do preco justo */
 const STAFF_ORDER = ["barback", "waiter", "junior", "main"];
 const STAFF_WAGE = {               /* [ninguem, aprendiz, experiente, estrela] EUR/turno */
-  barback:[0, 70, 100, 140], waiter:[0, 80, 120, 170],
-  junior:[0, 120, 170, 240], main:[0, 220, 320, 450]
+  barback:[0, 60, 85, 120], waiter:[0, 70, 100, 140],
+  junior:[0, 100, 140, 200], main:[0, 180, 260, 380]
 };
 const STAFF_SPEED = [0, 0.8, 1.0, 1.25];        /* bartender NPC / empregado */
 const STAFF_SCORE_CAP = [0, 78, 90, 98];        /* qualidade do bartender NPC */
@@ -2103,7 +2103,7 @@ function staffWages(){
 }
 function ownerFixedCosts(){ return OWN_RENT + OWN_UTILITIES; }
 /* Procura sensivel a preco: atratividade de cada cocktail =
-   (preco justo / preco)^1.9; reputacao multiplica. Precos altos -> menos
+   (preco justo / preco)^2.6; reputacao multiplica. Precos altos -> menos
    pedidos, menos paciencia e clientes que veem a carta e saem. */
 function ownerDemand(){
   const items = menuItems();
@@ -2112,21 +2112,57 @@ function ownerDemand(){
   items.forEach(function(id){
     const r = priceOf(id) / REF_PRICE[id];
     ratio += r;
-    attr += Math.pow(1 / r, 1.9);
+    attr += Math.pow(1 / r, 2.6);
   });
   attr /= items.length; ratio /= items.length;
   const repFactor = 0.75 + career.reputation / 200;
-  const cap = 10 + (staffTier("main") || staffTier("junior") ? 2 : 0) +
+  const cap = 8 + (staffTier("waiter") ? 2 : 0) +
+    (staffTier("main") || staffTier("junior") ? 2 : 0) +
     (staffTier("waiter") >= 3 ? 1 : 0) + (staffTier("barback") >= 2 ? 1 : 0);
   const orders = Math.max(2, Math.min(cap, Math.round(11 * attr * repFactor)));
   const walkout = ratio <= 1.25 ? 0 : Math.min(0.55, (ratio - 1.25) * 0.55);
   return { orders: orders, attractiveness: Math.round(attr * 100) / 100,
     avgRatio: Math.round(ratio * 100) / 100, walkout: Math.round(walkout * 100) / 100, cap: cap };
 }
+/* Taxa de servico esperada: fracao dos pedidos que a equipa consegue
+   servir bem numa noite. Equipa fraca/barata limita o servico; estrela
+   aproxima-se de servir tudo. O jogador pode bater a previsao a jogar bem. */
+function ownerServiceRate(){
+  let rate = 0.42 + 0.08 * staffTier("waiter") +
+    0.075 * Math.max(staffTier("main"), staffTier("junior")) +
+    0.04 * staffTier("barback");
+  if (staffTier("junior") && staffTier("main")) rate += 0.04;
+  return Math.min(0.98, rate);
+}
+/* Lucro esperado da noite para a previsao na gestao: pedidos esperados x
+   taxa de servico (menos walk-outs), receita/stock ponderados pela procura
+   de cada cocktail, gorjetas ~8% da receita, menos salarios e fixos. */
+function ownerForecast(){
+  const items = menuItems(), demand = ownerDemand();
+  if (!items.length) return { orders:0, served:0, revenue:0, stock:0, tips:0,
+    wages:staffWages(), fixed:ownerFixedCosts(), profit:-staffWages() - ownerFixedCosts() };
+  const weights = items.map(function(id){ return Math.pow(REF_PRICE[id] / priceOf(id), 2.6); });
+  const totalW = weights.reduce(function(a, b){ return a + b; }, 0);
+  let avgPrice = 0, avgCost = 0;
+  items.forEach(function(id, i){
+    avgPrice += priceOf(id) * weights[i] / totalW;
+    avgCost += ING_COST[id] * weights[i] / totalW;
+  });
+  const served = demand.orders * ownerServiceRate() * (1 - demand.walkout);
+  const revenue = served * avgPrice * OWN_COVERS;
+  const stock = served * avgCost * OWN_COVERS * (1 - (BARBACK_WASTE[staffTier("barback")] || 0));
+  const tips = revenue * 0.08;
+  const wages = staffWages(), fixed = ownerFixedCosts();
+  const interest = career.money < 0 ? Math.round(-career.money * 0.02 * 100) / 100 : 0;
+  return { orders: demand.orders, served: Math.round(served * 10) / 10,
+    revenue: Math.round(revenue), stock: Math.round(stock), tips: Math.round(tips),
+    wages: wages, fixed: fixed, interest: interest,
+    profit: Math.round(revenue + tips - stock - wages - fixed - interest) };
+}
 function ownerQueue(){
   const items = menuItems();
   const demand = ownerDemand();
-  const weights = items.map(function(id){ return Math.pow(REF_PRICE[id] / priceOf(id), 1.9); });
+  const weights = items.map(function(id){ return Math.pow(REF_PRICE[id] / priceOf(id), 2.6); });
   const totalW = weights.reduce(function(a, b){ return a + b; }, 0);
   const hasWaiter = staffTier("waiter") > 0;
   const queue = [];
@@ -2351,7 +2387,7 @@ function renderOwnerPanel(){
     "<p>" + t().ownMenuNote + "</p>" + menuHtml +
     '<div class="careerH">' + t().ownDemandH + "</div>" +
     '<div class="objectiveBox" style="margin-top:0">' +
-      t().ownForecast(demand.orders, fmtMoney(ownerFixedCosts()), fmtMoney(staffWages())) +
+      t().ownForecast(demand.orders, fmtMoney(ownerFixedCosts()), fmtMoney(staffWages()), fmtMoney(ownerForecast().profit)) +
       (demand.avgRatio > 1.35 ? "<br>" + t().ownForecastWarn
         : demand.avgRatio < 0.8 ? "<br>" + t().ownForecastCheap : "") + "</div>" +
     (barClosedByDebt() ? '<div class="noticeBox">' + t().ownClosedDebt + "</div>" : "") +
@@ -5431,7 +5467,7 @@ if (TEST_HOOKS) window.__proto3d = {
   forceSpill: function(){ if (!state.spill) spawnSpill(); },
   nearAction: function(){ return state.nearStation; },
   owner: function(){ return { bar: career.bar ? JSON.parse(JSON.stringify(career.bar)) : null,
-    demand: ownerDemand(), wages: staffWages(), fixed: ownerFixedCosts(),
+    demand: ownerDemand(), forecast: ownerForecast(), wages: staffWages(), fixed: ownerFixedCosts(),
     revenue: state.revenue, stockCost: state.stockCost, walkouts: state.walkouts,
     ownerShift: state.ownerShift, canOpen: canOpenBar(), closedByDebt: barClosedByDebt() }; },
   openOwner: openOwnerPanel, chooseOwnerShift: chooseOwnerShift,
