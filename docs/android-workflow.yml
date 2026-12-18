@@ -17,9 +17,9 @@ on:
         required: true
         default: "1"
       version_name:
-        description: "versionName (shown to users, e.g. 8.7.8)"
+        description: "versionName (shown to users, e.g. 8.11.2)"
         required: true
-        default: "8.7.8"
+        default: "8.11.2"
   push:
     branches: [main]
     paths:
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_CODE: ${{ inputs.version_code || '1' }}
-      VERSION_NAME: ${{ inputs.version_name || '8.7.8' }}
+      VERSION_NAME: ${{ inputs.version_name || '8.11.2' }}
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
@@ -71,15 +71,17 @@ jobs:
             npx cap add android
           fi
 
-      # Best effort: replace the default Capacitor launcher icons with PNGs
-      # rendered from icon.svg. Skips quietly if rsvg-convert is unavailable;
-      # final store icons should still be generated properly (see ANDROID.md).
-      - name: Launcher icons from icon.svg (best effort)
+      # Replace the default Capacitor launcher icons with PNGs rendered from
+      # icon.svg. rsvg-convert is not preinstalled on the runner, so install
+      # librsvg2-bin first; fail the build rather than silently shipping the
+      # default Capacitor icon.
+      - name: Launcher icons from icon.svg
         run: |
           if ! command -v rsvg-convert >/dev/null 2>&1; then
-            echo "::warning::rsvg-convert not available; keeping default Capacitor icons"
-            exit 0
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq librsvg2-bin
           fi
+          command -v rsvg-convert >/dev/null 2>&1 || { echo "::error::rsvg-convert unavailable; refusing to ship default Capacitor icons"; exit 1; }
           for spec in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
             set -- $spec
             dir="android/app/src/main/res/mipmap-$1"
