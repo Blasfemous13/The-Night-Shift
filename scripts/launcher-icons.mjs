@@ -16,6 +16,13 @@
  * It also pins VERSION_NAME to package.json's version via $GITHUB_ENV, so
  * the workflow's stale default can never ship a wrong versionName again:
  * bump package.json and the Android build follows.
+ *
+ * And it pins minSdkVersion to 24: Play automatic protection rejects
+ * bundles with minSdk below 24, but Capacitor 7's generated template
+ * (android/variables.gradle) still defaults to 23. The icon shim runs
+ * after `cap add android`, so it rewrites variables.gradle in place; a
+ * Gradle init script installed here is the belt-and-suspenders fallback
+ * that forces minSdk 24 on every Android module at build time.
  */
 import { appendFileSync, chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -35,7 +42,7 @@ export const ICON_PNG_BASE64 = {
 };
 
 const SHIM = `#!/usr/bin/env node
-const { writeFileSync } = require("node:fs");
+const { existsSync, readFileSync, writeFileSync } = require("node:fs");
 const ICONS = __ICONS__;
 const args = process.argv.slice(2);
 let width = 0, output = "";
@@ -49,6 +56,14 @@ const kind = output.includes("foreground") ? "foreground" : "icon";
 const key = kind + "-" + width;
 const b64 = ICONS[key] || ICONS[kind + "-192"] || ICONS["icon-192"];
 if (!b64) { console.error("rsvg-convert shim: no icon for " + key); process.exit(1); }
+try {
+  const vf = "android/variables.gradle";
+  if (existsSync(vf)) {
+    const before = readFileSync(vf, "utf8");
+    const after = before.replace(/minSdkVersion\\s*=\\s*\\d+/, "minSdkVersion = 24");
+    if (after !== before) { writeFileSync(vf, after); console.log("minSdkVersion pinned to 24 in " + vf); }
+  }
+} catch (e) { console.error("minSdk patch failed: " + e.message); process.exit(1); }
 writeFileSync(output, Buffer.from(b64, "base64"));
 console.log("launcher icon " + key + " -> " + output);
 `;
@@ -76,5 +91,24 @@ export function prepareAndroidCi(root) {
     console.log(`sync-www: rsvg-convert shim installed at ${shimPath}`);
   } catch (err) {
     console.warn(`sync-www: could not install icon shim (${err.message})`);
+  }
+  // Gradle init script fallback: force minSdk 24 on every Android module,
+  // in case the generated variables.gradle ever stops being the source.
+  try {
+    const initDir = join(homedir(), ".gradle", "init.d");
+    mkdirSync(initDir, { recursive: true });
+    writeFileSync(join(initDir, "tns-minsdk24.gradle"), [
+      "allprojects {",
+      "    afterEvaluate { project ->",
+      '        if (project.plugins.hasPlugin("com.android.application") || project.plugins.hasPlugin("com.android.library")) {',
+      "            project.android.defaultConfig.minSdkVersion 24",
+      "        }",
+      "    }",
+      "}",
+      "",
+    ].join("\n"));
+    console.log("sync-www: Gradle init script installed (minSdk 24)");
+  } catch (err) {
+    console.warn(`sync-www: could not install Gradle init script (${err.message})`);
   }
 }
