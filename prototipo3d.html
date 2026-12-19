@@ -138,6 +138,16 @@
   .recipeChip{font-size:12.5px;font-weight:800;border-radius:99px;padding:5px 10px;border:1px solid #7fd08a;background:rgba(39,77,46,.55);color:#c9f2cf}
   .recipeChip.locked{border-color:#54406b;background:rgba(255,255,255,.05);color:#a793bd}
   .recipeChip .hint{font-weight:700;font-size:11px;opacity:.85}
+  .recipeCards{display:flex;flex-direction:column;gap:7px}
+  .recipeCard{border:1px solid #7fd08a;background:rgba(39,77,46,.35);border-radius:13px;padding:9px 12px;text-align:left}
+  .recipeCard.gold{border:2px solid #d9a441}
+  .recipeCard.legend{border:2px solid #ffd76a;background:rgba(90,64,10,.45);box-shadow:0 0 14px rgba(255,205,80,.35)}
+  .recipeCard summary{cursor:pointer;font-weight:900;font-size:14.5px;list-style:none}
+  .recipeCard summary::-webkit-details-marker{display:none}
+  .storyBar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:7px 0 4px}
+  .storyBar i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#ffd76a)}
+  .storyTxt{font-size:13.5px;line-height:1.5;margin:7px 0 0}
+  .storyLock{opacity:.75;font-size:13px;margin:7px 0 0}
   .objectiveBox{background:rgba(255,179,71,.13);border:1px solid #ffb347;border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:800;line-height:1.4;margin-top:12px}
   .noticeBox{background:rgba(224,85,85,.15);border:1px solid #e05555;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.4;margin-top:10px}
   .primaryBtn{display:block;width:100%;margin-top:13px;padding:16px;border-radius:16px;border:0;cursor:pointer;
@@ -386,7 +396,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.12.0 historias dos cocktails (19 dez 2026): tiers por servidos 10 teaser/50 historia/150 facto+moldura dourada/500 lenda, pack Arquivo do Bartender EUR1,99 simulado (loja desligado), cartao expansivel na carta, banner no resumo. v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -497,7 +507,7 @@ const STR = {
     waiting: "Waiting for the next guest…",
     spec: {
       negroni:"IBA · 30 ml gin · 30 ml Campari · 30 ml sweet vermouth · stir, rocks glass, orange",
-      margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lime · salt rim, shake, coupe",
+      margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lime · optional half salt rim, shake, coupe",
       mojito:"IBA · 45 ml white rum · 20 ml lime · 6 mint sprigs · 2 tsp sugar · muddle, soda, highball",
       aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · build in a wine glass, orange",
       midnight:"SECRET · 40 ml gin · 20 ml Campari · 30 ml Prosecco · stir, rocks glass, orange · tips +80%",
@@ -672,6 +682,15 @@ const STR = {
     buySkipBarbackDesc:"Start straight away as Junior Bartender. Optional: the barback phase can always be played for free.",
     buySecretPack:"🔐 Secret recipes pack — €3.99",
     buySecretPackDesc:"Midnight Shift + Golden Hour: secret recipes with 80% bigger tips (more profit per drink). The base menu stays fully playable for free.",
+    buyArchivePack:"📖 Bartender's Archive — €1.99",
+    buyArchivePackDesc:"Every cocktail's history and fun fact, current and future, unlocked now. Or earn them by playing: serve 10 / 50 / 150 / 500 of each.",
+    storyTierNames:["","🥉 Connoisseur","🥈 House regular","🥇 Master","👑 Counter Legend"],
+    storyNext:function(left, tier){ return "Serve " + left + " more to reach " + tier; },
+    storyComplete:"👑 Counter Legend — golden garnish earned",
+    storyHistoryH:"📖 History", storyFactH:"💡 Fun fact",
+    storyLockedHistory:function(n){ return "🔒 History unlocks at " + n + " served — or with the Bartender's Archive."; },
+    storyLockedFact:function(n){ return "🔒 Fun fact unlocks at " + n + " served — or with the Bartender's Archive."; },
+    storyUnlockedBanner:function(name, tier){ return "📖 " + name + " — " + tier + " unlocked!"; },
     recipeUnlockSecret:"secret recipes pack (shop)",
     owned:"✓ Owned (simulated)",
     adsOn:"Ads: on (simulated, between shifts only)",
@@ -793,8 +812,8 @@ const STR = {
     waiting: "À espera do próximo cliente…",
     spec: {
       negroni:"IBA · 30 ml gin · 30 ml Campari · 30 ml vermute doce · mexer, copo rocks, laranja",
-      margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lima · bordo de sal, agitar, coupe",
-      mojito:"IBA · 45 ml rum branco · 20 ml lima · 6 hortelã · 2 c. chá açúcar · macerar, soda, highball",
+      margarita:"IBA · 50 ml tequila · 20 ml triple sec · 15 ml lima · meio bordo de sal opcional, agitar, coupe",
+      mojito:"IBA · 45 ml rum branco · 20 ml lima · 6 raminhos de hortelã · 2 c. chá açúcar · macerar, soda, highball",
       aperol:"IBA 3-2-1 · 90 ml Prosecco · 60 ml Aperol · 30 ml soda · montar no copo de vinho, laranja",
       midnight:"SECRETA · 40 ml gin · 20 ml Campari · 30 ml Prosecco · mexer, copo rocks, laranja · gorjetas +80%",
       golden:"SECRETA · 50 ml tequila · 30 ml Aperol · 15 ml lima · 60 ml soda · montar, highball, lima · gorjetas +80%"
@@ -968,6 +987,15 @@ const STR = {
     buySkipBarbackDesc:"Começa já como Junior Bartender. Opcional: a fase de barback joga-se sempre grátis.",
     buySecretPack:"🔐 Pack de receitas secretas — 3,99 €",
     buySecretPackDesc:"Midnight Shift + Golden Hour: receitas secretas com gorjetas 80% maiores (mais lucro por bebida). A carta base continua completa a jogar.",
+    buyArchivePack:"📖 Arquivo do Bartender — 1,99 €",
+    buyArchivePackDesc:"A história e o facto de todos os cocktails, atuais e futuros, desbloqueados já. Ou ganha-os a jogar: serve 10 / 50 / 150 / 500 de cada um.",
+    storyTierNames:["","🥉 Conhecedor","🥈 Da casa","🥇 Mestre","👑 Lenda do balcão"],
+    storyNext:function(left, tier){ return "Serve mais " + left + " para chegar a " + tier; },
+    storyComplete:"👑 Lenda do balcão — guarnição dourada ganha",
+    storyHistoryH:"📖 História", storyFactH:"💡 Facto interessante",
+    storyLockedHistory:function(n){ return "🔒 A história desbloqueia aos " + n + " servidos — ou com o Arquivo do Bartender."; },
+    storyLockedFact:function(n){ return "🔒 O facto desbloqueia aos " + n + " servidos — ou com o Arquivo do Bartender."; },
+    storyUnlockedBanner:function(name, tier){ return "📖 " + name + " — " + tier + " desbloqueado!"; },
     owned:"✓ Comprado (simulado)",
     adsOn:"Anúncios: ligados (simulados, só entre turnos)",
     adsOff:"Anúncios: removidos ✓",
@@ -1427,7 +1455,67 @@ const TEST_HOOKS = !STORE_BUILD && (function(){
   } catch (e) { return false; }
 })();
 const AD_EVERY_SHIFTS = 2;                /* anuncio simulado a cada 2 turnos, so entre turnos */
-const PRICES = { removeAds: 4.99, skipBarback: 2.99, secretPack: 3.99 };  /* precos de referencia */
+const PRICES = { removeAds: 4.99, skipBarback: 2.99, secretPack: 3.99, archivePack: 1.99 };  /* precos de referencia */
+/* Historias dos cocktails (decisao do Rafa, 19 dez 2026): tiers por
+   cocktail servido — 10 teaser / 50 historia / 150 facto+moldura dourada /
+   500 lenda (titulo + guarnição dourada). Pack "Arquivo do Bartender"
+   EUR1,99 desbloqueia tudo ja (simulado no browser, desligado na loja).
+   Pagar acelera, nunca bloqueia: tudo se ganha a jogar. */
+const STORY_TIERS = [10, 50, 150, 500];
+const STORIES = {
+  aperol:{ en:{ history:"The spritz was born in the 1800s Veneto, under Austrian rule: Habsburg soldiers found the local wine too strong and asked for a splash — spritzen in German — of water in the glass. Aperol itself arrived later, created in Padua in 1919 by the Barbieri brothers, and Venetian bars married it to Prosecco and soda: the orange aperitivo the whole world now drinks at golden hour.",
+                fact:"Aperol is only 11% ABV — barely stronger than the Prosecco it swims in. It was designed to open the appetite, not close the night." },
+           pt:{ history:"O spritz nasceu no Véneto do século XIX, sob domínio austríaco: os soldados dos Habsburgos achavam o vinho local forte demais e pediam um salpico — spritzen, em alemão — de água no copo. O Aperol chegou depois, criado em Pádua em 1919 pelos irmãos Barbieri, e os bares venezianos casaram-no com Prosecco e soda: o aperitivo laranja que o mundo inteiro bebe ao fim da tarde.",
+                fact:"O Aperol tem só 11% de álcool — mal mais forte que o Prosecco onde nada. Foi feito para abrir o apetite, não para fechar a noite." } },
+  negroni:{ en:{ history:"Florence, around 1919, Caffè Casoni: Count Camillo Negroni, back from America with a taste for stronger drinks, asked bartender Fosco Scarselli to toughen his Americano — out with the soda, in with gin. Scarselli swapped the lemon garnish for orange so everyone would know it was a different drink, and the count's usual order took his name.",
+                fact:"The original was probably just a splash of gin in an Americano — the perfect equal-parts 30/30/30 came later. Even the count's title is disputed: the real count was his grandfather." },
+           pt:{ history:"Florença, por volta de 1919, Caffè Casoni: o conde Camillo Negroni, regressado da América com gosto por bebidas mais fortes, pediu ao bartender Fosco Scarselli que reforçasse o seu Americano — fora a soda, dentro o gin. Scarselli trocou o limão por laranja para se perceber que era outra bebida, e o pedido habitual do conde ficou com o nome dele.",
+                fact:"O original era provavelmente só um salpico de gin num Americano — o 30/30/30 perfeito veio depois. Até o título de conde é disputado: o conde a sério era o avô dele." } },
+  margarita:{ en:{ history:"Nobody knows who invented the Margarita — and that's the honest story. The claims pile up along the US–Mexico border in the 1930s and 40s: Carlos Herrera near Tijuana in 1938, mixing tequila, lime and triple sec for a dancer who could drink nothing else; Don Carlos Orozco in Ensenada in 1941; socialite Margarita Sames in Acapulco in 1948. A 1945 Jose Cuervo ad already used the name, so at least one of them was claiming someone else's drink.",
+                fact:"“Margarita” is Spanish for daisy — and the Daisy was an older family of spirit, citrus and liqueur cocktails. The Margarita may simply be a tequila Daisy that got a better name." },
+           pt:{ history:"Ninguém sabe quem inventou a Margarita — e essa é a história honesta. As reivindicações acumulam-se na fronteira EUA–México nos anos 30 e 40: Carlos Herrera perto de Tijuana em 1938, a misturar tequila, lima e triple sec para uma dançarina que não podia beber mais nada; Don Carlos Orozco em Ensenada em 1941; a socialite Margarita Sames em Acapulco em 1948. Um anúncio da Jose Cuervo de 1945 já usava o nome, por isso pelo menos um deles estava a reclamar a bebida de outro.",
+                fact:"“Margarita” é “margarida” em espanhol — e a Daisy (margarida, em inglês) era uma família antiga de cocktails de destilado, citrinos e licor. A Margarita pode ser simplesmente uma Daisy de tequila com um nome melhor." } },
+  mojito:{ en:{ history:"Cuba's mojito has a pirate for a grandfather: legend says that in 1586, Francis Drake's sick crew was dosed with aguardiente, lime, mint and cane sugar — “El Draque”, the dragon's medicine. The legend can't be proved, but the drink can: when light Cuban rum replaced the rough aguardiente in the 1800s, El Draque became the mojito, and Havana's La Bodeguita del Medio made it famous in the 1940s.",
+                fact:"The framed Hemingway line on La Bodeguita's wall — “My mojito in La Bodeguita, my daiquiri in El Floridita” — is almost certainly fake. Hemingway never mentioned the mojito or the bar in anything he wrote." },
+           pt:{ history:"O mojito cubano tem um pirata por avô: diz a lenda que em 1586 a tripulação doente de Francis Drake foi tratada com aguardiente, lima, hortelã e açúcar de cana — “El Draque”, o remédio do dragão. A lenda não se prova, mas a bebida sim: quando o rum cubano leve substituiu a aguardiente áspera no século XIX, El Draque tornou-se mojito, e a La Bodeguita del Medio, em Havana, fê-lo famoso nos anos 40.",
+                fact:"A frase emoldurada do Hemingway na parede da Bodeguita — “O meu mojito na Bodeguita, o meu daiquiri no Floridita” — é quase de certeza falsa. Hemingway nunca mencionou o mojito nem o bar em nada do que escreveu." } },
+  midnight:{ en:{ history:"Midnight Shift — the house's own twist: a Negroni that clocked in for the night shift, gin and Campari loosened with Prosecco. No counts, no pirates: this one was born behind this counter.",
+                fact:"Its cousin is the Negroni Sbagliato, which swaps the gin for sparkling wine. Ours keeps both — the night shift doesn't do half measures." },
+           pt:{ history:"Midnight Shift — a invenção da casa: um Negroni que entrou no turno da noite, gin e Campari soltos com Prosecco. Sem condes nem piratas: este nasceu atrás deste balcão.",
+                fact:"O primo é o Negroni Sbagliato, que troca o gin por espumante. O nosso fica com os dois — o turno da noite não faz meias medidas." } },
+  golden:{ en:{ history:"Golden Hour — tequila and Aperol over soda, built for the last light of the day. No counts, no pirates: this one was born behind this counter.",
+                fact:"It sits between the Paloma and the Naked & Famous — agave, bitter orange and bubbles, made to be drunk while the sun drops." },
+           pt:{ history:"Golden Hour — tequila e Aperol com soda, feito para a última luz do dia. Sem condes nem piratas: este nasceu atrás deste balcão.",
+                fact:"Fica entre o Paloma e o Naked & Famous — agave, laranja amarga e bolhas, feito para beber enquanto o sol desce." } }
+};
+function storyTierForCount(n){
+  let tier = 0;
+  STORY_TIERS.forEach(function(th, i){ if (n >= th) tier = i + 1; });
+  return tier;
+}
+function storyTier(id){
+  if (!STORE_BUILD && career.archivePack) return 4;
+  if (RECIPES[id].secret && !STORE_BUILD && career.secretPack) return 4;
+  return storyTierForCount(career.recipesServed[id] || 0);
+}
+function storyTeaser(id){
+  const h = STORIES[id][lang].history;
+  const cut = h.indexOf(". ");
+  return cut > 0 ? h.slice(0, cut + 1) : h;
+}
+function storyUnlocksCrossed(before){
+  /* tiers que cairam neste turno (uma vez: so quando o contador cruza) */
+  if (!STORE_BUILD && career.archivePack) return [];
+  const out = [];
+  Object.keys(state.servedByRecipe).forEach(function(id){
+    if (RECIPES[id].secret && !STORE_BUILD && career.secretPack) return;
+    const b = storyTierForCount(before[id] || 0);
+    const a = storyTierForCount(career.recipesServed[id] || 0);
+    for (let tier = b + 1; tier <= a; tier++) out.push({ id:id, tier:tier });
+  });
+  return out;
+}
+
 /* XP e competencias (decisao do Rafa, 17 dez 2026 20:06: abandonar o 2D e
    trazer para o 3D o gasto de pontos de experiencia do 2D — ser mais rapido,
    paciencia descer mais devagar, etc.). As 6 competencias sao as do 2D
@@ -1581,7 +1669,7 @@ function freshCareer(){
     xp:0, xpTotal:0,
     skills:{ speed:0, charm:0, mixology:0, perception:0, knowledge:0, management:0 },
     recipesUnlocked:[], recipesServed:{}, goalReached:false,
-    adsRemoved:false, skippedBarback:false, secretPack:false, shiftsSinceAd:0,
+    adsRemoved:false, skippedBarback:false, secretPack:false, archivePack:false, shiftsSinceAd:0,
     appearance:freshAppearance(), bar:null };
 }
 function saneNum(v, min, max, dflt){
@@ -1631,6 +1719,7 @@ function loadCareer(){
   c.adsRemoved = raw.adsRemoved === true;
   c.skippedBarback = raw.skippedBarback === true;
   c.secretPack = raw.secretPack === true;
+  c.archivePack = raw.archivePack === true;
   c.shiftsSinceAd = Math.floor(saneNum(raw.shiftsSinceAd, 0, 1000, 0));
   c.level = c.role === "main"
     ? Math.max(1, Math.min(MAX_LEVEL, Math.floor(saneNum(raw.level, 1, MAX_LEVEL,
@@ -1734,9 +1823,11 @@ function bankShift(secs){
     : Math.round(state.tasksDone / 2) - state.blocks - state.missed * 2;
   repDelta = Math.max(-10, Math.min(10, repDelta));
   career.reputation = Math.max(0, Math.min(100, career.reputation + repDelta));
+  const servedBefore = Object.assign({}, career.recipesServed);
   Object.keys(state.servedByRecipe).forEach(function(id){
     career.recipesServed[id] = (career.recipesServed[id] || 0) + state.servedByRecipe[id];
   });
+  const storyUnlocks = storyUnlocksCrossed(servedBefore);
   const before = career.recipesUnlocked.slice();
   let promotion = null;
   if (!isTraining && career.role === "barback" && career.shifts.barback >= PROMO_JUNIOR.shifts &&
@@ -1765,7 +1856,7 @@ function bankShift(secs){
     tasksDone: state.tasksDone, dirtyCollected: state.dirtyCollected,
     blocks: state.blocks, blockedSecs: Math.round(state.blockedSecs),
     salary: salary, tips: tips, shiftTotal: total, money: career.money,
-    repDelta: repDelta, promoted: promotion, newRecipes: newRecipes, goalNow: goalNow,
+    repDelta: repDelta, promoted: promotion, newRecipes: newRecipes, goalNow: goalNow, storyUnlocks: storyUnlocks,
     xpEarned: state.xpEarned || 0, xpBonus: xpBonus, xpBalance: career.xp
   };
   return state.lastSummary;
@@ -1811,18 +1902,35 @@ function renderCareer(){
     return !(STORE_BUILD && RECIPE_UNLOCK[id] === "secret");
   }).map(function(id){
     const unlocked = career.recipesUnlocked.indexOf(id) >= 0;
-    if (unlocked){
-      const n = career.recipesServed[id] || 0;
-      return '<span class="recipeChip">✓ ' + RECIPES[id].name +
-        (n ? ' <span class="hint">· ' + t().recipeServed(n) + '</span>' : '') + '</span>';
+    if (!unlocked){
+      const need = RECIPE_UNLOCK[id];
+      const hint = need === "junior" ? t().recipeUnlockPromotion
+        : need === "main" ? t().recipeUnlockMain
+        : need === "secret" ? t().recipeUnlockSecret
+        : t().recipeUnlockAfter(need);
+      return '<span class="recipeChip locked">🔒 ' + RECIPES[id].name +
+        ' <span class="hint">· ' + hint + '</span></span>';
     }
-    const need = RECIPE_UNLOCK[id];
-    const hint = need === "junior" ? t().recipeUnlockPromotion
-      : need === "main" ? t().recipeUnlockMain
-      : need === "secret" ? t().recipeUnlockSecret
-      : t().recipeUnlockAfter(need);
-    return '<span class="recipeChip locked">🔒 ' + RECIPES[id].name +
-      ' <span class="hint">· ' + hint + '</span></span>';
+    const n = career.recipesServed[id] || 0;
+    const tier = storyTier(id);
+    const st = STORIES[id][lang];
+    const nextTh = tier < 4 ? STORY_TIERS[tier] : null;
+    const prevTh = tier > 0 ? STORY_TIERS[tier - 1] : 0;
+    const pct = tier >= 4 ? 100 : Math.min(100, Math.round((n - prevTh) / (nextTh - prevTh) * 100));
+    let body = '<div class="storyBar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="hint">' + (tier >= 4 ? t().storyComplete
+        : t().storyNext(Math.max(0, nextTh - n), t().storyTierNames[tier + 1]) +
+          ' · ' + n + '/' + nextTh) + '</div>';
+    if (tier >= 2) body += '<p class="storyTxt"><b>' + t().storyHistoryH + '</b><br>' + st.history + '</p>';
+    else if (tier >= 1) body += '<p class="storyTxt"><b>' + t().storyHistoryH + '</b><br>' + storyTeaser(id) + ' …</p>' +
+      '<p class="storyLock">' + t().storyLockedHistory(STORY_TIERS[1]) + '</p>';
+    else body += '<p class="storyLock">' + t().storyLockedHistory(STORY_TIERS[1]) + '</p>';
+    if (tier >= 3) body += '<p class="storyTxt"><b>' + t().storyFactH + '</b><br>' + st.fact + '</p>';
+    else body += '<p class="storyLock">' + t().storyLockedFact(STORY_TIERS[2]) + '</p>';
+    return '<details class="recipeCard' + (tier >= 4 ? ' legend' : tier >= 3 ? ' gold' : '') + '">' +
+      '<summary>✓ ' + RECIPES[id].name +
+      (tier > 0 ? ' · ' + t().storyTierNames[tier] : '') +
+      ' <span class="hint">· ' + t().recipeServed(n) + ' ▾</span></summary>' + body + '</details>';
   }).join("");
   const midShift = shiftInProgress();
   const moneyOk = career.money >= CAREER_GOAL;
@@ -1851,7 +1959,7 @@ function renderCareer(){
       '<div class="statBox"><span class="v">' + fmtMoney(career.money) + '</span><span class="l">' + t().savingsLabel + '</span></div>' +
     '</div>' +
     '<div class="careerH">' + t().recipesH + '</div>' +
-    '<div class="recipeChips">' + recipesHtml + '</div>' +
+    '<div class="recipeCards">' + recipesHtml + '</div>' +
     '<div class="careerH xpHead"><span>' + t().skillsH + '</span>' +
       '<span class="xpBal">' + t().xpBalance(career.xp) + '</span></div>' +
     '<p style="margin:2px 0 4px;font-size:13px">' + t().xpNote + '</p>' +
@@ -1895,7 +2003,10 @@ function renderCareer(){
       '</span><span class="rd">' + t().buySkipBarbackDesc + '</span></button>' +
     '<button class="shopBtn" id="buySecretBtn" type="button"' + (career.secretPack ? " disabled" : "") +
       '><span class="rt">' + (career.secretPack ? t().owned + " · " : "") + t().buySecretPack +
-      '</span><span class="rd">' + t().buySecretPackDesc + '</span></button>') +
+      '</span><span class="rd">' + t().buySecretPackDesc + '</span></button>' +
+    '<button class="shopBtn" id="buyArchiveBtn" type="button"' + (career.archivePack ? " disabled" : "") +
+      '><span class="rt">' + (career.archivePack ? t().owned + " · " : "") + t().buyArchivePack +
+      '</span><span class="rd">' + t().buyArchivePackDesc + '</span></button>') +
     '<div class="careerH">' + t().optionsH + '</div>' +
     '<div class="optRow">' +
       '<button class="chip' + (lang === 'en' ? ' on' : '') + '" id="careerLangEn" type="button">EN</button>' +
@@ -1933,6 +2044,7 @@ function renderCareer(){
     $("buyRemoveAdsBtn").addEventListener("click", function(){ openBuy("removeAds"); });
     $("buySkipBtn").addEventListener("click", function(){ openBuy("skipBarback"); });
     $("buySecretBtn").addEventListener("click", function(){ openBuy("secretPack"); });
+    $("buyArchiveBtn").addEventListener("click", function(){ openBuy("archivePack"); });
   }
   $("careerLangEn").addEventListener("click", function(){ setLang("en"); });
   $("careerLangPt").addEventListener("click", function(){ setLang("pt"); });
@@ -1991,7 +2103,7 @@ function closeAd(){
 function openBuy(product){
   if (STORE_BUILD) return;
   buyProduct = product;
-  const names = { removeAds: t().buyRemoveAds, skipBarback: t().buySkipBarback, secretPack: t().buySecretPack };
+  const names = { removeAds: t().buyRemoveAds, skipBarback: t().buySkipBarback, secretPack: t().buySecretPack, archivePack: t().buyArchivePack };
   $("buySimTag").textContent = t().simTag;
   $("buyTitle").textContent = names[product];
   $("buyBody").textContent = t().buyBody(fmtMoney(PRICES[product]));
@@ -2003,7 +2115,7 @@ function openBuy(product){
 function confirmBuy(){
   if (STORE_BUILD) return;
   const product = buyProduct;
-  if (["removeAds","skipBarback","secretPack"].indexOf(product) < 0) return;
+  if (["removeAds","skipBarback","secretPack","archivePack"].indexOf(product) < 0) return;
   $("buyPanel").style.display = "none";
   if (product === "removeAds"){
     career.adsRemoved = true;
@@ -2019,6 +2131,9 @@ function confirmBuy(){
     career.secretPack = true;
     repairUnlocks(career);
     toast(t().buyDone(t().buySecretPack));
+  } else if (product === "archivePack"){
+    career.archivePack = true;
+    toast(t().buyDone(t().buyArchivePack));
   }
   saveCareer();
   playSound("success");
@@ -2065,11 +2180,12 @@ function resetCareer(){
      o jogador fez nao e o que "repor carreira" promete). O texto de
      confirmacao diz isto. */
   const keep = { appearance: career.appearance, adsRemoved: career.adsRemoved,
-                 secretPack: career.secretPack };
+                 secretPack: career.secretPack, archivePack: career.archivePack };
   career = freshCareer();
   career.appearance = keep.appearance;
   career.adsRemoved = keep.adsRemoved;
   career.secretPack = keep.secretPack;
+  career.archivePack = keep.archivePack;
   ownerDraft = null;
   repairUnlocks(career);
   saveCareer();
@@ -2203,9 +2319,11 @@ function bankOwnerShift(secs){
   if (ratio > 1.4) repDelta -= 3; else if (ratio < 0.85 && state.served >= 6) repDelta += 1;
   repDelta = Math.max(-10, Math.min(10, repDelta));
   career.reputation = Math.max(0, Math.min(100, career.reputation + repDelta));
+  const servedBefore = Object.assign({}, career.recipesServed);
   Object.keys(state.servedByRecipe).forEach(function(id){
     career.recipesServed[id] = (career.recipesServed[id] || 0) + state.servedByRecipe[id];
   });
+  const storyUnlocks = storyUnlocksCrossed(servedBefore);
   const xpBonus = gainXp(Math.max(10, 25 + state.served * 2 - state.missed * 5));
   career.xp += state.xpPending || 0;
   career.xpTotal += state.xpPending || 0;
@@ -2217,7 +2335,7 @@ function bankOwnerShift(secs){
     score: state.totalScore, servedBar: state.servedBar, servedTable: state.servedTable,
     tasksDone: 0, dirtyCollected: 0, blocks: 0, blockedSecs: 0,
     salary: 0, tips: tips, shiftTotal: profit, money: career.money,
-    repDelta: repDelta, promoted: null, newRecipes: [], goalNow: false,
+    repDelta: repDelta, promoted: null, newRecipes: [], goalNow: false, storyUnlocks: storyUnlocks,
     xpEarned: state.xpEarned || 0, xpBonus: xpBonus, xpBalance: career.xp,
     revenue: revenue, stockCost: stock, wages: wages, rent: OWN_RENT,
     utilities: OWN_UTILITIES, interest: interest, profit: profit,
@@ -4810,6 +4928,9 @@ function renderSummaryPanel(){
       '<div class="row"><span>' + t().ownCashNow(fmtMoney(sm.money)) + '</span><span>⭐ ' + t().repChange(sm.repDelta) + '</span></div>' +
       '<div class="row" style="margin-top:6px"><span>✨ ' + t().xpEarnedLbl + '</span><b>+' +
         (sm.xpEarned || 0) + ' XP</b></div></div>';
+    (sm.storyUnlocks || []).forEach(function(u){
+      html += '<div class="promoBanner">' + t().storyUnlockedBanner(RECIPES[u.id].name, t().storyTierNames[u.tier]) + '</div>';
+    });
     $("panelBody").innerHTML = html;
     return;
   }
@@ -4823,6 +4944,9 @@ function renderSummaryPanel(){
       (sm.xpEarned || 0) + ' XP</b></div></div>';
   if (sm.promoted) html += '<div class="promoBanner">' + (t().promoBanners[sm.promoted] || t().promoBanner) + '</div>';
   sm.newRecipes.forEach(function(id){ html += '<div class="promoBanner">' + t().newRecipe(RECIPES[id].name) + '</div>'; });
+  (sm.storyUnlocks || []).forEach(function(u){
+    html += '<div class="promoBanner">' + t().storyUnlockedBanner(RECIPES[u.id].name, t().storyTierNames[u.tier]) + '</div>';
+  });
   if (sm.goalNow) html += '<div class="promoBanner">' + t().goalBanner(fmtMoney(CAREER_GOAL)) + '</div>';
   if (canAffordAnySkill()) html += '<div class="promoBanner">' + t().xpSpendBanner(career.xp) + '</div>';
   $("panelBody").innerHTML = html;
@@ -5344,6 +5468,8 @@ function init(){
    na build da loja window.__proto3d nao existe. */
 if (TEST_HOOKS) window.__proto3d = {
   state: state,
+  career: function(){ return career; },
+  storyTier: storyTier, bankShift: bankShift, renderCareer: renderCareer,
   recipes: RECIPES,
   stationPos: STATION_POS,
   seatX: SEAT_X,
