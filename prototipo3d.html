@@ -159,6 +159,17 @@
   .optRow .spacer{flex:1}
   #resetCareerBtn{color:#ffc9c9;border-color:#8e3b3b}
   .careerBack{display:block;text-align:center;margin-top:12px;color:#cdb9d9;font-weight:700;font-size:14px}
+  #tutorialPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.72);z-index:29}
+  #tutorialPanel .card{background:#241433;border:1px solid #ffb347;border-radius:20px;padding:24px 22px;
+    width:min(92vw,450px);max-height:94dvh;overflow-y:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  #tutorialPanel .tutIcon{font-size:54px;margin:2px 0}
+  #tutorialPanel h1{margin:0 0 8px;font-size:25px}
+  #tutorialPanel p{margin:6px 0;font-size:16px;color:#e6d7f2;line-height:1.55}
+  #tutorialPanel .tutStep{font-size:12.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#e8b4d8}
+  #tutorialPanel .tutDots{font-size:15px;letter-spacing:4px;color:#ffb347;margin:10px 0 2px}
+  .tutNav{display:flex;gap:8px;margin-top:13px}
+  .tutNav .primaryBtn{margin-top:0;flex:1}
+  .tutNav .ghostBtn{margin-top:0;width:auto;flex:0 0 34%}
   #promoPanel,#resetPanel,#adPanel,#buyPanel,#lookPanel{inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.66);z-index:28}
   #lookPanel .card{background:#241433;border:1px solid #6b4a7a;border-radius:20px;padding:18px 18px;
     width:min(94vw,460px);max-height:94dvh;overflow-y:auto;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.6)}
@@ -315,6 +326,21 @@
   </div>
 </div>
 
+<div class="hud" id="tutorialPanel" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <div class="card">
+    <div class="tutStep" id="tutStepLbl"></div>
+    <div class="tutIcon" id="tutIcon"></div>
+    <h1 id="tutTitle"></h1>
+    <p id="tutBody"></p>
+    <div class="tutDots" id="tutDots"></div>
+    <div class="tutNav">
+      <button class="ghostBtn" id="tutBackBtn" type="button"></button>
+      <button class="primaryBtn" id="tutNextBtn" type="button"></button>
+    </div>
+    <button class="ghostBtn" id="tutSkipBtn" type="button"></button>
+  </div>
+</div>
+
 <div class="hud" id="adPanel" role="dialog" aria-modal="true" aria-labelledby="adTitle">
   <div class="card">
     <span class="simTag" id="adSimTag"></span>
@@ -396,7 +422,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.12.0 historias dos cocktails (19 dez 2026): tiers por servidos 10 teaser/50 historia/150 facto+moldura dourada/500 lenda, pack Arquivo do Bartender EUR1,99 simulado (loja desligado), cartao expansivel na carta, banner no resumo. v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.13.0 tutorial guiado (21 dez 2026, feedback de tester): antes do primeiro turno de barback e antes do primeiro de bartender, passo-a-passo EN/PT saltavel, visto guardado na save, rever nas Opcoes; quem ja tem turnos do papel nao ve. v8.12.0 historias dos cocktails (19 dez 2026): tiers por servidos 10 teaser/50 historia/150 facto+moldura dourada/500 lenda, pack Arquivo do Bartender EUR1,99 simulado (loja desligado), cartao expansivel na carta, banner no resumo. v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -722,6 +748,25 @@ const STR = {
     beardStyles:{ none:"None", short:"Short", full:"Full" },
     lookDone:"✓ Done — back to career",
     optionsH:"Options",
+    tutReview:"🎓 Tutorial",
+    tutNext:"Next →", tutBack:"← Back", tutSkip:"Skip tutorial",
+    tutStartShift:"▶ Got it — start shift",
+    tutClose:"✓ Got it — close",
+    tutStep:function(n,total){ return "Tutorial · step " + n + " of " + total; },
+    tutBarbackSteps:[
+      { icon:"🧹", title:"Welcome, barback!", body:"Your job is to keep the bar running — you never make drinks, that's the bartender's job. Move with the <b>joystick</b> (bottom left) or <b>WASD / arrow keys</b>. The big orange button appears whenever you can act." },
+      { icon:"📋", title:"Follow the task list", body:"At the top you see the <b>stock levels</b> and the <b>task chips</b>. Tap a task to focus it — with help on (💡), an <b>arrow and a glowing ring</b> show you exactly where to go." },
+      { icon:"🧊", title:"Restock the stations", body:"When ice, glasses, gin, Aperol, mint or lime run low, fetch them from <b>storage</b>: stand next to the crate, tap <b>Pick up</b>, carry it to its station and tap <b>Restock</b>. If a stock hits zero, the bartender stops — that's the thing to avoid." },
+      { icon:"🥃", title:"Dirty glasses", body:"Collect dirty glasses from the counter — you can carry <b>up to 3</b> — and take them to the <b>dish pit</b> (right wall) to wash. Washed glasses go straight back into stock." },
+      { icon:"🧽", title:"Spills & your goal", body:"Spills appear at the counter: stand on them and <b>hold the action button</b> until clean. Finish shifts, do tasks and keep the bartender working to earn promotion to <b>Junior Bartender</b>. Good luck! 🌙" }
+    ],
+    tutBartenderSteps:[
+      { icon:"🍸", title:"Behind the bar!", body:"Now you make the drinks. Guests sit at the counter and tables order through the waiter. <b>Tap a guest card</b> at the top to select their order — watch the <b>patience bar</b>: happy guests tip more, impatient ones leave." },
+      { icon:"📖", title:"Read the recipe", body:"The selected order shows its <b>recipe checklist</b>. Pick up the <b>glass first</b>, then add the ingredients in any order by walking to each station and tapping the orange button. Wrong items cost points." },
+      { icon:"🥄", title:"Technique last", body:"Finish with the right technique: <b>stir</b>, <b>shake</b> or <b>muddle</b> — stand at the station and <b>hold the button</b> until the bar fills. Built drinks (like the Aperol Spritz) need no technique. With help on (💡), the next station glows." },
+      { icon:"🍽️", title:"Serve it right", body:"Counter guests: carry the drink to <b>their seat</b> and serve. Table drinks: place them at the <b>pass</b>, at the right end of the counter — the waiter takes them to the table." },
+      { icon:"💶", title:"Tips & promotion", body:"Fast, correct drinks mean bigger <b>tips</b> and reputation. Earn XP, buy skills on the career screen, climb the bartender levels and save <b>€20,000</b> to open your own bar. Good service! 🌙" }
+    ],
     resetCareer:"Reset career",
     resetTitle:"Reset career? ⚠️",
     resetBody:"Role goes back to barback, savings to €0, XP and skills reset, recipes lock again and your bar (if open) is sold/closed. Your character customisation, simulated purchases and language/sound/help preferences are kept. This can't be undone.",
@@ -1027,6 +1072,25 @@ const STR = {
     beardStyles:{ none:"Sem barba", short:"Curta", full:"Cheia" },
     lookDone:"✓ Pronto — voltar à carreira",
     optionsH:"Opções",
+    tutReview:"🎓 Tutorial",
+    tutNext:"Seguinte →", tutBack:"← Voltar", tutSkip:"Saltar tutorial",
+    tutStartShift:"▶ Percebido — começar turno",
+    tutClose:"✓ Percebido — fechar",
+    tutStep:function(n,total){ return "Tutorial · passo " + n + " de " + total; },
+    tutBarbackSteps:[
+      { icon:"🧹", title:"Bem-vindo, barback!", body:"O teu trabalho é manter o bar a funcionar — nunca fazes bebidas, isso é trabalho do bartender. Move-te com o <b>joystick</b> (canto inferior esquerdo) ou <b>WASD / setas</b>. O botão laranja grande aparece sempre que podes agir." },
+      { icon:"📋", title:"Segue a lista de tarefas", body:"No topo vês os <b>níveis de stock</b> e os <b>cartões de tarefas</b>. Toca numa tarefa para a focares — com a ajuda ligada (💡), uma <b>seta e um anel a brilhar</b> mostram-te exatamente onde ir." },
+      { icon:"🧊", title:"Repõe o stock das estações", body:"Quando o gelo, os copos, o gin, o Aperol, a hortelã ou a lima estiverem a acabar, vai buscá-los ao <b>armazém</b>: encosta-te à caixa, toca em <b>Pegar</b>, leva até à estação e toca em <b>Repor</b>. Se um stock chegar a zero, o bartender para — é isso que tens de evitar." },
+      { icon:"🥃", title:"Copos sujos", body:"Recolhe os copos sujos do balcão — podes levar <b>até 3</b> — e entrega-os na <b>copa</b> (parede da direita) para lavar. Os copos lavados voltam logo ao stock." },
+      { icon:"🧽", title:"Derrames e o teu objetivo", body:"Aparecem derrames no balcão: fica por cima e <b>mantém o botão de ação premido</b> até ficar limpo. Termina turnos, cumpre tarefas e mantém o bartender a trabalhar para ganhares a promoção a <b>Junior Bartender</b>. Boa sorte! 🌙" }
+    ],
+    tutBartenderSteps:[
+      { icon:"🍸", title:"Atrás do balcão!", body:"Agora és tu que fazes as bebidas. Os clientes sentam-se ao balcão e as mesas pedem através do empregado. <b>Toca num cartão de cliente</b> no topo para selecionar o pedido — vigia a <b>barra de paciência</b>: clientes contentes dão mais gorjeta, os impacientes vão-se embora." },
+      { icon:"📖", title:"Lê a receita", body:"O pedido selecionado mostra a <b>lista da receita</b>. Pega primeiro no <b>copo</b> e depois junta os ingredientes em qualquer ordem, indo a cada estação e tocando no botão laranja. Ingredientes errados custam pontos." },
+      { icon:"🥄", title:"Técnica no fim", body:"Termina com a técnica certa: <b>mexer</b>, <b>agitar</b> ou <b>macerar</b> — fica junto à estação e <b>mantém o botão premido</b> até a barra encher. Bebidas montadas (como o Aperol Spritz) não precisam de técnica. Com a ajuda ligada (💡), a próxima estação brilha." },
+      { icon:"🍽️", title:"Serve bem", body:"Clientes do balcão: leva a bebida ao <b>lugar deles</b> e serve. Bebidas de mesa: coloca-as no <b>pass</b>, na ponta direita do balcão — o empregado leva-as à mesa." },
+      { icon:"💶", title:"Gorjetas e promoção", body:"Bebidas rápidas e certas significam <b>gorjetas</b> e reputação maiores. Ganha XP, compra competências no ecrã de carreira, sobe os níveis de bartender e poupa <b>20.000 €</b> para abrir o teu bar. Bom serviço! 🌙" }
+    ],
     resetCareer:"Repor carreira",
     resetTitle:"Repor a carreira? ⚠️",
     resetBody:"O posto volta a barback, a poupança a €0, o XP e as competências a zero, as receitas bloqueiam outra vez e o teu bar (se aberto) é vendido/fechado. A personalização da personagem, as compras simuladas e as preferências de idioma, som e ajuda mantêm-se. Não dá para anular.",
@@ -1670,7 +1734,8 @@ function freshCareer(){
     skills:{ speed:0, charm:0, mixology:0, perception:0, knowledge:0, management:0 },
     recipesUnlocked:[], recipesServed:{}, goalReached:false,
     adsRemoved:false, skippedBarback:false, secretPack:false, archivePack:false, shiftsSinceAd:0,
-    appearance:freshAppearance(), bar:null };
+    appearance:freshAppearance(), bar:null,
+    tutorialSeen:{ barback:false, bartender:false } };
 }
 function saneNum(v, min, max, dflt){
   v = Number(v);
@@ -1740,6 +1805,13 @@ function loadCareer(){
       : c.role === "main" ? 250 + c.level * 50 : 0);
     c.xpTotal = c.xp;
   }
+  if (raw.tutorialSeen && typeof raw.tutorialSeen === "object"){
+    c.tutorialSeen.barback = raw.tutorialSeen.barback === true;
+    c.tutorialSeen.bartender = raw.tutorialSeen.bartender === true;
+  }
+  /* quem ja jogou turnos do papel nao precisa do tutorial desse papel */
+  if (c.shifts.barback > 0) c.tutorialSeen.barback = true;
+  if (c.shifts.junior + c.shifts.main > 0) c.tutorialSeen.bartender = true;
   c.appearance = saneAppearance(raw.appearance);
   c.bar = saneBar(raw.bar);
   repairUnlocks(c);
@@ -2014,6 +2086,7 @@ function renderCareer(){
       '<button class="chip' + (state.help ? ' on' : '') + '" id="careerHelpBtn" type="button">' + t().help + '</button>' +
       '<button class="chip' + (musicOn ? ' on' : '') + '" id="careerMusicBtn" type="button">' + (musicOn ? t().musicStateOn : t().musicStateOff) + '</button>' +
       '<button class="chip' + (sfxOn ? ' on' : '') + '" id="careerSfxBtn" type="button">' + t().sfxLabel + '</button>' +
+      '<button class="chip" id="careerTutBtn" type="button">' + t().tutReview + '</button>' +
       '<span class="spacer"></span>' +
       '<button class="chip" id="resetCareerBtn" type="button">⚠️ ' + t().resetCareer + '</button>' +
     '</div>' +
@@ -2064,6 +2137,10 @@ function renderCareer(){
     if (sfxOn) playSound("click");
     toast(sfxOn ? t().sfxOn : t().sfxOff);
     renderCareer();
+  });
+  $("careerTutBtn").addEventListener("click", function(){
+    playSound("click");
+    openTutorial(career.role === "barback" ? "barback" : "bartender", null);
   });
   $("resetCareerBtn").addEventListener("click", function(){
     playSound("click");
@@ -2859,7 +2936,8 @@ function refreshUI(){
   if ($("ownerPanel") && $("ownerPanel").style.display === "flex") renderOwnerPanel();
   if ($("panel").style.display === "flex" && state.lastSummary) renderSummaryPanel();
   if ($("promoPanel").style.display === "flex") renderPromoPanel();
-  if ($("resetPanel").style.display === "flex") renderResetPanel();
+  if ($("tutorialPanel").style.display === "flex") finishTutorial();
+  else if ($("resetPanel").style.display === "flex") renderResetPanel();
   if (state.mode === "barback"){
     refreshBarbackHUD();
     refreshLabels();
@@ -5044,6 +5122,53 @@ function applyRoleVisuals(role){
   if (npc) npc.person.group.visible = role === "barback" ||
     (state.ownerShift && (staffTier("main") > 0 || staffTier("junior") > 0));
 }
+/* ---------- tutorial guiado (primeira vez em cada papel) ---------- */
+let tutorialState = null;
+function tutorialSteps(kind){ return kind === "barback" ? t().tutBarbackSteps : t().tutBartenderSteps; }
+function openTutorial(kind, onDone){
+  tutorialState = { kind:kind, step:0, onDone:onDone || null };
+  renderTutorial();
+  $("tutorialPanel").style.display = "flex";
+}
+function renderTutorial(){
+  if (!tutorialState) return;
+  const steps = tutorialSteps(tutorialState.kind);
+  const i = Math.max(0, Math.min(steps.length - 1, tutorialState.step));
+  tutorialState.step = i;
+  const st = steps[i];
+  $("tutStepLbl").textContent = t().tutStep(i + 1, steps.length);
+  $("tutIcon").textContent = st.icon;
+  $("tutTitle").textContent = st.title;
+  $("tutBody").innerHTML = st.body;
+  $("tutDots").textContent = steps.map(function(_, j){ return j === i ? "●" : "○"; }).join("");
+  $("tutBackBtn").textContent = t().tutBack;
+  $("tutBackBtn").style.visibility = i === 0 ? "hidden" : "visible";
+  $("tutNextBtn").textContent = i === steps.length - 1
+    ? (tutorialState.onDone ? t().tutStartShift : t().tutClose) : t().tutNext;
+  $("tutSkipBtn").textContent = t().tutSkip;
+  $("tutSkipBtn").style.display = i === steps.length - 1 ? "none" : "block";
+}
+function finishTutorial(){
+  if (!tutorialState) return;
+  const kind = tutorialState.kind, cb = tutorialState.onDone;
+  tutorialState = null;
+  $("tutorialPanel").style.display = "none";
+  if (!career.tutorialSeen) career.tutorialSeen = { barback:false, bartender:false };
+  career.tutorialSeen[kind] = true;
+  saveCareer();
+  playSound("click");
+  if (cb) cb();
+}
+$("tutNextBtn").addEventListener("click", function(){
+  if (!tutorialState) return;
+  if (tutorialState.step >= tutorialSteps(tutorialState.kind).length - 1) finishTutorial();
+  else { tutorialState.step++; playSound("click"); renderTutorial(); }
+});
+$("tutBackBtn").addEventListener("click", function(){
+  if (!tutorialState || tutorialState.step === 0) return;
+  tutorialState.step--; playSound("click"); renderTutorial();
+});
+$("tutSkipBtn").addEventListener("click", finishTutorial);
 function chooseRole(role){
   if (role === "bartender") role = career.role === "barback" ? "main" : career.role;
   if (role !== "barback" && role !== "junior" && role !== "main") return;
@@ -5053,6 +5178,14 @@ function chooseRole(role){
     openCareerPanel();
     toast(t().lockedBartender);
     playSound("error");
+    return;
+  }
+  const tutKind = role === "barback" ? "barback" : "bartender";
+  if (!career.tutorialSeen || !career.tutorialSeen[tutKind]){
+    state.careerNotice = null;
+    $("rolePanel").style.display = "none";
+    $("panel").style.display = "none";
+    openTutorial(tutKind, function(){ chooseRole(role); });
     return;
   }
   state.careerNotice = null;
@@ -5597,6 +5730,9 @@ if (TEST_HOOKS) window.__proto3d = {
     revenue: state.revenue, stockCost: state.stockCost, walkouts: state.walkouts,
     ownerShift: state.ownerShift, canOpen: canOpenBar(), closedByDebt: barClosedByDebt() }; },
   openOwner: openOwnerPanel, chooseOwnerShift: chooseOwnerShift,
+  tutorial: function(){ return tutorialState ? { kind:tutorialState.kind, step:tutorialState.step,
+    steps:tutorialSteps(tutorialState.kind).length } : null; },
+  openTutorial: openTutorial, finishTutorial: finishTutorial,
   fps: function(){ return state.fps; },
   triangles: function(){ return renderer ? renderer.info.render.triangles : 0; }
 };
