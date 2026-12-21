@@ -18,8 +18,9 @@
  * bump package.json and the Android build follows.
  *
  * And it floors VERSION_CODE at ANDROID_VERSION_CODE below: Play consumed
- * versionCode 1 on the first (rejected) closed-test upload on
- * 18 Dec 2026, so every later bundle must carry a higher code. A
+ * versionCodes 1 and 2 on the closed-test uploads of 18-20 Dec 2026,
+ * so every later bundle must carry a higher code (3 for the
+ * v8.13.0 tutorial release, 21 Dec 2026). A
  * workflow_dispatch input above the floor is respected; anything at or
  * below it is raised to the floor. Bump the constant on every Play upload.
  *
@@ -80,7 +81,7 @@ console.log("launcher icon " + key + " -> " + output);
 
 // Minimum Android versionCode. Play has already consumed 1, so the next
 // uploadable bundle is 2. Bump this on every Play upload.
-export const ANDROID_VERSION_CODE = 2;
+export const ANDROID_VERSION_CODE = 3;
 
 export function prepareAndroidCi(root) {
   if (process.env.GITHUB_ACTIONS !== "true") return;

@@ -50,6 +50,6 @@ for (const name of ASSETS) {
 }
 console.log(`sync-www: ${ASSETS.length} files, ${total} bytes -> www/`);
 
-// CI only: launcher-icon shim + VERSION_NAME from package.json + VERSION_CODE floor 2 + SDK levels (min 24, target 36) (see
+// CI only: launcher-icon shim + VERSION_NAME from package.json + VERSION_CODE floor 3 + SDK levels (min 24, target 36) (see
 // launcher-icons.mjs for why this lives here and not in the workflow).
 prepareAndroidCi(root);
