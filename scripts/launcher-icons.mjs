@@ -81,7 +81,7 @@ console.log("launcher icon " + key + " -> " + output);
 
 // Minimum Android versionCode. Play has already consumed 1, so the next
 // uploadable bundle is 2. Bump this on every Play upload.
-export const ANDROID_VERSION_CODE = 3;
+export const ANDROID_VERSION_CODE = 4;
 
 export function prepareAndroidCi(root) {
   if (process.env.GITHUB_ACTIONS !== "true") return;
