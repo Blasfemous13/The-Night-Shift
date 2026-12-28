@@ -15,9 +15,10 @@
   canvas{display:block}
   .hud{position:fixed;z-index:10}
   #objective{top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
-    width:min(96vw,540px);background:rgba(24,14,34,.88);border:1px solid #6b4a7a;border-radius:14px;
+    width:min(96vw,540px);background:rgba(24,14,34,.88);border:1px solid #6b4a7a;border-left:5px solid #ffb347;border-radius:14px;
     padding:6px 10px 7px;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.45)}
   #objHead{display:flex;align-items:center;gap:8px}
+  #objKicker::before{content:"🎯 "}
   #objKicker{flex:1;min-width:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e8b4d8;
     font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #waiterStatus{flex:none;font-size:11.5px;font-weight:800;color:#a8e6cf;background:rgba(31,122,109,.25);
@@ -55,9 +56,10 @@
   .chip{background:rgba(24,14,34,.88);border:1px solid #6b4a7a;color:#f5ead9;border-radius:99px;
     padding:8px 11px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit}
   .chip.on{outline:2px solid #ffb347;background:#3a2145}
-  #toast{left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    width:min(88vw,440px);text-align:center;background:rgba(58,33,69,.94);border:1px solid #ffb347;
+  #toast{right:calc(14px + env(safe-area-inset-right));bottom:calc(168px + env(safe-area-inset-bottom));
+    width:min(64vw,330px);text-align:left;background:rgba(16,44,40,.95);border:1px solid #1f7a6d;border-left:5px solid #2ec4a6;
     border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:15}
+  #toast::before{content:"ℹ️ "}
   #toast.show{opacity:1}
   #joy{left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));
     width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.07);
@@ -263,7 +265,7 @@
     .chip{padding:6px 9px;font-size:12.5px}
     #joy{width:100px;height:100px}
     #actionBtn{width:94px;height:94px;font-size:13px}
-    #toast{bottom:calc(14px + env(safe-area-inset-bottom));width:min(52vw,440px)}
+    #toast{bottom:calc(122px + env(safe-area-inset-bottom));width:min(44vw,360px)}
     #rolePanel .card{padding:14px 16px}
     #rolePanel h1{font-size:20px}
     .careerRole{font-size:18px}
@@ -428,7 +430,7 @@
    receitas secretas EUR3,99 (Midnight Shift + Golden Hour, gorjetas
    +80%). Sem SDK, sem rede, sem pagamentos reais. Save v1 migra sem
    punir (bartender antigo entra como Main).
-   v8.13.1 fim de turno com scroll (23 dez 2026, feedback tester: cartao maior que ecra sem scroll bloqueava): painel max-height 100dvh, overflow-y auto, botao proximo turno sticky; restantes paineis idem. v8.13.0 tutorial guiado (21 dez 2026, feedback de tester): antes do primeiro turno de barback e antes do primeiro de bartender, passo-a-passo EN/PT saltavel, visto guardado na save, rever nas Opcoes; quem ja tem turnos do papel nao ve. v8.12.0 historias dos cocktails (19 dez 2026): tiers por servidos 10 teaser/50 historia/150 facto+moldura dourada/500 lenda, pack Arquivo do Bartender EUR1,99 simulado (loja desligado), cartao expansivel na carta, banner no resumo. v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
+   v8.13.2 feedback Denisa (28 dez 2026): info/eventos separados das instrucoes (toast teal a direita com fila e tempo minimo de leitura, urgentes a frente; objetivo ambar no topo), etiqueta YOU/TU sobre a figura do jogador. v8.13.1 fim de turno com scroll (23 dez 2026, feedback tester: cartao maior que ecra sem scroll bloqueava): painel max-height 100dvh, overflow-y auto, botao proximo turno sticky; restantes paineis idem. v8.13.0 tutorial guiado (21 dez 2026, feedback de tester): antes do primeiro turno de barback e antes do primeiro de bartender, passo-a-passo EN/PT saltavel, visto guardado na save, rever nas Opcoes; quem ja tem turnos do papel nao ve. v8.12.0 historias dos cocktails (19 dez 2026): tiers por servidos 10 teaser/50 historia/150 facto+moldura dourada/500 lenda, pack Arquivo do Bartender EUR1,99 simulado (loja desligado), cartao expansivel na carta, banner no resumo. v8.11.2 rebalanceamento economia dono (18 dez 2026): renda 130, utilidades 45, salarios equipa ajustados, 10 consumos/ronda, pour cost ~24%, procura (justo/preco)^2.6, capacidade por equipa, previsao com lucro esperado. v8.11.1 big test 2 (18 dez 2026): venda NPC mesa sem duplicar, nao selecionar cliente do NPC, junior faz mexidos secretos, juros 2% exatos, carta reparada na build loja, icone empregado escondido sem empregado. v8.11.0 modo dono (18 dez 2026): abrir o proprio bar com nome e personalizacao do espaco, contratar barback/empregado/junior/main (custo vs qualidade), carta com precos proprios e procura sensivel a preco (clientes saem se for caro), custos de renda/salarios/stock e lucro/prejuizo por turno. v8.10.2 exploits fechados 18 dez 2026: XP so banca no fim do turno (sem farm por reload), hooks ?plan=/?orders=/__proto3d so em localhost e nunca na build loja, treino de barback sem reputacao/promocao, reposicao so conta tarefa com stock <=1 ou NPC bloqueado, penalizacoes -2/-3/-5 reais no score, preview de personalizacao com um so contexto WebGL, reset preserva personagem/compras simuladas, paineis com role de dialogo e Escape. v8.10.1 bug test 18 dez 2026: chips secretos, build loja sem secretas/legado, save saneado, timer resumo, mute imediato, loadError EN. v8.10.0 personalizacao da personagem 3D (genero/pele/cabelo/barba/uniforme, pre-visualizacao a rodar). v8.9.1 correcao musica iOS (volume/unlock/estado visivel). v8.9.0 audio speakeasy/lounge + sons de tecnica (musica gerada, controlos separados). v8.8.0 (decisao do Rafa, 17 dez 2026 20:06): o 2D foi ABANDONADO como
    produto — o 3D e o jogo; o 2D fica arquivado em legado2d.html (fora da
    build da loja) e index.html encaminha para aqui. XP/competencias do 2D
    trazidos para o 3D (ver SKILL_ORDER). */
@@ -2915,10 +2917,31 @@ function suggestedStation(){
 
 /* ---------- UI ---------- */
 const $ = function(id){ return document.getElementById(id); };
-let toastTimer = null;
-function toast(msg){
-  const el = $("toast"); el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2800);
+/* info/eventos (toast, teal a direita) separados das instrucoes (objetivo,
+   ambar no topo): fila com tempo minimo de leitura — chegadas/pedidos ja nao
+   apagam a mensagem anterior em <1s (feedback Denisa, 28 dez 2026).
+   Urgentes (erros do jogador) passam a frente da fila. */
+let toastTimer = null, toastQueue = [], toastShowing = false, toastShownAt = 0;
+function toastDwell(msg){ return Math.max(2300, Math.min(3800, 1800 + msg.length * 28)); }
+function showNextToast(){
+  const el = $("toast");
+  const msg = toastQueue.shift();
+  if (!msg){ toastShowing = false; el.classList.remove("show"); return; }
+  toastShowing = true; toastShownAt = performance.now();
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(showNextToast, toastDwell(msg));
+}
+function toast(msg, urgent){
+  if (!msg) return;
+  const el = $("toast");
+  if ((toastShowing && el.textContent === msg) || toastQueue.indexOf(msg) >= 0) return;
+  if (urgent && toastShowing && performance.now() - toastShownAt > 900){
+    toastQueue.unshift(msg); showNextToast(); return;
+  }
+  if (urgent) toastQueue.unshift(msg); else toastQueue.push(msg);
+  while (toastQueue.length > 4) toastQueue.splice(urgent ? 1 : 0, 1);
+  if (!toastShowing) showNextToast();
 }
 function refreshUI(){
   document.documentElement.lang = lang === "pt" ? "pt-PT" : "en";
@@ -3066,7 +3089,7 @@ function selectClient(id){
   if (state.ownerShift && npc && npc.clientId === c.id){
     toast(t().ownNpcBusy); playSound("click"); return;
   }
-  if (state.drink){ toast(t().locked); playSound("error"); return; }
+  if (state.drink){ toast(t().locked, true); playSound("error"); return; }
   state.currentId = id;
   playSound("click");
   refreshUI();
@@ -3161,7 +3184,7 @@ let playerBartender = null, playerBarback = null;
 const colliders = [];
 const keys = {};
 const joyVec = { x: 0, y: 0 };
-let camTarget = null, camLook = null, playerMarker = null, playerRingMat = null;
+let camTarget = null, camLook = null, playerMarker = null, playerRingMat = null, playerLabel = null;
 const sharedGeo = {};
 function geo(key, make){ if (!sharedGeo[key]) sharedGeo[key] = make(); return sharedGeo[key]; }
 const sharedMat = {};
@@ -3239,6 +3262,7 @@ function refreshLabels(){
       : "🍸 " + RECIPES[x.recipeId].name);
   });
   if (passLabel) passLabel.userData.draw("🍽️ " + t().pass);
+  if (playerLabel) playerLabel.userData.draw(lang === "pt" ? "▼ TU" : "▼ YOU");
   if (waiter && waiter.label) waiter.label.userData.draw(waiterShortText());
   Object.keys(stockLabels).forEach(function(id){
     stockLabels[id].userData.draw(STOCKS[id].icon + " " + stockName(id));
@@ -4604,7 +4628,7 @@ function barbackAction(){
   const parts = near.split(":");
   const kind = parts[0], arg = parts[1];
   if (kind === "handsfull"){
-    toast(t().handsFullHint); playSound("error"); vibrate(35);
+    toast(t().handsFullHint, true); playSound("error"); vibrate(35);
     return;
   }
   if (kind === "crate"){
@@ -4815,7 +4839,7 @@ function doAction(){
   }
   /* ingrediente / copo */
   if (near === "glass"){
-    if (state.drink){ toast(t().duplicate(itemLabel("glass"))); penalize(2); refreshUI(); return; }
+    if (state.drink){ toast(t().duplicate(itemLabel("glass")), true); penalize(2); refreshUI(); return; }
     state.drink = { clientId: c.id, recipeId: c.recipeId, added: { glass: true },
       techniqueDone: false, mistakes: 0, visual: buildDrinkVisual(c.recipeId) };
     state.techProgress = 0;
@@ -4825,13 +4849,13 @@ function doAction(){
     return;
   }
   if (!state.drink){
-    toast(t().glassFirst); penalize(3); refreshUI(); return;
+    toast(t().glassFirst, true); penalize(3); refreshUI(); return;
   }
   if (r.items.indexOf(near) < 0){
-    toast(t().wrongItem(itemLabel(near), c.recipeId)); penalize(3); refreshUI(); return;
+    toast(t().wrongItem(itemLabel(near), c.recipeId), true); penalize(3); refreshUI(); return;
   }
   if (state.drink.added[near]){
-    toast(t().duplicate(itemLabel(near))); penalize(2); refreshUI(); return;
+    toast(t().duplicate(itemLabel(near)), true); penalize(2); refreshUI(); return;
   }
   state.drink.added[near] = true;
   if (near === "ice") playSound("ice");
@@ -4859,13 +4883,13 @@ function techniqueTap(stationId){
   if (!c) return;
   const r = RECIPES[c.recipeId];
   const tech = stationTechnique(stationId);
-  if (!state.drink){ toast(t().glassFirst); penalize(3); refreshUI(); return; }
-  if (!r.technique){ toast(t().noTechnique); penalize(5); refreshUI(); return; }
+  if (!state.drink){ toast(t().glassFirst, true); penalize(3); refreshUI(); return; }
+  if (!r.technique){ toast(t().noTechnique, true); penalize(5); refreshUI(); return; }
   if (r.technique !== tech){
-    toast(t().wrongTechnique(TECHNIQUES[tech][lang], TECHNIQUES[r.technique][lang]));
+    toast(t().wrongTechnique(TECHNIQUES[tech][lang], TECHNIQUES[r.technique][lang]), true);
     penalize(5); refreshUI(); return;
   }
-  if (state.drink.techniqueDone){ toast(t().duplicate(TECHNIQUES[tech][lang])); penalize(2); refreshUI(); return; }
+  if (state.drink.techniqueDone){ toast(t().duplicate(TECHNIQUES[tech][lang]), true); penalize(2); refreshUI(); return; }
   if (!techniquePrereqMet(tech)){
     toast(tech === "muddle" ? t().muddleTooSoon : t().techTooSoon);
     penalize(2); refreshUI(); return;
@@ -5516,7 +5540,8 @@ function updateCamera(dt){
   camera.lookAt(camLook);
   if (playerMarker){
     playerMarker.position.set(player.position.x, 0, player.position.z);
-    if (playerRingMat) playerRingMat.opacity = 0.5 + Math.sin(performance.now() / 480) * 0.13;
+    if (playerRingMat) playerRingMat.opacity = 0.68 + Math.sin(performance.now() / 480) * 0.18;
+    if (playerLabel) playerLabel.position.y = 2.32 + Math.sin(performance.now() / 480) * 0.05;
   }
 }
 function onResize(){
@@ -5561,6 +5586,11 @@ function init(){
   const heroRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 36), playerRingMat);
   heroRing.rotation.x = -Math.PI / 2; heroRing.position.y = 0.026; heroRing.renderOrder = 2;
   playerMarker.add(heroRing);
+  /* etiqueta sobre a figura do jogador: e ela que se move com o joystick
+     (feedback Denisa: parecia mover so o cursor) */
+  playerLabel = makeLabel(lang === "pt" ? "▼ TU" : "▼ YOU", 0.85);
+  playerLabel.position.y = 2.32;
+  playerMarker.add(playerLabel);
   playerMarker.position.set(0, 0, -2.65);
   scene.add(playerMarker);
   buildWaiter();
